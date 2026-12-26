@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3E55F inclusive,
-3,424 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3E601 inclusive,
+3,586 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is 95B1 DCF1 401F 9F44 620A 75C3 6AEB 10FB.
+The final service table in main is 0CBC 1794 7F4A 4CB0 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 60, with one sub path anchor each plus
+has 27 main anchors, the variation 64, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -81,8 +81,8 @@ still being initialized. The exit waits for 7DDA, clears display bit 5 of
 60B6F and writes the shadow to 140005, the port also written by 7CA0.
 The countdown at 60608 keeps the display off through eight attract ticks.
 Credits are still polled. Menu entry gives the road generator five ticks
-to leave the screen before revealing the blue page. The interrupt routines
-are unchanged. Verify the two extra port writes and raster timing on a board.
+to leave the screen before revealing the blue page. Verify the two extra
+port writes and raster timing on a board.
 
 C280 receives the signed steering displacement after the original speed
 and curve adjustments. Live Unlimited with both wheels on pavement adds
@@ -116,18 +116,50 @@ estimates 86 hundredths of that leg. Five complete legs plus the fraction
 give `floor(586 / 15) = 39` percent of the course. A separate test checks
 the caption at every step up to the trophy.
 
-Row counters keep aggregate time. Repeated rows reset their HUD lap and
-preserve the last lap for checkpoint display. Long-run records have a second
-minutes digit. A BCD time award crossing 99 saturates at 99 in Unlimited.
-The original 16-bit cumulative record format still limits representable times.
-The timing of real checkpoint crossings and the end-of-run bonus need a
-full-length run.
+## Stage and finishing times
+
+In Rev B, IRQ4 calls 7F12 once a frame. During state 12, 7F38 counts
+frames by row. The separate display clock at 7F58 advances a second after
+64 frames. The record conversion at 806C mixes 3,600 frames per minute
+with 64 per second. The checkpoint code at 9028 passes the previous row
+to 8174, but 81C6 reads the running fraction from 60B50. The row changes
+at 89C2 before the checkpoint object posts its event at 4812.
+
+Both modes now clear three words at mode confirmation. The live HUD at
+817E counts active frames in 6060C. At 4812 a single word move captures
+that count in 6060E. The difference from the previous stamp goes to
+60610. The checkpoint banner at 8174 reads that frozen interval. The
+live display subtracts 6060E, so the first leg starts at GO and later
+legs start at the previous gate, even when consecutive stages share a row.
+The split subtraction works across a 16-bit wrap.
+
+MAME 0.256 segaorun.cpp uses a 25,174,800 Hz clock divided by four,
+400 pixel periods per line and 262 lines per frame. DrawClock truncates
+to whole hundredths after converting the entire interval. One frame is
+104800/62937 hundredths. For unsigned N the code adds N to the integer
+quotient of N times 41863 divided by 62937. The multiplication fits
+32 bits and the quotient fits 16 bits. The next division uses the entire
+32-bit result. The clock samples once per frame, about 16.65 ms.
+
+In the pre-fix Unlimited run the first row switched at frame 866 of
+play. The gate posted at 882. When the game drew the banner two frames
+later, the new row was already 18 frames old. The old calculation took
+13 seconds from the first row and 28 hundredths from the second. The
+new calculation takes all 882 frames and displays 14.68 seconds.
+
+D58E still sums the five raw frame totals. Records use DrawClock and
+a second minutes digit for long runs. The original unsigned word limits
+a saved time to 65,535 frames. The old row clock still supplies the phase
+bytes consumed at 9ABC for the finish bonus. Countdown and time awards
+retain their existing rules, including Unlimited saturation at 99.
+A separate seeded ranking check displayed 65,535 ticks as 18:11.26.
+Review the additional arithmetic in the IRQ4 display path on hardware.
 
 ## Local MAME 0.256 results
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
-selection. Twenty-one scripted cases passed on the final packages.
+selection. Twenty-three scripted cases passed on the final packages.
 
 | Case | Observation and limits |
 | --- | --- |
@@ -140,7 +172,8 @@ selection. Twenty-one scripted cases passed on the final packages.
 | Credit counter | Real coin inputs gave COWREDIT 0, COWREDIT 1 and COWREDITS 2. Starting consumed one credit. All 11 cells cleared before HUD reuse. |
 | Classic | The alternating-turn path loaded slots 0, 9, 17, 26, 34 and entered ending C. Peak speed was 293. |
 | Unlimited, two runs | Opposite steering choices at every split reached the same 15 slots and entered ending index 0. Checked the physical half and preview at splits and both CPU path pointers during the tour. Peak speed was 333. |
-| Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
+| Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared HUD digits every running frame between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
+| Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
 | Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
 | Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally and 261 in both modes. |
 
@@ -161,5 +194,5 @@ checks. Play through both modes including game over, actual restarts,
 initials, attract return, repeated same-row stages and full endings. Review
 chip selection and pinouts, helper-region readers, stack margin, shared
 writes, busy-frame interrupt and video deadlines, watchdog margin and
-cabinet output safety at the original clocks. No EPROM release or deployment
-to the installed MAME library has been made.
+cabinet output safety at the original clocks. This timer build remains local.
+It has no hardware clearance and has not replaced the installed archive.

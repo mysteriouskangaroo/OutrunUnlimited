@@ -27,6 +27,11 @@ still apply. Classic uses normal steering.
 
 Both modes correct shift carry during launch, engine re-engagement and
 off-road driving. The normal counter now reads COWREDIT or COWREDITS.
+The lap clock starts at GO and resets as you pass each checkpoint. The
+banner holds the completed leg's time while the next leg runs. Lap times
+and finishing records use the same video clock. The countdown, checkpoint
+awards and finish bonus rules are unchanged.
+
 The tables hold 20 scores each for the powered session. Reset restores
 the defaults, as on the original. Attract mode shows Classic scores first,
 then Unlimited scores, then the title.

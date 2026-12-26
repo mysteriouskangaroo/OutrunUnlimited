@@ -70,6 +70,8 @@ WaitStart:
     clr.w MenuOpen
     clr.w Ordinal
     clr.w SteerFraction
+    clr.l RaceTicks
+    clr.w SplitTicks
     bsr.w RestoreMenuColors
     move.w Selection,d0
     bsr.w UseRecords
@@ -284,7 +286,7 @@ AdvanceStage:
     lsr.w #3,d1
     cmp.w Row,d1
     bne.s NewRow
-    ; Preserve the previous lap for the checkpoint and start a fresh HUD lap.
+    ; Keep Rev B's per-row phase for the finish bonus at $9abc.
     move.w d1,d2
     lsl.w #2,d2
     lea $60b3c,a0
@@ -350,26 +352,97 @@ UnlimitedHeading:
     dc.b 5,15,'UNLIMITED SCORES'
     even
 
- ; Native $d58e still sums the five per-row tick totals. The current-lap
- ; display is reset independently. Give long runs a second minutes digit.
-ShowRecordTime:
-    lea 0(a6),a0
-    tst.w Mode
-    beq.s ShortTime
-    cmpi.w #36000,d1
-    blo.s ShortTime
-    subi.w #36000,d1
-    move.w #$8031,-2(a2)
-ShortTime:
-    jsr $806c.l
-    move.w (a0)+,(a2)
-    move.w #$5e,2(a2)
-    move.w (a0)+,4(a2)
-    move.w (a0)+,6(a2)
-    move.w #$5f,8(a2)
-    move.w (a0)+,10(a2)
-    move.w (a0)+,12(a2)
+ ; The row changes before the checkpoint object is passed. Count only the
+ ; live-play IRQ4 ticks that Rev B also adds to the five totals at $7f38.
+ ; Leave the old 64-tick phases intact for the end bonus at $9abc.
+RaceTicks   equ $6060c       ; cleared together with GateStamp at mode confirm
+GateStamp   equ $6060e
+SplitTicks  equ $60610
+
+ ; $4812. Sample in a single instruction so an IRQ4 cannot lose a tick
+ ; between ending one stage and starting the next. Difference modulo 65536.
+CaptureSplit:
+    move.w d0,-(sp)
+    move.w GateStamp,d0
+    move.w RaceTicks,GateStamp
+    neg.w d0
+    add.w GateStamp,d0
+    move.w d0,SplitTicks
+    move.w (sp)+,d0
+    move.w #-1,$60b62
     rts
+
+ ; $8174. The banner runs later, after the HUD has already restarted.
+ShowSplit:
+    lea $110554,a0
+    move.w SplitTicks,d0
+    bra.s StageClock
+ ; $817e. IRQ4 saves the registers. The row argument is irrelevant here.
+LiveClock:
+    addq.w #1,RaceTicks
+    move.w RaceTicks,d0
+    sub.w GateStamp,d0
+    lea $11016c,a0
+StageClock:
+    move.w #$835e,2(a0)
+    move.w #$835f,8(a0)
+    move.w #$8230,d1
+    bra.s DrawClock
+
+ ; Native $d58e still sums raw row ticks. Preserve the ranking loop's
+ ; registers and use the same conversion as both clocks on the road.
+ShowRecordTime:
+    movem.l d0-d2/a0,-(sp)
+    move.w d1,d0
+    movea.l a2,a0
+    move.w #$5e,2(a0)
+    move.w #$5f,8(a0)
+    move.w #$8030,d1
+    bsr.s DrawClock
+    movem.l (sp)+,d0-d2/a0
+    rts
+
+ ; D0.W unsigned frames, D1.W zero tile, A0 minutes cell. The video
+ ; divider is 25,174,800 / 4 / 400 / 262 Hz. A frame lasts 104800/62937
+ ; hundredths. Split off the integer part so MULU and the DIVU quotient
+ ; fit even at 65535 frames. Truncate once, after measuring the full leg.
+DrawClock:
+    moveq #0,d2
+    move.w d0,d2
+    mulu.w #41863,d0
+    divu.w #62937,d0
+    andi.l #$ffff,d0
+    add.l d0,d2
+    divu.w #6000,d2
+    cmpi.w #10,d2
+    blo.s MinuteDigit
+    ; Only a full-course record can reach 10 through 18 minutes.
+    move.w #$8031,-2(a0)
+    subi.w #10,d2
+MinuteDigit:
+    or.w d1,d2
+    move.w d2,(a0)
+    addq.l #4,a0
+    clr.w d2
+    swap d2
+    divu.w #100,d2
+    moveq #0,d0
+    move.w d2,d0
+    bsr.s ClockPair
+    addq.l #2,a0
+    clr.w d2
+    swap d2
+    move.l d2,d0
+ClockPair:
+    divu.w #10,d0
+    or.w d1,d0
+    move.w d0,(a0)+
+    swap d0
+    or.w d1,d0
+    move.w d0,(a0)+
+    rts
+
+
 RadioReady:
     ; The state-six dispatch falls through to the radio Start test in Rev B.
     ; Consume this edge once. The next tick can sample a new music choice.

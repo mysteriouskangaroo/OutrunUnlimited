@@ -37,7 +37,16 @@ emu.register_frame_done(function()
   w(0x60b32,24000) w(0x60b34,15210)
   insert(0x97654321)
  end
- if f==650 then m.video:snapshot() end
+ if f==650 then
+  -- At the board video rate, 39210 frames is 10 minutes 52.90 seconds.
+  local digits=""
+  for _,offset in ipairs({-2,0,4,6,10,12}) do
+   digits=digits..tostring(r(0x10e46a+offset)-0x8030)
+  end
+  print("clock","record",39210,digits)
+  assert(digits=="105290",digits)
+  m.video:snapshot()
+ end
  if f==700 then
   assert(mem:read_u32(0x6046e)==0x97654321 and classic==tabledata(0x60620))
   assert(r(0x60476)==39210)

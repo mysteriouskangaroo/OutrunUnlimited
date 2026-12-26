@@ -1,0 +1,10 @@
+{
+  "name": "OutrunUnlimited",
+  "driver": "outrun",
+  "mame": "C:/games/mame/wolfmame256/mame.exe",
+  "ghidra": "../GyrussNova/ghidra_12.2_PUBLIC_20261016/ghidra_12.2_PUBLIC",
+  "assembler": "build/vasmm68k_mot.exe",
+  "template": "roms/outrun.7z",
+  "main": ["epr-10380b.133","epr-10382b.118","epr-10381b.132","epr-10383b.117"],
+  "sub": ["epr-10327a.76","epr-10329a.58","epr-10328a.75","epr-10330a.57"]
+}

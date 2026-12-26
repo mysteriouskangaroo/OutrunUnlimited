@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "tree": "outrun-unlimited",
+  "source": "6aaa2af212164cea90dd289e11111bdb7c0db85f442327fc44cf261b8d0f20a5",
+  "checks": [
+    "BA87",
+    "5AAD",
+    "FF74",
+    "89DE",
+    "620A",
+    "75C3",
+    "6AEB",
+    "10FB"
+  ],
+  "chips": {
+    "epr-10380b.133": "9859029130b9a658c6977c497129e43bb40a5d03dc8b1ad3d35b9a8fb4392803",
+    "epr-10382b.118": "5b1bce82a9c9b4ce7e91f322551f4f4b4351b7a7f983e8ae4d74c7a723b0fa80",
+    "epr-10381b.132": "be7f13fa01596340a8b126e92f7d8c123022070bbb8723277132c350c26c5cb5",
+    "epr-10383b.117": "aad603ba55f06439f0711f07321479d3cf4f07515eae8c4aed979cc4c7bdd00e",
+    "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
+    "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
+    "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
+    "epr-10330a.57": "b0be5c0e86c17bf033586eab22d3df261cede2a1370aca92ed12fc71e13411b6"
+  },
+  "bytes_per_chip": 65536,
+  "vectors": "passed",
+  "mame": "smoke passed",
+  "deployment": "held for hardware and gameplay review",
+  "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a"
+}

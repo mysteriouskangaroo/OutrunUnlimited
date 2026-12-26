@@ -1,0 +1,13 @@
+main 3d800 InitializeTables Clone 70 longwords after Rev B initializes the active records.
+main 3d826 ModeMenu Use raw steering with hysteresis, wait for Start, exchange records only on mode changes.
+main 3d996 LaunchRatio Advance the short launch ratios even through a shift.
+main 3d9bc SelectRatio The final high-gear entry changes only during Unlimited live play.
+main 3d9e6 CapSpeed Apply the Unlimited 333 limit before road, score and actor updates.
+main 3da18 ShiftFrame Prevent shift carry from suppressing traction loss or extending the launch impulse.
+main 3daa6 CheckFinish After ordinal 14, dispatch to the original fifth ending.
+main 3dade SelectDestination Preserve the side flag but override the asset preview slot.
+main 3db7c AdvanceStage Use bounded rows, reload the path on same-row moves and publish a legal map prefix.
+main 3dc30 AddTime Clamp a carry past 99 on long runs.
+main 3dc46 TableHeading Identify the active mode on the ranking screen.
+main 3dc7e ShowRecordTime Use the extra minutes digit for completions taking ten minutes or longer.
+main 3dcc8 TilePageD1 Select page parity from the race ordinal during the tour.

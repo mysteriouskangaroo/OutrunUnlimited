@@ -1,0 +1,145 @@
+"""Source-only CPU builds and isolated local package validation. Run from project root."""
+import re, argparse, hashlib, json, shutil, struct, subprocess, sys, tempfile
+from pathlib import Path
+sys.path.insert(0,'build/vendor')
+cfg=json.loads(Path('project.json').read_text())
+def require(ok, why):
+    if not ok: raise ValueError(why)
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+def lane_check(data):
+    # $18450 advances A0 by two for each byte. Two byte rotates, then LSR.
+    value=0
+    for a,b in zip(data[::2],data[1::2]):
+        value ^= a | b<<8
+        value = (value>>1) ^ (0x8810 if value&1 else 0)
+    return value
+def checks(main,sub):
+    return [lane_check(cpu[base+odd:end:2]) for cpu,base,end in
+            [(main,0x1000,0x20000),(main,0x20000,0x40000),
+             (sub,0,0x20000),(sub,0x20000,0x40000)] for odd in (1,0)]
+def assemble(src,out,cpu):
+    target=out/(cpu+'.bin')
+    subprocess.run([cfg['assembler'],'-quiet','-m68000','-Fbin','-no-opt','-I'+str(src),
+                    '-I'+str(out),'-L',out/(cpu+'.lst'),'-o',target,src/(cpu+'.asm')],check=True)
+    data=target.read_bytes()
+    require(len(data)==0x40000,cpu+' capacity')
+    require(struct.unpack('>II',data[:8])==((0x68000,0x7b1e) if cpu=='main' else (0x64000,0x1000)),cpu+' reset')
+    require(data[48:96]==bytes([255])*48,'reserved vectors')
+    for pc in struct.unpack('>34I',data[8:48]+data[96:192]):
+        require(pc%2==0 and 0x400<=pc<0x40000,cpu+' vector '+hex(pc))
+    return data
+def package(out,chips):
+    import py7zr
+    with tempfile.TemporaryDirectory(dir=out) as folder:
+        t=Path(folder)
+        def contents(path,where):
+            with py7zr.SevenZipFile(path) as archive:
+                members=archive.getnames()
+                require(len(set(members))==len(members),'duplicate member')
+                archive.extractall(where)
+            return {n:None if (where/n).is_dir() else (where/n).read_bytes() for n in members}
+        original=contents(cfg['template'],t/'in')
+        require(chips.keys()<=original.keys(),'parent chips missing')
+        for name,data in chips.items():
+            (t/'in'/name).write_bytes(data)
+        with py7zr.SevenZipFile(t/'outrun.7z','w') as archive:
+            for name in sorted(original): archive.write(t/'in'/name,name)
+        require(contents(t/'outrun.7z',t/'test')==original|chips,'archive mismatch')
+        (t/'outrun.7z').replace(out/'outrun.7z')
+def run_mame(out,script='smoke',seconds=25):
+    work=out/script
+    if script=='classic':
+        work.mkdir(exist_ok=True)
+        (work/'classic.flag').touch()
+        script='route'
+    work.mkdir(exist_ok=True)
+    log=work/'log.txt'
+    with tempfile.TemporaryDirectory(dir=work) as cfgdir, log.open('w') as f:
+        result=subprocess.run([cfg['mame'],'outrun','-noreadconfig','-rompath',out.resolve(),
+            '-cfg_directory',Path(cfgdir).resolve(),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo',
+            '-seconds_to_run',str(seconds),'-autoboot_delay','0','-autoboot_script',
+            Path('tests',script+'.lua').resolve(),'-pluginspath',Path(cfg['mame']).parent/'plugins'],
+            cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=120)
+    text=log.read_text(errors='replace')
+    print(text[-250:] if "PASS " in text else text[-900:])
+    require(not result.returncode and 'PASS '+script in text and 'LUA ERROR' not in text,log)
+def build(tree,local):
+    root=Path('src')/tree
+    src,out=root/'asm',root/'build'
+    out.mkdir(exist_ok=True)
+    report=out/'verification.json'
+    report.write_text('{"status":"incomplete"}')
+    archive=out/'outrun.7z'
+    if local: archive.unlink(missing_ok=True)
+    baseline=json.loads((src/'baseline.json').read_text())
+    for file in src.glob('*.asm'):
+        lines=file.read_text().splitlines()
+        require(sum(bool(re.match(r'^\s*org\b',line,re.I)) for line in lines)==int(file.stem in ('main','sub')),file)
+        require(not any(re.match(r'^\s*(?:incbin|rorg|section|phase|offset)\b',line,re.I) for line in lines),file)
+    sub=assemble(src,out,'sub')
+    require(digest(sub)==baseline['sub'],'unexpected sub CPU change')
+    variation=tree!='originals'
+    if variation: (out/'checks.inc').write_text('    dcb.w 8,0\n')
+    main=assemble(src,out,'main')
+    sums=checks(main,sub)
+    if variation:
+        (out/'checks.inc').write_text('    dc.w '+','.join('$%04x'%v for v in sums)+'\n')
+        main=assemble(src,out,'main')
+        reference=Path('src/originals/asm/main.asm').read_text()
+        original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
+        require(digest(original)==baseline['main'],'canonical source mismatch')
+        spans=[(0xf80,16),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6936,16),
+               (0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7b76,10),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
+               (0x8ff6,6),(0x903a,6),(0xb342,8),(0xb3b6,6),(0xd010,6),
+               (0xd12c,40),(0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
+        cursor=0
+        for start,size in spans:
+            require(start>=cursor and main[cursor:start]==original[cursor:start],hex(start))
+            cursor=start+size
+            if 0xf80<start<0x3d800:
+                op,target=struct.unpack_from('>HI',main,start)
+                if start in (0x6ce8,0x6d06,0x6d14):
+                    require(op==0x41f9,'counter LEA')
+                    if start==0x6ce8:
+                        require(target==0x110d40,'counter number')
+                    else:
+                        label=b'COWREDIT'+(b' ' if start==0x6d06 else b'S')
+                        require(main[target:target+17]==struct.pack('>IHH',0x110d34,8,0x8600)+label,'credit record')
+                    continue
+                require(op in (0x4eb9,0x4ef9) and target%2==0 and 0x3d800<=target<0x40000,hex(start))
+                require(main[start+6:cursor]==bytes.fromhex('4e71')*((size-6)//2),'hook padding')
+        require(original[0x3d800:]==b'\xff'*0x2800 and cursor==len(main),'tail')
+    else: require(digest(main)==baseline['main'],'canonical mismatch')
+    require(list(struct.unpack('>8H',main[0xf80:0xf90]))==checks(main,sub),repr(sums))
+    chips={}
+    for cpu,rom in [('main',main),('sub',sub)]:
+        for i,name in enumerate(cfg[cpu]):
+            base=i//2*0x20000
+            data=rom[base+i%2:base+0x20000:2]
+            require(len(data)==65536,name)
+            chips[name]=data
+            (out/name).write_bytes(data)
+    info=dict(status='passed',tree=tree,source=digest(b''.join(p.name.encode()+p.read_bytes() for p in sorted(src.iterdir()))),
+              checks=['%04X'%v for v in sums],chips={n:digest(data) for n,data in chips.items()},bytes_per_chip=65536,
+              vectors='passed',mame='skipped',deployment='held for hardware and gameplay review')
+    if local:
+        require(digest(Path(cfg['template']).read_bytes())=='c28f13aed942a7c182de2a365c98bab674838e7045a32d46e4930294f8dd2dff','unexpected archive')
+        try:
+            package(out,chips)
+            run_mame(out)
+            info.update(archive=digest(archive.read_bytes()),mame='smoke passed')
+        except Exception:
+            archive.unlink(missing_ok=True)
+            raise
+    report.write_text(json.dumps(info,indent=2)+'\n')
+    print(tree,info['checks'],info['mame'])
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('tree',choices=['originals','outrun-unlimited'])
+    parser.add_argument('--source-only',action='store_true')
+    args=parser.parse_args()
+    build(args.tree,not args.source_only)
+
+
+

@@ -1,0 +1,55 @@
+-- Feed the native ranking state two large BCD scores. No writes to either table.
+local m=manager.machine
+local mem=m.devices[":maincpu"].spaces["program"]
+local function r(a) return mem:read_u16(a) end
+local function w(a,x) mem:write_u16(a,x) end
+local port=m.ioport.ports[":SERVICE"]
+local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
+local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
+local f=0
+local function tabledata(a)
+ local result={}
+ for i=0,279 do result[i+1]=string.char(mem:read_u8(a+i)) end
+ return table.concat(result)
+end
+local classic,unlimited
+local function insert(score)
+ mem:write_u32(0x60884,score)
+ w(0x6080c,19)
+end
+emu.register_frame_done(function()
+ f=f+1
+ if f==180 then coin:set_value(1) elseif f==186 then coin:set_value(0) end
+ for _,t in ipairs({250,380,750,850}) do
+  if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
+ end
+ if f%50==0 then print(f,r(0x6080c),r(0x60600),r(0x60604),mem:read_u32(0x6046e),mem:read_u32(0x60620)) end
+ if f==230 then assert(tabledata(0x6046e)==tabledata(0x60620)) end
+ if f==280 then insert(0x91234567) end
+ if f==330 then
+  assert(mem:read_u32(0x6046e)==0x91234567)
+  classic=tabledata(0x6046e)
+  w(0x6080c,6) wheel:set_value(205)
+ end
+ if f==400 then
+  assert(r(0x60600)==1 and classic==tabledata(0x60620))
+  w(0x60bdd-1,1)
+  w(0x60b32,24000) w(0x60b34,15210)
+  insert(0x97654321)
+ end
+ if f==650 then m.video:snapshot() end
+ if f==700 then
+  assert(mem:read_u32(0x6046e)==0x97654321 and classic==tabledata(0x60620))
+  assert(r(0x60476)==39210)
+  unlimited=tabledata(0x6046e)
+  w(0x6080c,6) wheel:set_value(45)
+ end
+ if f==780 then
+  assert(classic==tabledata(0x6046e) and unlimited==tabledata(0x60620))
+  w(0x6080c,6) wheel:set_value(205)
+ end
+ if f==880 then
+  assert(unlimited==tabledata(0x6046e) and classic==tabledata(0x60620))
+  print("PASS scores") m:exit()
+ end
+end)

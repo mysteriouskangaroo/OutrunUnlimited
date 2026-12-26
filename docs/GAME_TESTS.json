@@ -1,0 +1,136 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "credits",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "PASS credits"
+      ]
+    },
+    {
+      "scenario": "unlimited",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "10\t12\t4\t16\t0\t0\t0\t6\t0",
+        "140\t12\t47\t31\t1\t0\t0\t34\t0",
+        "150\t12\t0\t16\t1\t0\t0\t1\t0",
+        "240\t12\t34\t31\t1\t0\t0\t25\t0",
+        "270\t12\t261\t24\t0\t0\t0\t235\t3",
+        "340\t12\t191\t17\t1\t0\t0\t122\t3",
+        "PASS unlimited"
+      ]
+    },
+    {
+      "scenario": "reverse",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "track\t0\t0\t0\t696\t117",
+        "track\t1\t1\t8\t2094\t83",
+        "track\t2\t1\t9\t2192\t81",
+        "track\t3\t2\t16\t2292\t80",
+        "track\t4\t2\t17\t2420\t72",
+        "track\t5\t2\t18\t2520\t70",
+        "track\t6\t3\t24\t2622\t68",
+        "track\t7\t3\t25\t2726\t67",
+        "track\t8\t3\t26\t2828\t65",
+        "track\t9\t3\t27\t2958\t57",
+        "track\t10\t4\t32\t3056\t55",
+        "track\t11\t4\t33\t3156\t54",
+        "track\t12\t4\t34\t3254\t52",
+        "track\t13\t4\t35\t3354\t51",
+        "track\t14\t4\t36\t3484\t49",
+        "end\t14\t333\t4",
+        "PASS reverse"
+      ]
+    },
+    {
+      "scenario": "route",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "track\t0\t0\t0\t696\t117",
+        "track\t1\t1\t8\t2094\t83",
+        "track\t2\t1\t9\t2194\t81",
+        "track\t3\t2\t16\t2292\t80",
+        "track\t4\t2\t17\t2422\t72",
+        "track\t5\t2\t18\t2520\t70",
+        "track\t6\t3\t24\t2624\t68",
+        "track\t7\t3\t25\t2726\t67",
+        "track\t8\t3\t26\t2830\t65",
+        "track\t9\t3\t27\t2954\t57",
+        "track\t10\t4\t32\t3054\t55",
+        "track\t11\t4\t33\t3152\t54",
+        "track\t12\t4\t34\t3252\t52",
+        "track\t13\t4\t35\t3350\t51",
+        "track\t14\t4\t36\t3450\t49",
+        "end\t14\t333\t4",
+        "PASS route"
+      ]
+    },
+    {
+      "scenario": "classic",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "track\t0\t0\t0\t696\t117",
+        "track\t1\t1\t9\t2094\t83",
+        "track\t2\t2\t17\t2196\t81",
+        "track\t3\t3\t26\t2298\t80",
+        "track\t4\t4\t34\t2392\t72",
+        "end\t4\t293\t2",
+        "PASS route"
+      ]
+    },
+    {
+      "scenario": "scores",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "150\t1\t0\t0\t83886080\t83886080",
+        "PASS scores"
+      ]
+    },
+    {
+      "scenario": "traffic",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "traffic\t293\t200\t190464\t190464",
+        "traffic\t333\t200\t272384\t272384",
+        "PASS traffic"
+      ]
+    },
+    {
+      "scenario": "handling",
+      "tree": "originals",
+      "archive": "b87d186541f83109332ae40ed3516e1f21490cbf947425e0e983810ea6b3c27e",
+      "observations": [
+        "10\t12\t8\t12\t0\t0\t0\t31\t0",
+        "140\t12\t70\t31\t1\t0\t0\t61\t0",
+        "150\t12\t7\t12\t1\t0\t0\t28\t0",
+        "240\t12\t53\t31\t1\t0\t0\t46\t0",
+        "270\t12\t294\t24\t0\t0\t0\t316\t3",
+        "340\t12\t232\t17\t1\t0\t0\t248\t3",
+        "PASS handling"
+      ]
+    },
+    {
+      "scenario": "handling",
+      "tree": "outrun-unlimited",
+      "archive": "094c8ee0e1525d24ee785fa4c0438fb5d7823bbcc94758c745d9ff7134a5a92a",
+      "observations": [
+        "10\t12\t4\t16\t0\t0\t0\t6\t0",
+        "140\t12\t52\t31\t1\t0\t0\t45\t0",
+        "150\t12\t0\t16\t1\t0\t0\t1\t0",
+        "240\t12\t37\t31\t1\t0\t0\t32\t0",
+        "270\t12\t261\t24\t0\t0\t0\t240\t3",
+        "340\t12\t191\t17\t1\t0\t0\t122\t3",
+        "PASS handling"
+      ]
+    }
+  ]
+}

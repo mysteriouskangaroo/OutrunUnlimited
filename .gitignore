@@ -1,0 +1,9 @@
+roms/
+build/
+ghidra/
+__pycache__/
+*.7z
+*.zip
+*.bin
+*.exe
+*.vsix

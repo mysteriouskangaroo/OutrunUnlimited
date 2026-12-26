@@ -1,0 +1,28 @@
+main 6288 UpdateDrive Gear sampling, torque and 16.16 speed. Runs before road integration.
+main 637a LookupTorque Word index $260786, torque value $260780. Index 31 is the final ratio.
+main 63a0 ChooseRevDelta Shift frames use cached acceleration instead of throttle versus revs.
+main 6524 SamplePedals Four-sample averaging. $60b1a controls off-road throttle reduction.
+main 6694 EngageDrive Countdown and recovery share this transition. Rebuild the initial torque index from revs.
+main 6752 ShiftCarry Decay the previous delta over four ticks, then potentially extend through $260798.
+main 67fc CommitRevs Combine brake and acceleration, then clamp before converting to speed.
+main 6936 LimitSpeed $e2e4 is a ceiling. Full throttle is also limited by gearing.
+main 6af4 IntegrateRoad Multiply speed by road scale before accumulating position in $260006.
+main 7b60 ResetAfterMapper Exception return from $7b3e after mapper programming.
+main 7bd4 ObjectLoop Iterate 64-byte records, calling enabled handlers at offset two.
+main 7f2a LapTick Five timer words followed by five four-byte HUD times. Never use an unbounded index.
+main 8718 ChooseSplitOrFinish Row four takes the ending in live play. Attract has separate restart logic.
+main 8848 ChooseLane Horizontal sign selects the road half and updates route bits and next asset slot.
+main 89c2 AdvanceTrack Row and asset slot are separate. The sub CPU observes a row transition.
+main 8c80 LoadTrack Lookup via shared byte table, then $e528 main descriptor pointers.
+main 8fac Checkpoint BCD time award and lap display use different track indexes.
+main b342 EnterRadio State six initializes the native music screen. State seven waits for Start.
+main d17a InitializeRecords Default twenty entries of fourteen bytes begin at $6046e.
+main d318 RankScore Compare all twenty records using unsigned packed scores.
+main 180d2 CheckProgramChips Compare the eight service checks against the reversed table at $0f80.
+main 18450 CheckLane Two bytes per iteration, stride two, rotate after each XOR, shift then conditional XOR.
+sub 11d0 SelectRoadPath Compare shared row with saved row. Only a change reloads the pointer at +$4f0.
+main 4f0c ApproachTraffic Real speed minus actor speed at +28, times integer depth, scaled by 32 into +24.
+main db40 ForegroundPages Select foreground page from row parity and transition flag.
+main db8e BackgroundPages Select background page using the same row parity.
+main dc3e ClearTilePages The parity selects the page ranges to clear during a handover.
+main 6cde CreditCounter Number before label. Counter clear spans eleven text cells beginning at $110d34.

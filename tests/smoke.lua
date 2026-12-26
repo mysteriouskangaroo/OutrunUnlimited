@@ -20,7 +20,12 @@ emu.register_frame_done(function()
  if f==1100 then
   assert(seen[1] and seen[7] and state==12)
   assert(mem:read_u32(4)==0x7b1e and sub:read_u32(4)==0x1000)
-  assert(mem:read_u16(0x260768)==1 and mem:read_u16(0x11016c)~=0)
+  assert(mem:read_u16(0x260768)==1)
+  if mem:read_u16(0x110162)==0x8452 then
+   assert(mem:read_u16(0x1100f0)==0x835e and mem:read_u16(0x110170)==0x835e)
+  else
+   assert(mem:read_u16(0x11016e)==0x835e)
+  end
   print("PASS smoke")
   m:exit()
  end

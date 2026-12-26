@@ -27,10 +27,16 @@ still apply. Classic uses normal steering.
 
 Both modes correct shift carry during launch, engine re-engagement and
 off-road driving. The normal counter now reads COWREDIT or COWREDITS.
-The lap clock starts at GO and resets as you pass each checkpoint. The
-banner holds the completed leg's time while the next leg runs. Lap times
-and finishing records use the same video clock. The countdown, checkpoint
-awards and finish bonus rules are unchanged.
+
+The upper right shows **LAP** for the current leg and **RACE** for the
+whole run. Both start at GO. Each checkpoint freezes the completed split
+in a banner while the next lap starts. At the finish, **FINAL LAP** stays
+above the bonus tally for at least four seconds. Both clocks remain frozen
+through the ending. Finishing records use the same frame conversion as RACE.
+
+The bonus pays 100,000 points per remaining tenth. With 39.1 seconds left,
+the bonus is 39,100,000 points. Countdown speed and checkpoint awards are
+unchanged.
 
 The tables hold 20 scores each for the powered session. Reset restores
 the defaults, as on the original. Attract mode shows Classic scores first,

@@ -55,8 +55,9 @@ emu.register_frame_done(function()
   w(0x260050,r(0x260310)==0 and -width or width)
   w(0x260068,280) w(0x26079c,280) w(0x60b58,0)
  end
+ check(0x11016e,elapsed)
  if elapsed>stamp then
-  local time=check(0x11016c,elapsed-stamp)
+  local time=check(0x1100ee,elapsed-stamp)
   if elapsed==3603 or elapsed==3604 then print("clock","minute",elapsed,time) end
  end
  if gates>shown and elapsed-stamp>=6 then

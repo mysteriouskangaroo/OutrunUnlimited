@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3E601 inclusive,
-3,586 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3E703 inclusive,
+3,844 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is 0CBC 1794 7F4A 4CB0 620A 75C3 6AEB 10FB.
+The final service table in main is 0B86 28D8 76C6 B166 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 64, with one sub path anchor each plus
+has 27 main anchors, the variation 69, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -147,19 +147,58 @@ later, the new row was already 18 frames old. The old calculation took
 13 seconds from the first row and 28 hundredths from the second. The
 new calculation takes all 882 frames and displays 14.68 seconds.
 
-D58E still sums the five raw frame totals. Records use DrawClock and
-a second minutes digit for long runs. The original unsigned word limits
-a saved time to 65,535 frames. The old row clock still supplies the phase
-bytes consumed at 9ABC for the finish bonus. Countdown and time awards
-retain their existing rules, including Unlimited saturation at 99.
-A separate seeded ranking check displayed 65,535 ticks as 18:11.26.
-Review the additional arithmetic in the IRQ4 display path on hardware.
+B4A8 places LAP and RACE in the two HUD rows formerly used by the LAP
+logo. Both clocks start at zero. The live display draws the current
+interval at 1100EE and all active frames at 11016E. The switch to state
+13 at 8A4E stops both when control passes to the scripted ending. The
+later animated drive under the goal sign adds no race time.
+
+D58E sums the five raw frame totals on completion. Each frame contributes
+to exactly one row, including repeated Unlimited rows. The stored sum
+and RACE therefore measure the same interval. DrawClock converts the
+whole count once for both displays. Adding already truncated lap digits
+could lose hundredths. Both displays have a second minutes digit. The
+unsigned record word holds up to 65,535 frames (18:11.26). Check the
+cost of rendering the second clock in IRQ4 on hardware.
+
+A local MAME timing probe sampled the interval from the frame-counter
+read at 7F12 to the next state read at 8216. Across 400 early gameplay
+frames with both clocks, the interval took 246 to 259 microseconds of
+emulated time. This includes the existing row bookkeeping. It measures
+only that part of IRQ4 and leaves busy-frame and board timing unverified.
+
+## Final lap and time bonus
+
+State 13 at B586 copies the last interval into 60610 without raising a
+checkpoint event. It draws FINAL LAP at 1103C6 with the time at 1103DA.
+The panel remains during the initial delay, tally and final pause. At
+9A64 the caption clears with the bonus text. The frozen upper clocks
+stay visible until the transition to the map.
+
+Rev B uses B736 to count down the word at 60864 through zero and reload
+from 60862. On completion B586 overwrote the phase, and 9ABC estimated a
+fraction by combining the five old lap counters. Those counters used
+64-frame seconds and had no reliable correspondence to the countdown.
+In Unlimited, multiple stages also share each row.
+
+FinishClocks saves the remaining tenths digit in 60612 before the reload.
+For the normal reload of 30, phases 0 through 2 pay zero tenths, 3 through
+5 pay one, and 27 through 30 pay nine. The formula truncates ten times
+the phase divided by the reload and caps the digit at nine. A zero reload
+gives zero tenths. A separate MAME probe re-entered state 13 with all
+31 normal phases at 39 seconds and verified each resulting tally.
+The original BCD seconds join that digit at 9AB8.
+9AF6 still builds the tally at 60BDA. The award loop at 9A2C used to pay
+even on the last zero frame. Now only positive tenths call 9A8A. The
+display still reaches zero and the original exit sentinel is preserved.
+The gameplay countdown and checkpoint awards, including Unlimited's
+saturation at 99, retain their previous behavior.
 
 ## Local MAME 0.256 results
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
-selection. Twenty-three scripted cases passed on the final packages.
+selection. Twenty-six scripted cases passed on the final packages.
 
 | Case | Observation and limits |
 | --- | --- |
@@ -172,7 +211,8 @@ selection. Twenty-three scripted cases passed on the final packages.
 | Credit counter | Real coin inputs gave COWREDIT 0, COWREDIT 1 and COWREDITS 2. Starting consumed one credit. All 11 cells cleared before HUD reuse. |
 | Classic | The alternating-turn path loaded slots 0, 9, 17, 26, 34 and entered ending C. Peak speed was 293. |
 | Unlimited, two runs | Opposite steering choices at every split reached the same 15 slots and entered ending index 0. Checked the physical half and preview at splits and both CPU path pointers during the tour. Peak speed was 333. |
-| Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared HUD digits every running frame between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
+| Finish, three runs | Seeded the last road, frame totals, previous gate and countdown. Traced each bonus award through the actual packed-decimal score addition, separately from driving points. Classic paid 399 tenths and saved 3:31.80. Unlimited paid 391 and saved 10:52.90. These matched the frozen RACE clocks. The zero case paid nothing. FINAL LAP lasted 1,042, 1,026 and 244 frames respectively. |
+| Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
 | Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
 | Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally and 261 in both modes. |
@@ -184,7 +224,7 @@ position, then trigger a timeout or the last goal sequence. These tests
 do not simulate an entire unassisted race. The restart test exercises the shared
 engine path with pending shift state. Reproduce actual crashes and vary
 pedal, shift and restart timing during cabinet playtesting. The tests do
-not cover every sequence, complete endings, all Classic routes, service
+not cover every sequence, all endings, all Classic routes, service
 diagnostics, audio fidelity or prolonged attract transitions.
 
 ## Before hardware use

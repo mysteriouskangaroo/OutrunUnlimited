@@ -286,7 +286,7 @@ AdvanceStage:
     lsr.w #3,d1
     cmp.w Row,d1
     bne.s NewRow
-    ; Keep Rev B's per-row phase for the finish bonus at $9abc.
+    ; Retain Rev B's scratch layout for the five bounded rows.
     move.w d1,d2
     lsl.w #2,d2
     lea $60b3c,a0
@@ -354,10 +354,14 @@ UnlimitedHeading:
 
  ; The row changes before the checkpoint object is passed. Count only the
  ; live-play IRQ4 ticks that Rev B also adds to the five totals at $7f38.
- ; Leave the old 64-tick phases intact for the end bonus at $9abc.
+ ; Neither the clocks nor the bonus use the legacy 64-frame fractions.
 RaceTicks   equ $6060c       ; cleared together with GateStamp at mode confirm
 GateStamp   equ $6060e
 SplitTicks  equ $60610
+BonusDigit  equ $60612       ; captured before state 13 reloads the counter
+LapCell     equ $1100ee
+RaceCell    equ $11016e
+FinalCell   equ $1103da
 
  ; $4812. Sample in a single instruction so an IRQ4 cannot lose a tick
  ; between ending one stage and starting the next. Difference modulo 65536.
@@ -380,9 +384,13 @@ ShowSplit:
  ; $817e. IRQ4 saves the registers. The row argument is irrelevant here.
 LiveClock:
     addq.w #1,RaceTicks
+RenderClocks:
+    move.w RaceTicks,d0
+    lea RaceCell,a0
+    bsr.s StageClock
     move.w RaceTicks,d0
     sub.w GateStamp,d0
-    lea $11016c,a0
+    lea LapCell,a0
 StageClock:
     move.w #$835e,2(a0)
     move.w #$835f,8(a0)
@@ -416,8 +424,9 @@ DrawClock:
     divu.w #6000,d2
     cmpi.w #10,d2
     blo.s MinuteDigit
-    ; Only a full-course record can reach 10 through 18 minutes.
-    move.w #$8031,-2(a0)
+    ; Use the same palette as the low digit on both HUD and ranking.
+    move.w d1,-2(a0)
+    addq.w #1,-2(a0)
     subi.w #10,d2
 MinuteDigit:
     or.w d1,d2
@@ -440,6 +449,85 @@ ClockPair:
     swap d0
     or.w d1,d0
     move.w d0,(a0)+
+    rts
+
+
+ ; $b4a8 replaces the two rows of the stock LAP logo. Keep the right
+ ; edge aligned and leave a spare digit for races beyond ten minutes.
+InitClocks:
+    move.l #$844c8441,$1100e4    ; LA
+    move.w #$8450,$1100e8        ; P
+    move.l #$84528441,$110162    ; RA
+    move.l #$84438445,$110166    ; CE
+    move.w #$20,LapCell-2
+    move.w #$20,RaceCell-2
+    bra.w RenderClocks
+
+ ; The road routine already stopped both clocks at $8a4e. State 13 at
+ ; $b586 is the last chance to sample the countdown before its reload.
+ ; $b736 counts down through zero. Convert the remaining phase within
+ ; that displayed second to tenths, capping the reload boundary at 9.
+FinishClocks:
+    movem.l d0-d2/a0,-(sp)
+    moveq #0,d0
+    move.w $60864,d0
+    move.w $60862,d1
+    beq.s NoFraction
+    mulu.w #10,d0
+    divu.w d1,d0
+    cmpi.w #9,d0
+    bls.s SaveFraction
+    moveq #9,d0
+    bra.s SaveFraction
+NoFraction:
+    moveq #0,d0
+SaveFraction:
+    move.w d0,BonusDigit
+    move.w d1,$60864
+    ; Do not post a checkpoint, award extra time or advance GateStamp.
+    move.w RaceTicks,d0
+    sub.w GateStamp,d0
+    move.w d0,SplitTicks
+    lea FinalCell-20,a0
+    move.l #$84468449,(a0)+       ; FI
+    move.l #$844e8441,(a0)+       ; NA
+    move.l #$844c8020,(a0)+       ; L
+    move.l #$844c8441,(a0)+       ; LA
+    move.w #$8450,(a0)+           ; P
+    move.w #$8020,(a0)+
+    bsr.w StageClock
+    movem.l (sp)+,d0-d2/a0
+    rts
+
+ ; $9ab8. D0 holds the remaining BCD seconds read at $9aaa. Bypass the
+ ; sum of five unrelated lap phases. Rejoin the original conversion and
+ ; display with exactly one decimal digit in the low byte.
+BonusFraction:
+    lsl.w #8,d0
+    or.w BonusDigit,d0
+    jmp $9af6.l
+
+ ; $9a2c. The loop draws zero before subtracting to its -1 sentinel.
+ ; Keep the zero frame and pay only positive tenths, 100,000 each.
+AwardTenth:
+    tst.w $60bda
+    beq.s DrawRemaining
+    jsr $9a8a.l
+DrawRemaining:
+    jmp $9b7c.l
+
+ ; $9a64 also runs on subsequent ticks. Clear the caption once with
+ ; the bonus text. Both upper-right clocks remain frozen until the map.
+ClearFinalLap:
+    cmpi.w #60,$60bd8
+    bne.s ClearBonus
+    lea FinalCell-20,a0
+    moveq #16,d0
+ClearFinalCell:
+    move.w #$20,(a0)+
+    dbra d0,ClearFinalCell
+ClearBonus:
+    lea $9c52.l,a0
     rts
 
 

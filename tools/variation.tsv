@@ -15,23 +15,28 @@ main 3dc00 TableHeading Identify the active mode on the ranking screen.
 main 3dc38 CaptureSplit Sample the frame stamp once when the checkpoint object posts 60B62. Subtract the previous stamp modulo 65536.
 main 3dc64 ShowSplit Use the frozen gate-to-gate interval instead of mixing the old stage with live hundredths.
 main 3dc72 LiveClock Count one frame per live IRQ4 following the native 7F38 increment. Reset the display only at a gate.
-main 3dc9c ShowRecordTime Format native unsigned cumulative frames with the same conversion as the HUD and use the spare minutes digit for long records.
-main 3dcbc DrawClock Convert unsigned ticks into elapsed hundredths with the exact video ratio of 104800/62937 and write text digits.
-main 3dd18 TilePageD1 Select page parity from the race ordinal during the tour.
-main 3dd72 SpriteCount After sorting, publish an empty sprite list only while the mode menu is open.
-main 3dd8c DrawModeScreen Save the affected palette entries and draw two static route diagrams on page F and text RAM.
-main 3dec0 DrawChoice Change only the selection arrows when steering crosses a threshold.
-main 3def4 RestoreMenuColors Restore the palette before Rev B prepares the radio.
-main 3e04e TitleTag Place the nine-letter gradient inside the title and save seven text colors.
-main 3e078 RemoveTag Restore title colors and replay the original credit test before attract resumes.
-main 3e0c4 PrepareMap Leave Classic on the standard dispatcher. Unlimited reuses the initialized scenery and car.
-main 3e0da TourMap Convert stage position, including the fork, into hundredths of a leg. Keep the finish bit for ranking.
-main 3e208 StartTour After the sprite palette transfer, reuse the ending cup from the presentation frame at 116DA.
-main 3e2a2 ReplayTour Traverse each leg in 14 ticks and clamp the last frame to the distance reached.
-main 3e2da ShowTour Apply the turn pose and paint the trail along the current leg of the snake.
-main 3e400 CloseTour Restore tile and text colors before the stock state transition to ranking.
-main 3e548 HideRanking Synchronize blanking after the ranking timer expires before resetting the driving objects.
-main 3e56a EnterDemo Preserve normal attract entry except while returning from ranking.
-main 3e57c DemoTick Leave traffic and road setup hidden for eight demo ticks, without blocking credit polling.
-main 3e59e RevealVideo Enable display from the original output shadow as the grid or menu becomes ready.
-main 3e5b8 ApplySteering Scale the live Unlimited steering delta by 17/16 with signed carry on pavement.
+main 3dcaa ShowRecordTime Format native unsigned cumulative frames with the same conversion as the HUD and use the spare minutes digit for long records.
+main 3dcca DrawClock Convert unsigned ticks into elapsed hundredths with the exact video ratio of 104800/62937 and write text digits.
+main 3dd20 InitClocks Set up stacked LAP and RACE clocks in the original two-row HUD before GO.
+main 3dd5a FinishClocks Freeze the final gate interval and save the remaining countdown fraction before the state 13 reload.
+main 3ddce BonusFraction Use the saved countdown digit with Rev B whole seconds. Resume the original BCD conversion at 9AF6.
+main 3dddc AwardTenth Pay 100000 per positive tenth and keep the zero frame without paying it.
+main 3ddf0 ClearFinalLap Remove the final split with the bonus panel. Preserve both HUD times through the ending.
+main 3de1a TilePageD1 Select page parity from the race ordinal during the tour.
+main 3de74 SpriteCount After sorting, publish an empty sprite list only while the mode menu is open.
+main 3de8e DrawModeScreen Save the affected palette entries and draw two static route diagrams on page F and text RAM.
+main 3dfc2 DrawChoice Change only the selection arrows when steering crosses a threshold.
+main 3dff6 RestoreMenuColors Restore the palette before Rev B prepares the radio.
+main 3e150 TitleTag Place the nine-letter gradient inside the title and save seven text colors.
+main 3e17a RemoveTag Restore title colors and replay the original credit test before attract resumes.
+main 3e1c6 PrepareMap Leave Classic on the standard dispatcher. Unlimited reuses the initialized scenery and car.
+main 3e1dc TourMap Convert stage position, including the fork, into hundredths of a leg. Keep the finish bit for ranking.
+main 3e30a StartTour After the sprite palette transfer, reuse the ending cup from the presentation frame at 116DA.
+main 3e3a4 ReplayTour Traverse each leg in 14 ticks and clamp the last frame to the distance reached.
+main 3e3dc ShowTour Apply the turn pose and paint the trail along the current leg of the snake.
+main 3e502 CloseTour Restore tile and text colors before the stock state transition to ranking.
+main 3e64a HideRanking Synchronize blanking after the ranking timer expires before resetting the driving objects.
+main 3e66c EnterDemo Preserve normal attract entry except while returning from ranking.
+main 3e67e DemoTick Leave traffic and road setup hidden for eight demo ticks, without blocking credit polling.
+main 3e6a0 RevealVideo Enable display from the original output shadow as the grid or menu becomes ready.
+main 3e6ba ApplySteering Scale the live Unlimited steering delta by 17/16 with signed carry on pavement.

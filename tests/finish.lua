@@ -1,0 +1,103 @@
+-- Enter the last road with seeded frame totals, checkpoint and countdown.
+-- Leave the goal, tally, map and saved record to the game's own handlers.
+local case=(...) or "finish"
+local classic=case=="finish_classic"
+local zero=case=="finish_zero"
+local ticks=classic and 12720 or 39210
+local lap=classic and 3878 or 2806
+local due=zero and 0 or classic and 399 or 391
+local m=manager.machine
+local mem=m.devices[":maincpu"].spaces.program
+local port=m.ioport.ports[":SERVICE"]
+local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
+local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
+local function r(a) return mem:read_u16(a) end
+local function w(a,x) mem:write_u16(a,x) end
+local cpu=m.devices[":maincpu"]
+local period=m.screens[":screen"].frame_period
+local function digits(a,n,base)
+ local cs=math.floor(n*period*100)
+ local text=string.format("%d%02d%02d",cs//6000,cs//100%60,cs%100)
+ local seen=""
+ if #text>5 then seen=tostring(r(a-2)-base) end
+ for _,off in ipairs({0,4,6,10,12}) do seen=seen..tostring(r(a+off)-base) end
+ assert(seen==text,string.format("time at %x expected %s got %s",a,text,seen))
+ return seen
+end
+local function bcd(v) return tonumber(string.format("%x",v)) end
+local paid,before,issued,added=0
+local f,shown,cleared,rank=0
+emu.register_frame_done(function()
+ f=f+1
+ if f==180 then coin:set_value(1) elseif f==186 then coin:set_value(0) end
+ if f==206 then wheel:set_value(classic and 50 or 210) end
+ if f==310 then wheel:set_value(128) end
+ for _,t in ipairs({290,390}) do
+  if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
+ end
+ if f==750 then
+  assert(r(0x6080c)==12 and r(0x60600)==(classic and 0 or 1))
+  -- Two live IRQs remain. Spread the same total across the native rows.
+  w(0x6060c,ticks-2) w(0x6060e,ticks-lap)
+  for i=0,3 do w(0x60b32+2*i,(ticks-lap)//4) end
+  w(0x60b3a,lap-2+(ticks-lap)%4)
+  if not classic then w(0x60606,14) end
+  w(0x260002,4) w(0x260038,32) w(0x260006,0x79d)
+  w(0x60860,zero and 0 or 0x39)
+  w(0x60864,zero and 1 or classic and 28 or 4)
+  -- Match the native award call to its completed BCD addition. Driving
+  -- still adds points during the ending, so a raw score delta is ambiguous.
+  issued=mem:install_write_tap(0x60880,0x60881,"bonus_issue",function(_,v)
+   if cpu.state.CURPC.value==0x9a90 then
+    assert(v==0x10 and not before and r(0x60bda)==due-paid and due>paid)
+    before=bcd(mem:read_u32(0x60884))
+   end
+  end)
+  added=mem:install_read_tap(0x60884,0x60885,"bonus_added",function(_,v)
+   if before and cpu.state.CURPC.value==0x7368 then
+    local after=bcd(v*65536+r(0x60886))
+    assert(after==before+100000,"incorrect award")
+    paid=paid+1 before=nil
+   end
+  end)
+ end
+ if f>=750 and f<880 then w(0x260068,280) w(0x26079c,280) end
+ local state=r(0x6080c)
+ if state==14 then
+  assert(r(0x6060c)==ticks and r(0x60610)==lap)
+  assert(mem:read_u32(0x1100e4)==0x844c8441 and mem:read_u32(0x110162)==0x84528441)
+  digits(0x1100ee,lap,0x8230)
+  digits(0x11016e,ticks,0x8230)
+  if not shown then
+   shown=f
+   assert(r(0x60bda)==due,"wrong initial bonus "..r(0x60bda))
+   assert(r(0x11064a)==0x8c80+2*(due%10))
+   print("finish",case,"tenths",due,"lap",lap,"race",ticks)
+  end
+  if r(0x1103c6)==0x8446 then
+   digits(0x1103da,lap,0x8230)
+   assert(not cleared)
+  elseif not cleared then
+   cleared=f
+   assert(f-shown>=240 and r(0x60bd6)==2,"early caption removal")
+  end
+  if f==shown+62 then m.video:snapshot() end
+  if r(0x60bd6)==2 then
+   assert(paid==due and not before,"paid "..paid.." expected "..due)
+  end
+  if zero and cleared then
+   print("finish",case,"paid",paid,"caption frames",cleared-shown)
+   print("PASS "..case) m:exit()
+  end
+ elseif state==20 then
+  rank=rank or f
+  if f==rank+150 then
+   assert(issued and added and paid==due and cleared)
+   assert(r(0x60476)==ticks,"record frame count")
+   local saved=digits(0x10e46a,ticks,0x8030)
+   print("finish",case,"paid",paid,"caption frames",cleared-shown,"record",saved)
+   m.video:snapshot()
+   print("PASS "..case) m:exit()
+  end
+ end
+end)

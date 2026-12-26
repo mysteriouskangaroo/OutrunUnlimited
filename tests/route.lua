@@ -10,7 +10,11 @@ local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
 local gas=m.ioport.ports[":ADC.1"].fields["P1 Pedal 1"]
 local gear=port.fields["Gear Shift"]
 local f,old,age,phase=0,-1,0,-1
-local slots={0,8,9,16,17,18,24,25,26,27,32,33,34,35,36}
+-- Left forks increment the within-row index. Start at all-left each time.
+local slots={}
+for row=0,4 do
+ for lefts=row,0,-1 do slots[#slots+1]=row*8+lefts end
+end
 local classic=io.open('classic.flag','r')
 if classic then classic:close() slots={0,9,17,26,34} end
 local max=0
@@ -33,7 +37,8 @@ emu.register_frame_done(function()
  if state==12 then
   if n~=old then
    print("track",n,r(0x260002),r(0x260038),f,r(0x60860))
-   assert(r(0x260038)==slots[n+1])
+   assert(n==old+1 and r(0x260038)==slots[n+1])
+   assert(r(0x260002)==math.floor(slots[n+1]/8))
    old=n age=0
   end
   age=age+1
@@ -55,7 +60,22 @@ emu.register_frame_done(function()
   elseif s==2 and p<0x40 then w(0x260006,0x40)
   elseif s==4 and p<0x90 then w(0x260006,0x90)
   elseif s>=10 and s<=15 and p<0x181 then w(0x260006,0x181) end
+  if s==5 and not classic then
+   assert(r(0x260038)+8==slots[n+2],"preview slot")
+   local left=(n%2==0)~=(reverse==true)
+   assert(r(0x260312)==(left and 0xffff or 0),"physical half")
+  end
   local width=r(0x260314)
+  -- Keep moving traffic out of the acceleration measurement. A collision
+  -- at the fixed road position can otherwise cut the run short of top speed.
+  if n==0 and f<2070 then
+   for actor=r(0xf20a),r(0xf20a)+r(0xf20c)-1 do
+    local base=0x61800+64*actor
+    if mem:read_u32(base+2)==0x4daa and r(base+0x24)>64 then
+     mem:write_u32(base+0x24,0x400000)
+    end
+   end
+  end
   if s==0 then w(0x260050,-width)
   elseif s<8 then w(0x260050,((n%2==0)~=(reverse==true) and width or -width))
   else w(0x260050,width) end
@@ -70,7 +90,7 @@ emu.register_frame_done(function()
   if classic then
    assert(n==4 and r(0x60be8)==2 and max>=293 and max<=294)
   else
-   assert(n==14 and r(0x60be8)==4 and max==333)
+   assert(n==14 and r(0x60be8)==0 and max==333)
   end
   print(reverse and "PASS reverse" or "PASS route") m:exit()
  elseif f>710 then print("unexpected",state) m:exit() end

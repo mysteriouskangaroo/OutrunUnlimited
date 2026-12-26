@@ -11,20 +11,35 @@ From PowerShell at the project root, launch the verified local package with
 will report four changed program checksums against the original set.
 
 Insert a coin. Steer left for **Classic** or right for **Unlimited**.
-The arrows mark your choice. Press Start once to choose the mode, then
-steer and press Start again on the original music screen.
+The static blue screen shows an example five-stage route under Classic
+and all 15 stops under Unlimited. The arrows mark your choice. Press Start
+once to choose the mode, then steer and press Start again on the original
+music screen.
 
 | Mode | Stages | Measured top speed | Ranking |
 | --- | --- | --- | --- |
 | Classic | Five stages with the original branching | 293 km/h | Classic scores |
-| Unlimited | All 15 in course-table order, either turn | 333 km/h | Unlimited scores |
+| Unlimited | All 15, top to bottom within each row | 333 km/h | Unlimited scores |
+
+The **better grip** setting in Unlimited increases steering response by
+6.25% on pavement at every speed. The original speed and curve adjustments
+still apply. Classic uses normal steering.
 
 Both modes correct shift carry during launch, engine re-engagement and
 off-road driving. The normal counter now reads COWREDIT or COWREDITS.
 The tables hold 20 scores each for the powered session. Reset restores
-the defaults, as on the original. The five-row map shows a route to the
-current node in Unlimited. It cannot represent the whole 15-stage tour.
-The final stage goes to ending E.
+the defaults, as on the original. Attract mode shows Classic scores first,
+then Unlimited scores, then the title.
+
+Unlimited visits stage 1, then stage 2 left and stage 2 right, then all
+three stage 3 courses from left to right. It follows the same pattern for
+stages 4 and 5 regardless of which fork you drive through. The last course
+is the all-right finish. After the race, the little red car
+retraces your run on one snaking road past 15 landmarks. It moves at twice
+the Classic replay pace and stops where you ran out of time. COURSE shows
+your progress toward the trophy across all 15 stages. Each stage counts
+equally, and only a completed run shows 100%. Classic keeps the
+original branching course map.
 
 ## Rebuild and check
 
@@ -52,7 +67,6 @@ No assembler, Ghidra database or complete game archive is checked in.
 - [Changes, tests and outstanding checks](docs/VALIDATION.md)
 - [Variation assembly](src/outrun-unlimited/asm/unlimited.asm)
 
-**Hardware status** ? Test candidate only. The chip sizes and internal
+**Hardware status** remains experimental. The chip sizes and internal
 service-check values are verified. Complete interactive runs, service tests,
 hardware timing and the physical board review remain open.
-

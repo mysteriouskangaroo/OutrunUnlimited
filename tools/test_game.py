@@ -16,13 +16,17 @@ def test_case(item):
     run_mame(out,case,seconds)
     require(digest(package.read_bytes())==info['archive'],'package changed during test')
     log=(work/'log.txt').read_text()
-    rows=[line for line in log.splitlines() if re.match(r'^(track|end|traffic|PASS|10|140|150|240|270|340)\s',line)]
+    rows=[line for line in log.splitlines() if re.match(r'^(track|end|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
     return {'scenario':case,'tree':tree,'archive':info['archive'],'observations':rows}
 
 if __name__=='__main__':
     original='originals'
     mod='outrun-unlimited'
-    scenarios=[(mod,'credits',18),(mod,'unlimited',21),(mod,'reverse',69),(mod,'route',69),(mod,'classic',49),(mod,'scores',19),
+    scenarios=[(mod,'initials',36),(mod,'initials_coin',36),(mod,'initials_classic',36),
+               (mod,'steering',21),(mod,'steering_classic',21),
+               (mod,'course_finish',72),(mod,'course',35),(mod,'course_fork',35),
+               (mod,'course_classic',35),(mod,'menu',12),(mod,'attract',79),(mod,'attract_classic',30),
+               (mod,'credits',18),(mod,'unlimited',21),(mod,'reverse',69),(mod,'route',69),(mod,'classic',49),(mod,'scores',19),
                (mod,'traffic',36),(original,'handling',21),(mod,'handling',21)]
     report=Path('src/outrun-unlimited/build/game-tests.json')
     report.write_text('{"status":"incomplete"}')

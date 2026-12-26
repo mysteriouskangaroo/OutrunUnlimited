@@ -30,16 +30,25 @@ ModeMenu:
     move.w #-1,$60b5e
     tst.w MenuOpen
     bne.w ReadChoice
-    jsr $8494.l
     clr.w Selection
     move.w #1,MenuOpen
-    lea MenuHeading(pc),a0
-    jsr $c536.l
-    lea MenuGuide(pc),a0
-    jsr $c536.l
-    bsr.w DrawChoice
+    ; The road generator trails the page change by several frames.
+    ; Keep the display off until both halves have left the screen.
+    move.w #5,DemoDelay
+    bsr.w HideVideo
+    bsr.w DrawModeScreen
     rts
 ReadChoice:
+    ; A new credit can skip the remaining demo ticks. Reveal only
+    ; after the menu has replaced the old road and sprite list.
+    tst.w DemoDelay
+    beq.s MenuVisible
+    subq.w #1,DemoDelay
+    beq.s MenuReady
+    rts
+MenuReady:
+    bsr.w RevealVideo
+MenuVisible:
     move.w Selection,d1
     cmpi.b #$98,$60892
     blo.s CheckLeft
@@ -60,9 +69,19 @@ WaitStart:
     beq.s MenuReturn
     clr.w MenuOpen
     clr.w Ordinal
+    clr.w SteerFraction
+    bsr.w RestoreMenuColors
     move.w Selection,d0
+    bsr.w UseRecords
+    jmp $b34a.l
+MenuReturn:
+    rts
+
+ ; D0 = desired resident table. Both attract and player selection use the
+ ; same exchange, so a credit interrupting either page is safe.
+UseRecords:
     cmp.w Mode,d0
-    beq.s BeginRadio
+    beq.s RecordsReady
     move.w d0,Mode
     lea Records,a0
     lea Inactive,a1
@@ -72,39 +91,27 @@ SwapRecord:
     move.l (a1),(a0)+
     move.l d1,(a1)+
     dbra d0,SwapRecord
-BeginRadio:
-    jmp $b34a.l
-MenuReturn:
+RecordsReady:
     rts
-DrawChoice:
-    lea ClassicText(pc),a0
-    jsr $c536.l
-    lea MarkerClassic(pc),a0
-    tst.w Selection
-    beq.s DrawMarker
-    lea MarkerUnlimited(pc),a0
-DrawMarker:
-    jmp $c526.l
-MarkerClassic:
-    dc.l $1105c0
-    dc.w 23,$8600
-    dc.b '=======                 '
-MarkerUnlimited:
-    dc.l $1105c0
-    dc.w 23,$8600
-    dc.b '              ========= '
-MenuHeading:
-    dc.w $024e
-    dc.b 6,10,'SELECT MODE'
-    even
-ClassicText:
-    dc.w $0440
-    dc.b 6,22,'CLASSIC       UNLIMITED'
-    even
-MenuGuide:
-    dc.w $0742
-    dc.b 6,21,'STEER THEN PRESS START'
-    even
+
+ ; State 2 runs once per attract cycle. Replay the displaced freeze.
+StartAttractScores:
+    move.w #-1,$60b5e
+    moveq #0,d0
+    bra.w UseRecords
+ ; $b2ca is reached only after the state 3 credit check and timer expiry.
+ ; Reinitialize the display workspace (not the scores) for the second page.
+AdvanceAttractScores:
+    tst.w Mode
+    bne.s EndAttractScores
+    moveq #1,d0
+    bsr.w UseRecords
+    move.w #5,$60860
+    move.w $60862,$60864
+    jmp $ce74.l
+EndAttractScores:
+    addq.w #1,GameState
+    rts
 
  ; During clutch engagement a shift must not freeze a short launch ratio.
  ; Both the grid and crash recovery pass this point. Preserve stationary revs.
@@ -242,7 +249,13 @@ AddSide:
 KeepSlot:
     jmp $8874.l
 Slots:
-    dc.b 0,8,9,16,17,18,24,25,26,27,32,33,34,35,36
+    ; The left half adds one at $886e. Walk each row from most lefts
+    ; to fewest, both for the fork preview and for the committed stage.
+    dc.b 0
+    dc.b 9,8
+    dc.b 18,17,16
+    dc.b 27,26,25,24
+    dc.b 36,35,34,33,32
     even
 RecordFork:
     lea History,a0
@@ -396,3 +409,632 @@ Cowredits:
     dc.w 8,$8600
     dc.b 'COWREDITS'
     even
+
+ ; Static mode screen. Use the map backdrop routine, which selects page F
+ ; and fills it with $1310. The radio rebuilds that page on confirmation.
+MenuColors  equ $60740
+MenuBlue    equ $0b41
+MapLight    equ $02ff
+MapDim      equ $0b95
+ ; After $78b0 consumes the sorting buckets, publish an empty list only
+ ; while selecting a mode. $794e still adds the second count and writes
+ ; the terminator, then the standard copy and buffer exchange run as usual.
+SpriteCount:
+    tst.w MenuOpen
+    beq.s NativeCount
+    clr.w $260062
+    moveq #0,d0
+    rts
+NativeCount:
+    move.w $61000,d0
+    rts
+DrawModeScreen:
+    jsr $8494.l
+    jsr $4a50.l
+    jsr $4a78.l
+    jsr $9806.l
+    clr.l $260068
+    clr.w $26079c
+    clr.w $61000
+    clr.w $260062
+    move.w #3,$260306
+    move.l #$fffffc01,$260732
+    lea $120160,a0
+    lea MenuColors,a1
+    moveq #31,d0
+SaveModePal:
+    move.l (a0)+,(a1)+
+    dbra d0,SaveModePal
+    move.w $1204c2,(a1)
+    move.w #MenuBlue,d0
+    jsr $e188.l
+
+ ; Existing opaque tiles contain diagonal edges. Recolor only their palette
+ ; groups on this screen, then restore them before the radio loads.
+    lea $120160,a0
+    moveq #7,d0
+PaintLinks:
+    move.w #MenuBlue,(a0)+
+    move.w #MenuBlue,$1e(a0)
+    move.w #MenuBlue,$2e(a0)
+    move.w #MenuBlue,$6e(a0)
+    dbra d0,PaintLinks
+    move.w #MapDim,$12016a
+    move.w #MapDim,$120198
+    move.w #MapLight,$12018a
+    move.w #MapLight,$1201d2
+    move.w #MapLight,$1201d4
+
+ ; Each parent has two diagonal links. Classic highlights one five-stop
+ ; run, Unlimited lights every link. Centers at columns 9 and 29.
+    lea $10f440,a0
+    lea Branches(pc),a1
+    moveq #3,d3
+MapRow:
+    moveq #3,d2
+    sub.w d3,d2
+    movea.l a0,a2
+MapFork:
+    move.w (a1)+,(a2)
+    move.w (a1)+,4(a2)
+    move.w #LitLeft,40(a2)
+    move.w #LitRight,44(a2)
+    addq.l #8,a2
+    dbra d2,MapFork
+    lea $fc(a0),a0
+    dbra d3,MapRow
+    lea $1103c2,a0
+    lea Stops(pc),a1
+    moveq #4,d3
+StopRow:
+    moveq #4,d2
+    sub.w d3,d2
+    movea.l a0,a2
+StopNode:
+    move.w (a1)+,(a2)
+    move.w #$8c4f,40(a2)
+    addq.l #8,a2
+    dbra d2,StopNode
+    lea $fc(a0),a0
+    dbra d3,StopRow
+
+    lea MenuTitles(pc),a3
+    moveq #2,d3
+ModeLarge:
+    movea.l a3,a0
+    jsr $c536.l
+    movea.l a0,a3
+    addq.l #1,a3
+    dbra d3,ModeLarge
+    lea ModeInfo(pc),a3
+    moveq #9,d3
+ModeSmall:
+    movea.l a3,a0
+    jsr $c526.l
+    movea.l a0,a3
+    dbra d3,ModeSmall
+DrawChoice:
+    move.l #$863b863c,d0
+    move.l #$80208020,d1
+    tst.w Selection
+    beq.s MarkChoice
+    exg d0,d1
+MarkChoice:
+    move.w d0,$11024c
+    swap d0
+    move.w d0,$110238
+    move.w d1,$110276
+    swap d1
+    move.w d1,$11025e
+    rts
+RestoreMenuColors:
+    lea MenuColors,a0
+    lea $120160,a1
+    moveq #31,d0
+RestoreModePal:
+    move.l (a0)+,(a1)+
+    dbra d0,RestoreModePal
+    move.w (a0),$1204c2
+    rts
+
+DimLeft     equ $065a
+DimRight    equ $058d
+LitLeft     equ $0616
+LitRight    equ $0757
+Branches:
+    dc.w LitLeft,DimRight
+    dc.w DimLeft,LitRight,DimLeft,DimRight
+    dc.w DimLeft,DimRight,DimLeft,LitRight,DimLeft,DimRight
+    dc.w DimLeft,DimRight,DimLeft,DimRight,LitLeft,DimRight,DimLeft,DimRight
+Stops:
+    dc.w $8c4f
+    dc.w $8c4f,$824f
+    dc.w $824f,$8c4f,$824f
+    dc.w $824f,$824f,$8c4f,$824f
+    dc.w $824f,$824f,$8c4f,$824f,$824f
+MenuTitles:
+    dc.w $00ce
+    dc.b 6,10,'SELECT MODE',0
+    dc.w $023c
+    dc.b 6,6,'CLASSIC',0
+    dc.w $0262
+    dc.b 6,8,'UNLIMITED',0
+ModeInfo:
+    dc.l $1108bc
+    dc.w 7,$8600
+    dc.b '5 STAGES'
+    dc.l $1108de
+    dc.w 13,$8600
+    dc.b 'ALL 15 STAGES '
+    dc.l $1109b6
+    dc.w 13,$8400
+    dc.b 'PICK EACH FORK'
+    dc.l $1109e0
+    dc.w 11,$8400
+    dc.b 'FIXED ROUTE '
+    dc.l $110abc
+    dc.w 7,$8200
+    dc.b '293 KMH '
+    dc.l $110ae4
+    dc.w 7,$8200
+    dc.b '333 KMH '
+    dc.l $110bb8
+    dc.w 11,$8400
+    dc.b 'NORMAL GRIP '
+    dc.l $110be0
+    dc.w 11,$8400
+    dc.b 'BETTER GRIP '
+    dc.l $110c5c
+    dc.w 15,$8400
+    dc.b 'FOR HIGHER SPEED'
+    dc.l $110d42
+    dc.w 21,$8c00
+    dc.b 'STEER THEN PRESS START'
+
+ ; Title state 5. Use the compact shaded font to keep both ends of the
+ ; subtitle inside the ellipse. No other screen owns this palette save
+ ; area until after the exit at $b31e.
+TitleTag:
+    addq.w #1,GameState
+    lea $120072,a0
+    lea MenuColors,a1
+    lea TagColors(pc),a2
+    moveq #6,d0
+TagShade:
+    move.w (a0),(a1)+
+    move.w (a2)+,(a0)+
+    dbra d0,TagShade
+    lea TagText(pc),a0
+    jmp $c526.l
+RemoveTag:
+    lea MenuColors,a0
+    lea $120072,a1
+    moveq #6,d0
+UntagShade:
+    move.w (a0)+,(a1)+
+    dbra d0,UntagShade
+    lea $1107da,a0
+    moveq #8,d0
+UntagLetter:
+    move.w #$20,(a0)+
+    dbra d0,UntagLetter
+    tst.b $60052
+    rts
+TagText:
+    dc.l $1107da
+    dc.w 8,$8e00
+    dc.b 'UNLIMITED',0
+TagColors:
+    dc.w $0aff,$04ff,$009f,$006f,$0c2f,$0f1e,$0302
+
+ ; The native map loader has populated 60 consecutive objects. Leave
+ ; Classic's $345e dispatcher and its entire display list intact.
+ ; Unlimited can reuse the map's own work words while in state 18.
+TourTarget  equ $60c10       ; hundredths of a stage, 0..1500
+TourNow     equ $60c12
+TourFrame   equ $60c14
+TourHold    equ $60c2e
+TourCar     equ 26*64        ; offset from controller A5
+TourOrigin  equ $10f634      ; tile page F at column 2, row 12
+PrepareMap:
+    tst.w Mode
+    bne.s TourMap
+    move.l #$345e,2(a5)
+    jmp $3456.l
+
+TourMap:
+    move.l #StartTour,2(a5)
+    lea 64(a5),a1
+    moveq #24,d0
+HideBranches:
+    clr.b (a1)
+    lea 64(a1),a1
+    dbra d0,HideBranches
+    ; Car 26 retains its palette and zoom. Use the native static sprite
+    ; callback because the controller supplies its pose and coordinates.
+    move.l #$377e,2(a1)
+    move.w #$1fe,$14(a1)
+    move.w #$1fe,$1c(a1)
+    ; Keep ocean objects 27..34. Suppress unused scenery and A-E badges.
+    lea 35*64(a5),a1
+    moveq #25,d0
+HideLegends:
+    clr.b (a1)
+    lea 64(a1),a1
+    dbra d0,HideLegends
+    lea Landmarks(pc),a0
+    moveq #14,d0
+Miniature:
+    move.w (a0)+,d1
+    lea (a5,d1.w),a1
+    move.b #$80,(a1)
+    move.w (a0)+,$c(a1)
+    move.w (a0)+,$e(a1)
+    move.w (a0)+,d1
+    move.b d1,8(a1)
+    dbra d0,Miniature
+
+    ; Match $355a. The fork has its own road counter starting at zero.
+    ; Only a real finish may light the final endpoint. Leave $60bdd
+    ; untouched for the original record-time calculation at $d584.
+    moveq #100,d1
+    btst #0,$60bdd
+    bne.s TourGoal
+    move.w $260006,d1
+    tst.w $260310
+    beq.s TourDistance
+    addi.w #$79c,d1
+TourDistance:
+    mulu.w #100,d1
+    divu.w #$94d,d1
+    cmpi.w #99,d1
+    bls.s TourGoal
+    moveq #99,d1
+TourGoal:
+    move.w Ordinal,d0
+    mulu.w #100,d0
+    add.w d1,d0
+    move.w d0,TourTarget
+    clr.w TourNow
+    clr.w TourFrame
+    move.w #128,TourHold
+
+    ; Five tile palettes provide dashed roads and checkpoint squares.
+    ; MenuColors is idle during the replay. Restore before the ranking.
+    lea MenuColors,a1
+    lea RoadColors(pc),a2
+    moveq #4,d3
+SaveRoadGroup:
+    movea.l (a2)+,a0
+    move.w (a2)+,d1
+    move.w (a2)+,d2
+    moveq #7,d0
+SaveRoadColor:
+    move.w (a0),(a1)+
+    move.w d1,(a0)+
+    dbra d0,SaveRoadColor
+    move.w #$0fff,(a0,d2.w)
+    dbra d3,SaveRoadGroup
+    move.w #$02ff,$1202c8
+
+    lea TourOrigin,a0
+    lea TourLegs(pc),a1
+    moveq #14,d3
+DrawTourLeg:
+    move.w #$0b10,(a0)
+    move.w (a1)+,d1
+    move.w #$0857,d2
+    moveq #8,d0
+    cmpi.w #2,d1
+    bne.s DrawRoad
+    move.w #$1bc2,d2
+    moveq #3,d0
+DrawRoad:
+    adda.w d1,a0
+    move.w d2,(a0)
+    dbra d0,DrawRoad
+    adda.w d1,a0
+    dbra d3,DrawTourLeg
+    move.w #$0b10,(a0)
+    lea StartLabel(pc),a0
+    jsr $c526.l
+    lea GoalLabel(pc),a0
+    jsr $c526.l
+    bra.w ShowTour
+
+ ; Object 56 formerly displayed the first ending letter. All five share
+ ; the same sprite palette, now unused. Wait for $858e to load the palettes
+ ; before selecting the cup colors from the ending and masking its holder.
+StartTour:
+    tst.w $61600
+    bne.w StillLoading
+    lea 56*64(a5),a1
+    moveq #0,d0
+    move.b $b(a1),d0
+    lsl.w #5,d0
+    lea $121002,a0
+    adda.w d0,a0
+    moveq #13,d0
+MaskHolder:
+    move.w #$0abd,(a0)+
+    dbra d0,MaskHolder
+    move.w $14ffa.l,-28(a0)
+    move.w $15004.l,-18(a0)
+    move.w $1500e.l,-8(a0)
+    move.w $15014.l,-2(a0)
+    ; A 16-pixel source window clips the left handle. Mask the extra
+    ; column in the wider slice with three solid sand text tiles.
+    move.w $120072,MenuColors+80
+    move.w #$0abd,$120072
+    move.w #$8ef6,$1104f8
+    move.w #$8ef6,$110578
+    move.w #$8ef6,$1105f8
+    move.l #CupSlice,$18(a1)
+    move.w #138,$c(a1)
+    move.w #91,$e(a1)
+    move.b #$7f,8(a1)
+    move.b #$80,(a1)
+    move.l #ReplayTour,2(a5)
+StillLoading:
+    rts
+ReplayTour:
+    move.w TourNow,d0
+    cmp.w TourTarget,d0
+    beq.w Parked
+    addq.w #1,TourFrame
+    move.w TourFrame,d0
+    mulu.w #100,d0
+    divu.w #14,d0
+    cmp.w TourTarget,d0
+    bls.s SaveStep
+    move.w TourTarget,d0
+SaveStep:
+    move.w d0,TourNow
+
+ ; A complete leg takes 14 ticks (Classic uses 28 at $34d0). Stop at the
+ ; fraction. Every second leg is horizontal and half as long.
+ShowTour:
+    moveq #0,d0
+    move.w TourNow,d0
+    divu.w #100,d0
+    move.w d0,d3
+    swap d0
+    cmpi.w #15,d3
+    bne.s CurrentLeg
+    moveq #14,d3
+    moveq #100,d0
+CurrentLeg:
+    ; D3 = completed legs, D0 = percent on the current leg.
+    ; Column changes only AFTER a horizontal leg. The vertical
+    ; position changes after each down or up leg.
+    move.w d3,d4
+    addq.w #1,d4
+    move.w d3,d1
+    lsr.w #1,d1
+    mulu.w #5,d1
+    moveq #0,d2
+    btst #1,d4
+    beq.s TopBend
+    moveq #10,d2
+TopBend:
+    lea TourOrigin,a0
+    move.w d2,d4
+    lsl.w #7,d4
+    adda.w d4,a0
+    adda.w d1,a0
+    adda.w d1,a0
+    move.w #$0b08,(a0)
+    lsl.w #3,d1
+    lsl.w #3,d2
+    subi.w #143,d1
+    addi.w #104,d2
+    move.w d3,d4
+    add.w d4,d4
+    lea TourLegs(pc),a1
+    move.w (a1,d4.w),d4
+    move.w d0,d5
+    move.w #$0ea1,d6
+    cmpi.w #2,d4
+    beq.s DriveRight
+    mulu.w #4,d5
+    divu.w #5,d5
+    tst.w d4
+    bmi.s DriveUp
+    move.l #$10c6c,TourCar+$18(a5)
+    add.w d5,d2
+    bra.s LeaveTrail
+DriveUp:
+    move.l #$10c62,TourCar+$18(a5)
+    sub.w d5,d2
+    bra.s LeaveTrail
+DriveRight:
+    move.w #$1c11,d6
+    move.l #$10c58,TourCar+$18(a5)
+    mulu.w #2,d5
+    divu.w #5,d5
+    add.w d5,d1
+LeaveTrail:
+    move.w d1,TourCar+$c(a5)
+    move.w d2,TourCar+$e(a5)
+    cmpi.w #100,d0
+    beq.s LightGoal
+    lsr.w #3,d5
+    beq.s TourCaption
+    muls.w d4,d5
+    move.w d6,(a0,d5.w)
+    bra.s TourCaption
+LightGoal:
+    move.w #$0b08,-1280(a0)
+TourCaption:
+    ; Print the current stage and percentage. Keep the text visible
+    ; through the same 128-tick pause as the original course map.
+    ; TourNow already includes all previous legs. Each leg has
+    ; equal weight, independent of how long its line is on screen.
+    moveq #0,d4
+    move.w TourNow,d4
+    divu.w #15,d4
+    addq.w #1,d3
+    lea StageLabel(pc),a0
+    jsr $c526.l
+    move.w d3,d0
+    bsr.s TourDigits
+    lea CourseLabel(pc),a0
+    jsr $c526.l
+    move.w #$8420,(a1)
+    cmpi.w #100,d4
+    bne.s TourPercent
+    move.w #$8431,(a1)
+    moveq #0,d4
+TourPercent:
+    addq.l #2,a1
+    move.w d4,d0
+    bsr.s TourDigits
+    move.w #$8425,(a1)
+    rts
+TourDigits:
+    andi.l #$ffff,d0
+    divu.w #10,d0
+    addi.l #$84308430,d0
+    move.w d0,(a1)+
+    swap d0
+    move.w d0,(a1)+
+    rts
+
+Parked:
+    subq.w #1,TourHold
+    beq.s CloseTour
+    rts
+CloseTour:
+    move.w MenuColors+80,$120072
+    move.w #$20,$1104f8
+    move.w #$20,$110578
+    move.w #$20,$1105f8
+    lea MenuColors,a1
+    lea RoadColors(pc),a2
+    moveq #4,d3
+RestoreRoadGroup:
+    movea.l (a2)+,a0
+    addq.l #4,a2
+    moveq #3,d0
+RestoreRoadColor:
+    move.l (a1)+,(a0)+
+    dbra d0,RestoreRoadColor
+    dbra d3,RestoreRoadGroup
+    jmp $35d8.l
+
+ ; $116da describes the presentation sprite in ending zero. Start
+ ; seven scanlines down and one eight-pixel word in. Preserve the
+ ; original pitch and bank, and stop just below the trophy's base.
+CupSlice:
+    dc.w 24,15,4,3,$1b87+7*4+1
+RoadColors:
+    ; Palette, base color, displacement of dash pen from group end.
+    dc.l $120210
+    dc.w $0555,-6
+    dc.l $1206f0
+    dc.w $0555,-4
+    dc.l $1203a0
+    dc.w $046e,-2
+    dc.l $120700
+    dc.w $046e,-4
+    dc.l $1202c0
+    dc.w $0708,-2
+TourLegs:
+    dc.w 128,2,-128,2,128,2,-128,2,128,2,-128,2,128,2,-128
+StartLabel:
+    dc.l $110530
+    dc.w 4,$8400
+    dc.b 'START',0
+GoalLabel:
+    dc.l $110478
+    dc.w 3,$8400
+    dc.b 'GOAL'
+StageLabel:
+    dc.l $110cc2
+    dc.w 5,$8400
+    dc.b 'STAGE '
+CourseLabel:
+    dc.l $110cd2
+    dc.w 10,$8400
+    dc.b '    COURSE ',0
+Landmarks:
+    dc.w 36*64,-121,146,68
+    dc.w 35*64,-122,176,69
+    dc.w 37*64,-82,148,69
+    dc.w 38*64,-80,88,80
+    dc.w 39*64,-40,133,88
+    dc.w 40*64,-40,168,94
+    dc.w 41*64,-1,151,64
+    dc.w 42*64,0,88,88
+    dc.w 43*64,37,137,86
+    dc.w 44*64,40,171,88
+    dc.w 46*64,80,150,65
+    dc.w 48*64,80,90,74
+    dc.w 50*64,117,136,72
+    dc.w 52*64,120,173,76
+    dc.w 54*64,108,56,86
+
+ ; On return from the ranking screen keep video blank while the restored
+ ; road and traffic settle. $7dda waits for the normal game tick after
+ ; vertical blank. Mirror the same output shadow as $7ca0 so bit 5 does
+ ; not change a quarter of the way through the next visible scan.
+DemoDelay   equ $60608
+HideRanking:
+    jsr $7dda.l
+    move.w #8,DemoDelay
+HideVideo:
+    bclr #5,$60b6f
+    move.b $60b6f,$140005
+    rts
+EnterDemo:
+    tst.w DemoDelay
+    bne.s DelayReturn
+    bset #5,$60b6f
+DelayReturn:
+    rts
+DemoTick:
+    tst.w DemoDelay
+    beq.s DemoInputs
+    tst.b $60052
+    bne.s DemoInputs
+    subq.w #1,DemoDelay
+    bne.s DemoInputs
+    bsr.s RevealVideo
+DemoInputs:
+    tst.b $60c50
+    rts
+RevealVideo:
+    clr.w DemoDelay
+    bset #5,$60b6f
+    move.b $60b6f,$140005
+    rts
+
+ ; At $c280 D0 is the signed steering displacement after stock input
+ ; filtering, low-speed scaling and cornering loss. Give live Unlimited
+ ; one extra unit per sixteen, carrying fractions across ticks so gentle
+ ; inputs scale too. Keep road motion and width changes outside this gain.
+SteerFraction equ $6060a
+ApplySteering:
+    tst.w Mode
+    beq.s StockSteer
+    cmpi.w #12,GameState
+    bne.s StockSteer
+    tst.w $60b1a
+    bne.s StockSteer
+    tst.w d0
+    beq.s StockSteer
+    move.l d1,-(sp)
+    move.w d0,d1
+    add.w SteerFraction,d1
+    ext.l d1
+    divs.w #16,d1
+    add.w d1,d0
+    swap d1
+    move.w d1,SteerFraction
+    move.l (sp)+,d1
+    bra.s CommitSteer
+StockSteer:
+    clr.w SteerFraction
+CommitSteer:
+    add.w d0,$260050
+    rts

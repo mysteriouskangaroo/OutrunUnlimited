@@ -89,9 +89,10 @@ def build(tree,local):
         reference=Path('src/originals/asm/main.asm').read_text()
         original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
         require(digest(original)==baseline['main'],'canonical source mismatch')
-        spans=[(0xf80,16),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6936,16),
-               (0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7b76,10),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
-               (0x8ff6,6),(0x903a,6),(0xb342,8),(0xb3b6,6),(0xd010,6),
+        spans=[(0xf80,16),(0x344e,8),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6936,16),
+               (0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7948,6),(0x7b76,10),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
+               (0x8ff6,6),(0x903a,6),(0xb20e,8),(0xb21c,6),(0xb266,8),(0xb2ca,6),(0xb304,6),(0xb31e,6),
+               (0xb342,8),(0xb3b6,6),(0xb700,8),(0xc280,6),(0xd010,6),
                (0xd12c,40),(0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
         cursor=0
         for start,size in spans:

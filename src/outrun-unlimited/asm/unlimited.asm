@@ -72,6 +72,7 @@ WaitStart:
     clr.w SteerFraction
     clr.l RaceTicks
     clr.w SplitTicks
+    clr.b Completed
     bsr.w RestoreMenuColors
     move.w Selection,d0
     bsr.w UseRecords
@@ -112,6 +113,7 @@ AdvanceAttractScores:
     move.w $60862,$60864
     jmp $ce74.l
 EndAttractScores:
+    bsr.w RestoreBadgeColors
     addq.w #1,GameState
     rts
 
@@ -352,6 +354,24 @@ UnlimitedHeading:
     dc.b 5,15,'UNLIMITED SCORES'
     even
 
+ ; $6ABA scales road travel by the signed lateral position. The shared
+ ; split table at $1DFB0 describes the left arm, including its return
+ ; bend. Mirror X for the right arm just as $BF7C does for lateral force.
+ ; Read the physical half, never the upcoming asset slot. At phase 8 the
+ ; merge shifts X across the origin and normal coordinates resume.
+CurvePosition:
+    move.w $260050,d1
+    bpl.s CurveReady
+    cmpi.w #12,GameState
+    bne.s CurveReady
+    tst.w $260310
+    beq.s CurveReady
+    cmpi.w #8,$260310
+    bhs.s CurveReady
+    neg.w d1
+CurveReady:
+    rts
+
  ; The row changes before the checkpoint object is passed. Count only the
  ; live-play IRQ4 ticks that Rev B also adds to the five totals at $7f38.
  ; Neither the clocks nor the bonus use the legacy 64-frame fractions.
@@ -366,6 +386,8 @@ FinalCell   equ $1103da
  ; $4812. Sample in a single instruction so an IRQ4 cannot lose a tick
  ; between ending one stage and starting the next. Difference modulo 65536.
 CaptureSplit:
+    ; A road swap alone does not complete the leg. Only the gate counts.
+    move.b Ordinal+1,Completed
     move.w d0,-(sp)
     move.w GateStamp,d0
     move.w RaceTicks,GateStamp
@@ -756,6 +778,7 @@ ModeInfo:
  ; subtitle inside the ellipse. No other screen owns this palette save
  ; area until after the exit at $b31e.
 TitleTag:
+    bsr.w RestoreBadgeColors
     addq.w #1,GameState
     lea $120072,a0
     lea MenuColors,a1
@@ -1142,6 +1165,7 @@ Landmarks:
 DemoDelay   equ $60608
 HideRanking:
     jsr $7dda.l
+    bsr.w RestoreBadgeColors
     move.w #8,DemoDelay
 HideVideo:
     bclr #5,$60b6f
@@ -1199,3 +1223,187 @@ StockSteer:
 CommitSteer:
     add.w d0,$260050
     rts
+
+ ; Keep the fourteen-byte score format. The last longword in Unlimited
+ ; holds a count instead of four Classic route characters. Factory records
+ ; still contain four spaces and never imply that someone cleared a stage.
+Completed      equ $60614
+BadgeActive    equ $60615
+BadgeColors    equ $60616
+SaveBadge:
+    tst.w Mode
+    bne.s SaveClears
+    jsr $8b68.l
+    move.l (a1),(a4)
+    rts
+SaveClears:
+    moveq #15,d0
+    tst.w -2(a4)              ; D57E just stored nonzero ticks for a finish
+    bne.s StoreClears
+    move.b Completed,d0
+StoreClears:
+    move.l d0,(a4)
+    rts
+
+ ; The rank animation normally copies these four characters from scratch
+ ; page E into text RAM. Leave those cells blank until each car passes.
+RankColumn:
+    tst.w Mode
+    bne.s StagesHeader
+    lea $10e45e,a0
+    jmp $d0de.l
+StagesHeader:
+    move.l #$82538254,$11035c
+    move.l #$82418247,$110360
+    move.l #$82458253,$110364
+    rts
+
+ ; $97E4 runs after sorting. Append only to the physical display list,
+ ; keeping all extra descriptors out of the collision and traffic lists.
+PublishBadges:
+    move.w $260058,d0
+    tst.w Mode
+    beq.s NoBadges
+    cmpi.w #3,GameState
+    beq.s TestRanking
+    cmpi.w #20,GameState
+    bne.s NoBadges
+TestRanking:
+    tst.b $6040c
+    beq.s NoBadges
+    ; The palms normally use priority 3. Put scenery below low-priority
+    ; text on this screen, leaving priority 3 for the badge strokes.
+    move.w d0,-(sp)
+    lea $63806,a0
+    bra.s TestPalm
+LowerPalm:
+    btst #5,(a0)
+    beq.s NextPalm
+    bclr #4,(a0)
+NextPalm:
+    lea 16(a0),a0
+TestPalm:
+    dbra d0,LowerPalm
+    move.w (sp)+,d0
+    jsr $97ea.l
+    movem.l d0-d7/a0-a5,-(sp)
+    lea -16(a1),a1            ; replace the terminator, never slot 127
+    bsr.w DrawBadges
+    move.l #-1,(a1)
+    movem.l (sp)+,d0-d7/a0-a5
+    rts
+NoBadges:
+    bsr.w RestoreBadgeColors
+    jmp $97ea.l
+
+ ; Borrow the compact title font's three pens and two sprite pens.
+ ; Restore on entry to the menu, title, demo or another score mode.
+RestoreBadgeColors:
+    tst.b BadgeActive
+    beq.s ColorsDone
+    clr.b BadgeActive
+    move.l BadgeColors,$120072
+    move.w BadgeColors+4,$120076
+    move.w BadgeColors+6,$121fe6
+    move.w BadgeColors+8,$121fec
+ColorsDone:
+    rts
+DrawBadges:
+    tst.b BadgeActive
+    bne.s BadgePens
+    move.l $120072,BadgeColors
+    move.w $120076,BadgeColors+4
+    move.w $121fe6,BadgeColors+6
+    move.w $121fec,BadgeColors+8
+    st BadgeActive
+BadgePens:
+    move.w #$0fff,$120072
+    move.l #$000f000f,$120074
+    move.w #$000f,$121fe6
+    clr.w $121fec
+    move.w $60426,d0
+    mulu.w #14,d0
+    lea Records+10,a2
+    adda.w d0,a2
+    lea $60428,a3
+    lea $1103de,a4
+    move.w #$142,d6           ; center of first badge at (184,66)
+    moveq #6,d7
+NextBadge:
+    tst.b 6(a3)               ; score car has revealed this row
+    beq.w SkipBadge
+    move.l (a2),d0
+    cmpi.l #15,d0
+    bhi.w SkipBadge
+    cmpa.l #$1307b0,a1        ; allow four overlays plus the terminator
+    bhi.w SkipBadge
+    lsl.w #3,d0
+    lea BadgeData(pc),a0
+    adda.w d0,a0
+    move.l (a0)+,(a4)
+    move.l (a0)+,128(a4)
+    lsr.w #1,d0
+    lea BadgeExtras(pc),a0
+    adda.w d0,a0
+    moveq #3,d5
+ExtraDash:
+    moveq #0,d0
+    move.b (a0)+,d0
+    beq.w SkipBadge
+    move.w #$2a,d1            ; three pixels of pen 3, followed by EOL
+    cmpi.b #16,d0
+    blo.s RedDash
+    subi.b #16,d0
+    moveq #9,d1               ; three pixels of pen 6
+RedDash:
+    add.w d0,d0
+    lea DashOffsets-2(pc),a5
+    move.b (a5,d0.w),d2
+    ext.w d2
+    add.w d6,d2
+    move.w d2,(a1)+
+    move.w d1,(a1)+
+    moveq #0,d2
+    move.b 1(a5,d0.w),d2
+    addi.w #373,d2
+    move.w d2,(a1)+
+    move.l #$3200e200,(a1)+   ; priority 3, normal scale, left to right
+    move.w #$007f,(a1)+       ; one scanline in palette 127
+    addq.l #4,a1
+    dbra d5,ExtraDash
+SkipBadge:
+    adda.w #14,a2
+    adda.w #10,a3
+    adda.w #256,a4
+    addi.w #16,d6
+    dbra d7,NextBadge
+    rts
+
+ ; Existing route quadrants. Low-priority text permits red or black
+ ; dashes over a partial column. Palette 7 makes a quadrant fully red.
+BadgeData:
+    dc.w $0be5,$0bc8,$0bc1,$0bd1   ; 0
+    dc.w $0be5,$0bc8,$0bc1,$0bd1   ; 1
+    dc.w $0be5,$0bc8,$0bc2,$0bd1   ; 2
+    dc.w $0be5,$0bc8,$0bc2,$0bd1   ; 3
+    dc.w $0be5,$0bc8,$0bc4,$0bd2   ; 4
+    dc.w $0be5,$0bc8,$0bc4,$0bd2   ; 5
+    dc.w $0be5,$0bc8,$0fc1,$0bd2   ; 6
+    dc.w $0be5,$0bc9,$0fc1,$0bd2   ; 7
+    dc.w $0be5,$0bc9,$0fc1,$0bd5   ; 8
+    dc.w $0be5,$0bc9,$0fc1,$0bd5   ; 9
+    dc.w $0be5,$0bc9,$0fc1,$0bd5   ; 10
+    dc.w $0be5,$0bd0,$0fc1,$0bd5   ; 11
+    dc.w $0be5,$0bd0,$0fc1,$0fd1   ; 12
+    dc.w $0be5,$0bd0,$0fc1,$0fd1   ; 13
+    dc.w $0be5,$0bd0,$0fc1,$0fd1   ; 14
+    dc.w $0be5,$0bd0,$0fc1,$0fd1   ; 15
+BadgeExtras:
+    ; 1..15 red, 16+stage black. Zero ends the list.
+    dc.b 17,0,0,0, 0,0,0,0, 0,0,0,0, 3,0,0,0
+    dc.b 3,0,0,0, 3,5,0,0, 5,6,0,0, 5,6,0,0
+    dc.b 5,6,0,0, 5,6,9,0, 5,6,9,10, 5,6,9,10
+    dc.b 29,30,31,0, 30,31,0,0, 31,0,0,0, 0,0,0,0
+DashOffsets:
+    dc.b 0,0, -1,3,1,3, -2,6,0,6,2,6
+    dc.b -3,9,-1,9,1,9,3,9, -4,12,-2,12,0,12,2,12,4,12

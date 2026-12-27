@@ -24,6 +24,7 @@ emu.register_frame_done(function()
  if f==120 then
   mem:write_u32(0x6046e,0x91234567)
   mem:write_u32(0x60620,0x97654321)
+  mem:write_u32(0x6062a,10)
   records[0]=tabledata(0x6046e)
   records[1]=tabledata(0x60620)
  end
@@ -54,6 +55,13 @@ emu.register_frame_done(function()
  if state==3 and age==220 then
   checkScores(mode)
   if mode==0 then assert(r(0x1101ca)==0x8aa4) else assert(r(0x1101c8)==0x8ac8) end
+  if mode==1 then
+   assert(r(0x11035c)==0x8253 and r(0x11045e)==0x0fc1)
+   local data=m.screens[":screen"]:pixels()
+   for x=193,195 do
+    assert((string.unpack("<I4",data,4*(69*320+x)+1)&0xffffff)==0xf70000)
+   end
+  else assert(r(0x11035c)==0x8252) end
   local digits=mode==0 and "91234567" or "97654321"
   for i=1,8 do assert(r(0x10e43c+i*2)==0x8100+digits:byte(i)) end
   m.video:snapshot()

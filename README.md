@@ -23,7 +23,8 @@ music screen.
 
 The **better grip** setting in Unlimited increases steering response by
 6.25% on pavement at every speed. The original speed and curve adjustments
-still apply. Classic uses normal steering.
+still apply. Classic uses normal steering. Both modes reward the inside
+line on both bends of a right fork, just as on a left fork.
 
 Both modes correct shift carry during launch, engine re-engagement and
 off-road driving. The normal counter now reads COWREDIT or COWREDITS.
@@ -40,7 +41,10 @@ unchanged.
 
 The tables hold 20 scores each for the powered session. Reset restores
 the defaults, as on the original. Attract mode shows Classic scores first,
-then Unlimited scores, then the title.
+then Unlimited scores, then the title. The Classic ROUTE column shows the
+path taken. The Unlimited STAGES column fills one red mark per completed
+stage, working down each column from left to right. Passing the goal fills
+all 15 marks. The factory entries stay blank until replaced.
 
 Unlimited visits stage 1, then stage 2 left and stage 2 right, then all
 three stage 3 courses from left to right. It follows the same pattern for

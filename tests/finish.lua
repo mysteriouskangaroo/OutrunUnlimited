@@ -94,6 +94,8 @@ emu.register_frame_done(function()
   if f==rank+150 then
    assert(issued and added and paid==due and cleared)
    assert(r(0x60476)==ticks,"record frame count")
+   local badge=mem:read_u32(0x60478)
+   assert(badge==(classic and 0xe5c8c1d1 or 15),"saved stage marks")
    local saved=digits(0x10e46a,ticks,0x8030)
    print("finish",case,"paid",paid,"caption frames",cleared-shown,"record",saved)
    m.video:snapshot()

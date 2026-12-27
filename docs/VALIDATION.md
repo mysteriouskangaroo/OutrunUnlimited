@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3E703 inclusive,
-3,844 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EA31 inclusive,
+4,658 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is 0B86 28D8 76C6 B166 620A 75C3 6AEB 10FB.
+The final service table in main is C1E8 D0EE 7A57 1987 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 69, with one sub path anchor each plus
+has 27 main anchors, the variation 75, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -72,6 +72,56 @@ main CPU publishes the real slot and a bounded row. Repeating a row invalidates
 the sub CPU's saved row so it reloads the path. Foreground, background and
 tile clearing alternate by ordinal. Native history still contains a valid
 four-fork prefix for existing consumers.
+
+## Unlimited stage marks
+
+60614 holds the completed ordinal captured at the checkpoint object
+(4812). The next road can be loaded before the gate, so a timeout in
+that interval leaves the previous count intact. D2F4 stores that count
+in bytes 10 through 13 of the new score. A nonzero finish time written
+by D57E sets the count to 15. Native insertion and table exchange move
+the whole 14-byte record. Classic still calls 8B68 for its four route
+characters. The initial four spaces are outside the 0 through 15 range
+and leave the factory rows blank.
+
+D0D8 changes the Unlimited column heading to STAGES and skips copying
+count bytes into the text layer. The ranking and attract paths share the
+same display. After each row animation completes, the first visible index
+at 60426 selects the start of a seven-record window. The badge combines
+existing quadrants with up to four short strokes per row. The marks run
+down the five columns in groups of one through five. 60615 tracks use of
+the temporary palette. 60616 through 6061F save the three text and two
+sprite colors restored on exit.
+
+The 97E4 hook moves the scenery below the badge text and appends strokes
+after the native sprite copy. Bank 0 offsets 002A and 0009 supply three
+pixels in pens 3 and 6 respectively. See the [MAME sprite
+decoder](https://github.com/mamedev/mame/blob/master/src/mame/sega/sega16sp.cpp)
+and [priority comparison](https://github.com/mamedev/mame/blob/master/src/mame/sega/segaorun.cpp).
+The score scene used 88 native entries in the seeded run. A maximum
+of 28 extra entries leaves room for the terminator. The guard skips a
+row if fewer than four slots remain before slot 127. The original object
+count and collision list exclude the badge strokes. Check sprite timing,
+priorities and the single-scanline marks on a physical board.
+
+## Inside line through the fork
+
+B85A calls 868E to dispatch the split and loads curve radius and direction
+at B95E. The common fork table at 1DFB0 describes two opposite bends of
+radius 61. On the sub CPU the dispatcher at 180C sends road controls
+5 and 8 through 18DE, which subtracts the road offset at 1912. Normal
+control 3 uses 1968, which adds it at 199A. Main BF7C already reverses
+lateral drift on the right half. In Rev B, 6470 calls 6ABA to advance
+the car using the unreflected X, giving the outside line an advantage
+on both right-arm bends.
+
+At 6ACC, CurvePosition reflects negative X in the distance calculation
+during live split phases 1 through 7. The side comes from physical X,
+independent of the next asset slot. At 88FC the road rejoins, the
+coordinate system changes and phase 8 resumes normal handling. The
+five scripted endings also start with road control 5 at 8A04, after
+which 8A4E takes the game out of live play. Those paths are excluded.
+The speed register, grip, collision coordinates and steering are unchanged.
 
 ## Ranking exit and steering
 
@@ -198,7 +248,7 @@ saturation at 99, retain their previous behavior.
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
-selection. Twenty-six scripted cases passed on the final packages.
+selection. Twenty-nine scripted cases passed on the final packages.
 
 | Case | Observation and limits |
 | --- | --- |
@@ -211,6 +261,8 @@ selection. Twenty-six scripted cases passed on the final packages.
 | Credit counter | Real coin inputs gave COWREDIT 0, COWREDIT 1 and COWREDITS 2. Starting consumed one credit. All 11 cells cleared before HUD reuse. |
 | Classic | The alternating-turn path loaded slots 0, 9, 17, 26, 34 and entered ending C. Peak speed was 293. |
 | Unlimited, two runs | Opposite steering choices at every split reached the same 15 slots and entered ending index 0. Checked the physical half and preview at splits and both CPU path pointers during the tour. Peak speed was 333. |
+| Stage marks | Inserted a partial score, then seeded all counts from 0 to 15. Checked all three pixels of every mark, including seven simultaneous four-stroke badges. Verified both headings in attract, a completed Unlimited record and the Classic route bytes. |
+| Fork speed, two runs | Drove seeded right and left forks in both modes. At 278 km/h on the right, the first bend advanced 114,536 units inside and 106,196 outside. The return bend advanced 61,994 inside and 53,654 outside. These are 16.16 road increments at 26006C. Also checked a negative X sample on an ordinary curve. |
 | Finish, three runs | Seeded the last road, frame totals, previous gate and countdown. Traced each bonus award through the actual packed-decimal score addition, separately from driving points. Classic paid 399 tenths and saved 3:31.80. Unlimited paid 391 and saved 10:52.90. These matched the frozen RACE clocks. The zero case paid nothing. FINAL LAP lasted 1,042, 1,026 and 244 frames respectively. |
 | Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
@@ -234,5 +286,5 @@ checks. Play through both modes including game over, actual restarts,
 initials, attract return, repeated same-row stages and full endings. Review
 chip selection and pinouts, helper-region readers, stack margin, shared
 writes, busy-frame interrupt and video deadlines, watchdog margin and
-cabinet output safety at the original clocks. This timer build remains local.
+cabinet output safety at the original clocks. This build remains local.
 It has no hardware clearance and has not replaced the installed archive.

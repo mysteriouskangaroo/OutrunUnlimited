@@ -16,13 +16,14 @@ def test_case(item):
     run_mame(out,case,seconds)
     require(digest(package.read_bytes())==info['archive'],'package changed during test')
     log=(work/'log.txt').read_text()
-    rows=[line for line in log.splitlines() if re.match(r'^(track|end|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
+    rows=[line for line in log.splitlines() if re.match(r'^(track|end|bend|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
     return {'scenario':case,'tree':tree,'archive':info['archive'],'observations':rows}
 
 if __name__=='__main__':
     original='originals'
     mod='outrun-unlimited'
-    scenarios=[(mod,'finish_classic',75),(mod,'finish_zero',23),(mod,'finish',75),
+    scenarios=[(mod,'fork_speed',53),(mod,'fork_speed_classic',53),(mod,'badges',34),
+               (mod,'finish_classic',75),(mod,'finish_zero',23),(mod,'finish',75),
                (mod,'clock',48),(mod,'clock_classic',108),(mod,'scores',19),
                (mod,'initials',36),(mod,'initials_coin',36),(mod,'initials_classic',36),
                (mod,'steering',21),(mod,'steering_classic',21),

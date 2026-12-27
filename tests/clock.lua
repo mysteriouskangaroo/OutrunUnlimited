@@ -62,7 +62,10 @@ emu.register_frame_done(function()
  end
  if gates>shown and elapsed-stamp>=6 then
   local digits=check(0x110554,last)
-  if not classic then assert(mem:read_u8(0x60614)==gates) end
+  if not classic then
+   assert(mem:read_u8(0x60614)==gates)
+   assert(r(0x110d7a)==(gates==1 and 0x8bc1 or 0x8bc2),"live stage icon")
+  end
   assert(r(0x260002)==(classic and gates or 1))
   print("clock","gate",gates,"frames",last,"digits",digits,"row",r(0x260002))
   shown=gates

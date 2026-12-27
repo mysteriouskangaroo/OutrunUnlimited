@@ -17,7 +17,59 @@ for row=0,4 do
 end
 local classic=io.open('classic.flag','r')
 if classic then classic:close() slots={0,9,17,26,34} end
+-- Reconstruct each run of 64 tile IDs independently from the selected
+-- course record, then check every loaded row on every physical page.
+local function scenery(n,slot)
+ local record=0x17eac+12*mem:read_u8(0x17e84+slot)
+ local function layer(which,base,pages)
+  local rows=mem:read_u8(record+which)
+  local src=mem:read_u32(record+2+which*4)
+  local mismatch=0
+  for page=0,pages-1 do
+   for row=0,rows-1 do
+    local dst=0x100f80+0x1000*(base+page)-128*row
+    local x=0
+    while x<64 do
+     local tile,len=r(src),1
+     src=src+2
+     if tile==0 then tile,len=r(src),r(src+2)+1 src=src+4 end
+     for _=1,math.min(len,64-x) do
+      if r(dst+2*x)~=tile then mismatch=mismatch+1 end
+      x=x+1
+     end
+    end
+   end
+  end
+  return mismatch
+ end
+ local set=n%2
+ local fg,bg=layer(0,4*set,4),layer(1,8+3*set,3)
+ -- A vertical scroll can swap the bytes. Each active pair must select
+ -- two pages of the set we just compared, never the cleared set.
+ local function visible(addr,first,size)
+  local pair=r(addr)
+  if pair&255==255 then pair=pair>>8 end
+  local a,b=pair&15,(pair>>4)&15
+  assert(a>=first and a<first+size and b==first+(a-first+1)%size,"visible pages")
+ end
+ visible(0x110e80,4*set,4)
+ visible(0x110e82,8+3*set,3)
+ print("scenery",n+1,slot,fg,bg,string.format("%04x %04x",r(0x110e80),r(0x110e82)))
+ assert(fg==0 and bg==0,"tile mismatch in stage "..(n+1))
+ if not classic and n==4 then m.video:snapshot() end
+end
+
 local max=0
+local bridge,tap={},nil
+local function observeForkPages(addr,value)
+ local pc=m.devices[":maincpu"].state.CURPC.value
+ if pc~=0xda70 and pc~=0xdaa0 then return end
+ local stage=old+1
+ local foreground=pc==0xda70
+ local expected=old%2==0 and (foreground and 0xff07 or 0xff8d) or (foreground and 0xff43 or 0xffba)
+ assert(value==expected,string.format("stage %d bridge %04x expected %04x",stage,value,expected))
+ bridge[stage]=(bridge[stage] or 0)|(foreground and 1 or 2)
+end
 emu.register_frame_done(function()
  f=f+1
  if f==180 then coin:set_value(1) elseif f==186 then coin:set_value(0) end
@@ -31,6 +83,7 @@ emu.register_frame_done(function()
  if f==970 and r(0x26078c)==0 then gear:set_value(1) end
  local state=r(0x6080c)
  if f<690 then return end
+ if f==690 then tap=mem:install_write_tap(0x60f08,0x60f0b,"fork_pages",observeForkPages) end
  local n,p,s=r(0x60606),r(0x260006),r(0x260310)
  local speed=r(0x260068)
  if classic then n=r(0x260002) end
@@ -47,6 +100,7 @@ emu.register_frame_done(function()
    phase=s
   end
   if age==40 then
+   scenery(n,slots[n+1])
    local key=mem:read_u8(0x260010+slots[n+1])
    assert(mem:read_u32(0x60a0c)==mem:read_u32(0xe528+key*4),"main pointer")
    assert(mem:read_u32(0x2604f0)==m.devices[":subcpu"].spaces.program:read_u32(0x1224+key*4),"sub pointer")
@@ -87,6 +141,9 @@ emu.register_frame_done(function()
   end
  elseif state==13 then
   print("end",n,max,r(0x60be8))
+  assert(tap)
+  for stage=1,n do assert(bridge[stage]==3,"missing bridge "..stage) end
+  print("scenery","verified fork pairs",n)
   if classic then
    assert(n==4 and r(0x60be8)==2 and max>=293 and max<=294)
   else

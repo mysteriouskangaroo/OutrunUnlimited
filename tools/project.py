@@ -60,7 +60,7 @@ def run_mame(out,script='smoke',seconds=25):
             '-cfg_directory',Path(cfgdir).resolve(),'-window','-video','none','-sound','none','-nothrottle','-skip_gameinfo',
             '-seconds_to_run',str(seconds),'-autoboot_delay','0','-autoboot_script',
             Path('tests',script+'.lua').resolve(),'-pluginspath',Path(cfg['mame']).parent/'plugins'],
-            cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=120)
+            cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=max(120,seconds*6))
     text=log.read_text(errors='replace')
     print(text[-250:] if "PASS " in text else text[-900:])
     require(not result.returncode and 'PASS '+script in text and 'LUA ERROR' not in text,log)
@@ -90,17 +90,27 @@ def build(tree,local):
         original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
         require(digest(original)==baseline['main'],'canonical source mismatch')
         spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6936,16),
-               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7948,6),(0x7b76,10),
+               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7398,6),(0x7948,6),(0x7b76,10),
                (0x8174,6),(0x817e,6),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
                (0x8ff6,6),(0x903a,6),(0x97e4,6),(0x9a2c,8),(0x9a64,6),(0x9ab8,10),
                (0xb20e,8),(0xb21c,6),(0xb266,8),(0xb2ca,6),(0xb304,6),(0xb31e,6),
-               (0xb342,8),(0xb3a6,22),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xc280,6),(0xd010,6),
-               (0xd0d8,6),(0xd12c,40),(0xd2f4,6),(0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
+               (0xb342,8),(0xb3a6,22),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xbc3e,4),(0xbc4c,4),
+               (0xc280,6),(0xd010,6),
+               (0xd0d8,6),(0xd12c,40),(0xd2f4,6),(0xd9c6,8),(0xda5e,8),(0xda8e,8),
+               (0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
         cursor=0
         for start,size in spans:
             require(start>=cursor and main[cursor:start]==original[cursor:start],hex(start))
             cursor=start+size
             if 0xf80<start<0x3d800:
+                if start in (0x7398,0xbc3e,0xbc4c):
+                    # Keep the existing instruction and blit records. Only the
+                    # text destination moves one cell left on each row.
+                    field=cursor-4
+                    expected={0x7398:0x11014e,0xbc3e:0x1100c4,0xbc4c:0x110144}[start]
+                    require(main[start:field]==original[start:field] and
+                            struct.unpack_from('>I',main,field)[0]==expected,'score position')
+                    continue
                 op,target=struct.unpack_from('>HI',main,start)
                 if start in (0x6ce8,0x6d06,0x6d14):
                     require(op==0x41f9,'counter LEA')

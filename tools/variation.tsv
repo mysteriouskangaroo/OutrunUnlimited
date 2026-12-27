@@ -1,51 +1,55 @@
 main 3d800 InitializeTables Clone 70 longwords after Rev B initializes the active records.
 main 3d826 ModeMenu Use raw steering with hysteresis, wait for Start, exchange records only on mode changes.
 main 3d86e MenuReady Resume sound packets and start the ocean once after five blank menu ticks.
-main 3d906 UseRecords Exchange all 20 entries when the selected table differs from the resident table.
-main 3d92e StartAttractScores State two freezes motion and selects Classic at the start of each attract cycle.
-main 3d93c AdvanceAttractScores On first expiry give Unlimited a full display interval. On second expiry return to the title.
-main 3d96e LaunchRatio Advance the short launch ratios even through a shift.
-main 3d994 SelectRatio The final high-gear entry changes only during Unlimited live play.
-main 3d9be CapSpeed Apply the Unlimited 333 limit before road, score and actor updates.
-main 3d9f0 ShiftFrame Prevent shift carry from suppressing traction loss or extending the launch impulse.
-main 3da7e CheckFinish After ordinal 14, dispatch to ending index 0 from slot 32.
-main 3dab6 SelectDestination Preserve the side flag but override the asset preview slot.
-main 3db54 AdvanceStage Use bounded rows, reload the path on same-row moves and publish a legal map prefix.
-main 3dc08 AddTime Clamp a carry past 99 on long runs.
-main 3dc1e TableHeading Identify the active mode on the ranking screen.
-main 3dc56 CurvePosition Mirror only negative X on split phases 1 to 7 before the normal signed curve distance calculation.
-main 3dc7e CaptureSplit Latch the completed ordinal and frame stamp only when the checkpoint object posts 60B62.
-main 3dcb4 ShowSplit Use the frozen gate-to-gate interval instead of mixing the old stage with live hundredths.
-main 3dcc2 LiveClock Count one frame per live IRQ4 following the native 7F38 increment. Reset the display only at a gate.
-main 3dcfa ShowRecordTime Format native unsigned cumulative frames with the same conversion as the HUD and use the spare minutes digit for long records.
-main 3dd1a DrawClock Convert unsigned ticks into elapsed hundredths with the exact video ratio of 104800/62937 and write text digits.
-main 3dd70 InitClocks Set up stacked LAP and RACE clocks in the original two-row HUD before GO.
-main 3ddaa FinishClocks Freeze the final gate interval and save the remaining countdown fraction before the state 13 reload.
-main 3de1e BonusFraction Use the saved countdown digit with Rev B whole seconds. Resume the original BCD conversion at 9AF6.
-main 3de2c AwardTenth Pay 100000 per positive tenth and keep the zero frame without paying it.
-main 3de40 ClearFinalLap Remove the final split with the bonus panel. Preserve both HUD times through the ending.
-main 3de62 MenuSound Clear the frozen brake latch and motor packet. Stop IRQ2 delivery during the stock sound CPU restart.
-main 3de88 RadioReady Leave the ocean playing and consume the mode confirmation before radio input.
-main 3de90 TilePageD1 Select page parity from the race ordinal during the tour.
-main 3deea SpriteCount After sorting, publish an empty sprite list only while the mode menu is open.
-main 3df04 DrawModeScreen Save the affected palette entries and draw two static route diagrams on page F and text RAM.
-main 3e038 DrawChoice Change only the selection arrows when steering crosses a threshold.
-main 3e06c RestoreMenuColors Restore the palette before Rev B prepares the radio.
-main 3e1c6 TitleTag Place the nine-letter gradient inside the title and save seven text colors.
-main 3e1f4 RemoveTag Restore title colors and replay the original credit test before attract resumes.
-main 3e240 PrepareMap Leave Classic on the standard dispatcher. Unlimited reuses the initialized scenery and car.
-main 3e256 TourMap Convert stage position, including the fork, into hundredths of a leg. Keep the finish bit for ranking.
-main 3e384 StartTour After the sprite palette transfer, reuse the ending cup from the presentation frame at 116DA.
-main 3e41e ReplayTour Traverse each leg in 14 ticks and clamp the last frame to the distance reached.
-main 3e456 ShowTour Apply the turn pose and paint the trail along the current leg of the snake.
-main 3e57c CloseTour Restore tile and text colors before the stock state transition to ranking.
-main 3e6c4 HideRanking Synchronize blanking after the ranking timer expires before resetting the driving objects.
-main 3e6ea EnterDemo Preserve normal attract entry except while returning from ranking.
-main 3e6fc DemoTick Leave traffic and road setup hidden for eight demo ticks, without blocking credit polling.
-main 3e71e RevealVideo Enable display from the original output shadow as the grid or menu becomes ready.
-main 3e738 ApplySteering Scale the live Unlimited steering delta by 17/16 with signed carry on pavement.
-main 3e782 SaveBadge Keep the original route tiles for Classic. Save cleared gates or all 15 on completion in Unlimited.
-main 3e7a6 RankColumn Use STAGES for Unlimited on ranking and attract screens. Leave remapped progress out of the character buffer.
-main 3e7da PublishBadges Keep the native sprite count for collisions. Lower palm priority and append bounded strokes after the hardware copy.
-main 3e84a RestoreBadgeColors Restore three text and two sprite pens at the end of the Unlimited score page.
-main 3e882 DrawBadges Reveal each 15-mark badge after its score row animation. Use the current ranking window and skip default spaces.
+main 3d90c UseRecords Exchange all 20 entries when the selected table differs from the resident table.
+main 3d934 StartAttractScores State two freezes motion and selects Classic at the start of each attract cycle.
+main 3d942 AdvanceAttractScores On first expiry give Unlimited a full display interval. On second expiry return to the title.
+main 3d974 LaunchRatio Advance the short launch ratios even through a shift.
+main 3d99a SelectRatio The final high-gear entry changes only during Unlimited live play.
+main 3d9c4 CapSpeed Apply the Unlimited 333 limit before road, score and actor updates.
+main 3d9f6 ShiftFrame Track wheel contact at 60738. Use fresh pedals on re-entry and prevent shift carry from suppressing dirt loss or extending launch.
+main 3dade ReturnToPavement Invert 6904 through 692A with the current ratio. Match deficient revs to remaining speed once before normal throttle and brake.
+main 3db16 CheckFinish After ordinal 14, dispatch to ending index 0 from slot 32.
+main 3db4e SelectDestination Preserve the side flag but override the asset preview slot.
+main 3dbec AdvanceStage Use bounded rows, reload the path on same-row moves and publish a legal map prefix.
+main 3dca0 AddTime Clamp a carry past 99 on long runs.
+main 3dcb6 TableHeading Identify the active mode on the ranking screen.
+main 3dcee CurvePosition Mirror only negative X on split phases 1 to 7 before the normal signed curve distance calculation.
+main 3dd16 CaptureSplit Latch the completed ordinal and frame stamp only when the checkpoint object posts 60B62.
+main 3dd4c ShowSplit Use the frozen gate-to-gate interval instead of mixing the old stage with live hundredths.
+main 3dd5a LiveClock Count one frame per live IRQ4 following the native 7F38 increment. Reset the display only at a gate.
+main 3dd92 ShowRecordTime Format native unsigned cumulative frames with the same conversion as the HUD and use the spare minutes digit for long records.
+main 3ddb2 DrawClock Convert unsigned ticks into elapsed hundredths with the exact video ratio of 104800/62937 and write text digits.
+main 3de08 InitClocks Set up stacked LAP and RACE clocks in the original two-row HUD before GO.
+main 3de42 FinishClocks Freeze the last lap and countdown before reload. Mark all 15 gates complete only for an Unlimited finish.
+main 3dec6 BonusFraction Use the saved countdown digit with Rev B whole seconds. Resume the original BCD conversion at 9AF6.
+main 3ded4 AwardTenth Pay 100000 per positive tenth and keep the zero frame without paying it.
+main 3dee8 ClearFinalLap Remove the final split with the bonus panel. Preserve both HUD times through the ending.
+main 3df0a MenuSound Clear the frozen brake latch and motor packet. Stop IRQ2 delivery during the stock sound CPU restart.
+main 3df30 RadioReady Leave the ocean playing and consume the mode confirmation before radio input.
+main 3df38 TileParity Choose the incoming layout and both fork page pairs by tour parity in Unlimited. Preserve D0 and return Z to the original branch.
+main 3df68 TilePageD1 Select page parity from the race ordinal during the tour.
+main 3dfc2 SpriteCount After sorting, publish an empty sprite list only while the mode menu is open.
+main 3dfdc DrawModeScreen Save the affected palette entries and draw two static route diagrams on page F and text RAM.
+main 3e110 DrawChoice Change only the selection arrows when steering crosses a threshold.
+main 3e144 RestoreMenuColors Restore the palette before Rev B prepares the radio.
+main 3e29e TitleTag Place the nine-letter gradient inside the title and save seven text colors.
+main 3e2cc RemoveTag Restore title colors and replay the original credit test before attract resumes.
+main 3e318 PrepareMap Leave Classic on the standard dispatcher. Unlimited reuses the initialized scenery and car.
+main 3e32e TourMap Convert stage position, including the fork, into hundredths of a leg. Keep the finish bit for ranking.
+main 3e45c StartTour After the sprite palette transfer, reuse the ending cup from the presentation frame at 116DA.
+main 3e4f6 ReplayTour Traverse each leg in 14 ticks and clamp the last frame to the distance reached.
+main 3e52e ShowTour Apply the turn pose and paint the trail along the current leg of the snake.
+main 3e654 CloseTour Restore tile and text colors before the stock state transition to ranking.
+main 3e79c HideRanking Synchronize blanking after the ranking timer expires before resetting the driving objects.
+main 3e7c2 EnterDemo Preserve normal attract entry except while returning from ranking.
+main 3e7d4 DemoTick Leave traffic and road setup hidden for eight demo ticks, without blocking credit polling.
+main 3e7f6 RevealVideo Enable display from the original output shadow as the grid or menu becomes ready.
+main 3e810 ApplySteering Scale the live Unlimited steering delta by 17/16 with signed carry on pavement.
+main 3e85a SaveBadge Keep the original route tiles for Classic. Save cleared gates or all 15 on completion in Unlimited.
+main 3e87e RankColumn Use STAGES for Unlimited on ranking and attract screens. Leave remapped progress out of the character buffer.
+main 3e8b2 PublishBadges Copy native sprites before appending bounded strokes. Change palm priority on the rankings only.
+main 3e938 RestoreBadgeColors Return three text pens and two sprite pens when the driving or ranking display ends.
+main 3e970 DrawBadges Share the route tile pens and dash palette between the live stage indicator and score rows.
+main 3ea28 DrivingBadge At 110CFA count completed gates through the finish. Keep HUD priority on cells without overlay strokes.
+main 3ea96 DrawBadge Draw one badge from 0 to 15 in A4. Place partial marks in the display list at A1 with D4 and D6 as origin.

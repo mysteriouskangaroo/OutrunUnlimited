@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EA6B inclusive,
-4,716 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EBE5 inclusive,
+5,094 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is 3428 05E6 2BFB F864 620A 75C3 6AEB 10FB.
+The final service table in main is 1A59 CE56 49B2 3CD8 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 78, with one sub path anchor each plus
+has 27 main anchors, the variation 82, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -87,6 +87,37 @@ the sub CPU's saved row so it reloads the path. Foreground, background and
 tile clearing alternate by ordinal. Native history still contains a valid
 four-fork prefix for existing consumers.
 
+## Scenery at forks
+
+The loader at D9C6, foreground transition at DA5E and background
+transition at DA8E originally tested the low byte of the branching row.
+When the row and the tour ordinal had opposite parity the loader wrote
+over the current scenery, leaving the next set empty. Stage 5 showed sky
+above the flower fields. The same tile comparison failed for stages 4,
+7, 8, 10, 13 and 15.
+
+TileParity now returns the same parity used by DB40, DB8E and DC3E.
+It preserves D0 for the two page table offsets and sets Z for the native
+branches. During an Unlimited fork the foreground alternates between
+FF07 and FF43 and the background between FF8D and FFBA. Classic and
+attract still follow the branching row. The course slot selects the
+artwork independently of these page choices.
+
+## Score and live stage display
+
+The two SCORE records at BC3E and BC4C start at 1100C4 and 110144.
+The score formatter at 7398 now targets 11014E. These three destinations
+move left one tile, leaving 11015E and 110160 blank before RACE.
+The numeric format, score calculation and ranking pages are unchanged.
+
+During Unlimited states 9 through 16, DrivingBadge reuses the score
+badge renderer at 110CFA. The first mark is centered on scanline 210.
+The starting icon uses black pens for all 15 marks. After a checkpoint,
+the marks use the count at 60614. State 13 sets that count to 15 at
+the finish. Keep high text priority on every quadrant without overlay
+strokes. A shadow can darken red strokes on the other quadrants.
+Classic retains its original 8B52 route tiles.
+
 ## Unlimited stage marks
 
 60614 holds the completed ordinal captured at the checkpoint object
@@ -107,7 +138,7 @@ down the five columns in groups of one through five. 60615 tracks use of
 the temporary palette. 60616 through 6061F save the three text and two
 sprite colors restored on exit.
 
-The 97E4 hook moves the scenery below the badge text and appends strokes
+The 97E4 hook lowers palm priority only during ranking and appends strokes
 after the native sprite copy. Bank 0 offsets 002A and 0009 supply three
 pixels in pens 3 and 6 respectively. See the [MAME sprite
 decoder](https://github.com/mamedev/mame/blob/master/src/mame/sega/sega16sp.cpp)
@@ -117,6 +148,33 @@ of 28 extra entries leaves room for the terminator. The guard skips a
 row if fewer than four slots remain before slot 127. The original object
 count and collision list exclude the badge strokes. Check sprite timing,
 priorities and the single-scanline marks on a physical board.
+
+## Returning from grass
+
+BFDC clears the wheel flags at 60B1A and recomputes them from road width
+and car position. The driving object at BF68 calls 6288. At 6590 the
+first paved tick already gets the normal filtered throttle. On dirt,
+67EE quadruples rev loss while 6448 limits the unbraked drop in road
+speed to two units per tick. The revs saved at 6838 can thus imply a
+much lower speed than 646A permits. At full throttle, road speed can
+keep falling for many ticks while the engine catches up.
+
+ShiftFrame at the 63A0 hook remembers whether any wheel was off the road
+in byte 60738, immediately after the inactive scores. Mode confirmation
+clears the byte. The first fully paved powertrain tick consumes it.
+In live state 12 with the engine engaged and no skid or spin, the helper
+raises deficient revs only to the minimum consistent with the current
+integer speed and ratio, subject to the native rev ceiling. It leaves
+260068 and 26079C alone. A shift still consumes one tick. The original
+63B2 throttle comparison and 6A10 brake calculation run immediately,
+without carrying a dirt delta through the shift.
+
+For each of 32 stock ratios and the Unlimited final ratio, a separate
+arithmetic check covered speeds 0 through 333. For all 11,022 pairs the
+unclamped inverse met the target and the preceding whole rev fell short
+for positive targets. When the result exceeds 316 the native ceiling
+takes precedence. Review the two unsigned divisions on the transition
+tick as part of hardware timing checks.
 
 ## Inside line through the fork
 
@@ -262,10 +320,12 @@ saturation at 99, retain their previous behavior.
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
-selection. Thirty-one scripted cases passed on the final packages.
+selection. Thirty-five scripted cases passed on the final packages.
 
 | Case | Observation and limits |
 | --- | --- |
+| Live HUD, both modes | Checked SCORE, 99,999,999, the two clear cells and RACE for 416 frames per mode. Sampled all 45 mark pixels for all 16 seeded counts in Unlimited. Checked Classic route tiles, two live gates and the final Unlimited count in separate scenarios. |
+| Scenery | Compared all decoded foreground and background rows in seven pages per stage with the active tile RAM. Observed both page selectors in all 14 forks from each side, plus four Classic forks. Also reviewed screenshots after each Unlimited transition with the split scrolling normally and the middle of each leg skipped. |
 | Mode menu | Compared 100 consecutive frames to a reference before steering. Counted five and fifteen bright stops, switched the arrows and confirmed entry to the radio. |
 | Menu sound, both choices | Inserted a coin with the brake flag set and active PCM voices, including a run with 8A and 96 added to the sound queue. Checked for stray voices every visible menu frame, both surf channels after startup, one A4 through radio, and restored engine volume and active PCM during driving. These checks read registers with host audio disabled. |
 | Attract, two runs | Seeded distinct leading scores. Observed Classic, Unlimited, title, Classic and Unlimited. Checked the heading and all eight top-score digits. Inserted a coin on each type of page in separate runs, chose the opposite mode and compared both full tables. |
@@ -282,6 +342,7 @@ selection. Thirty-one scripted cases passed on the final packages.
 | Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
 | Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
+| Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 333 to 293. On pavement both gained 10 over 30 frames at full throttle with no further drop. |
 | Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally and 261 in both modes. |
 
 The route tests hold the car in its lane and keep traffic at a distance

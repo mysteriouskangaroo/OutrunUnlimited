@@ -81,7 +81,13 @@ emu.register_frame_done(function()
    cleared=f
    assert(f-shown>=240 and r(0x60bd6)==2,"early caption removal")
   end
-  if f==shown+62 then m.video:snapshot() end
+  if f==shown+62 then
+   if not classic then
+    assert(mem:read_u8(0x60614)==15)
+    assert(mem:read_u32(0x110cfa)==0x8be58bd0 and mem:read_u32(0x110d7a)==0x8fc18fd1)
+   end
+   m.video:snapshot()
+  end
   if r(0x60bd6)==2 then
    assert(paid==due and not before,"paid "..paid.." expected "..due)
   end

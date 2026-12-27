@@ -1,6 +1,6 @@
 param([ValidateSet('originals','outrun-unlimited')]$Tree='outrun-unlimited')
 $ErrorActionPreference='Stop'
-$root=Split-Path -Parent $PSScriptRoot
+$root=$PSScriptRoot
 $cfg=Get-Content "$root/project.json" -Raw | ConvertFrom-Json
 $out="$root/src/$Tree/build"
 $report=Get-Content "$out/verification.json" -Raw | ConvertFrom-Json

@@ -2,9 +2,85 @@
   "status": "passed",
   "cases": [
     {
+      "scenario": "hud",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "hud\thud\tframes\t416\tpixel errors\t0",
+        "PASS hud"
+      ]
+    },
+    {
+      "scenario": "hud_classic",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "hud\thud_classic\tframes\t416\tpixel errors\t0",
+        "PASS hud_classic"
+      ]
+    },
+    {
+      "scenario": "grass",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "grass\tlow\tentry\t145\texit\t135\trevs\t167",
+        "grass\tlow\tafter 30 frames\t158",
+        "grass\thigh\tentry\t333\texit\t293\trevs\t155",
+        "grass\thigh\tafter 30 frames\t303",
+        "grass\tshoulder\tentry\t313\texit\t301\trevs\t198",
+        "grass\tshoulder\tafter 30 frames\t308",
+        "grass\tcoast\tentry\t315\texit\t299\trevs\t192",
+        "grass\tcoast\tafter 30 frames\t269",
+        "grass\tbrake\tentry\t262\texit\t236\trevs\t154",
+        "grass\tbrake\tafter 30 frames\t146",
+        "PASS grass"
+      ]
+    },
+    {
+      "scenario": "grass_classic",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "grass\tlow\tentry\t145\texit\t135\trevs\t167",
+        "grass\tlow\tafter 30 frames\t158",
+        "grass\thigh\tentry\t289\texit\t249\trevs\t163",
+        "grass\thigh\tafter 30 frames\t259",
+        "grass\tshoulder\tentry\t267\texit\t255\trevs\t204",
+        "grass\tshoulder\tafter 30 frames\t262",
+        "grass\tcoast\tentry\t267\texit\t251\trevs\t196",
+        "grass\tcoast\tafter 30 frames\t221",
+        "grass\tbrake\tentry\t215\texit\t188\trevs\t152",
+        "grass\tbrake\tafter 30 frames\t115",
+        "PASS grass_classic"
+      ]
+    },
+    {
+      "scenario": "menu_audio",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "audio\tmenu_audio\tbefore coin\t8\t1\t63",
+        "audio\tmenu_audio\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio\tdriving\t12\t63\t0\t8",
+        "PASS menu_audio"
+      ]
+    },
+    {
+      "scenario": "menu_audio_classic",
+      "tree": "outrun-unlimited",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
+      "observations": [
+        "audio\tmenu_audio_classic\tbefore coin\t6\t1\t63",
+        "audio\tmenu_audio_classic\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio_classic\tdriving\t12\t63\t0\t11",
+        "PASS menu_audio_classic"
+      ]
+    },
+    {
       "scenario": "fork_speed",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "bend\tR\t3\t278\t114536\t106196",
         "bend\tR\t2\t278\t61994\t53654",
@@ -16,7 +92,7 @@
     {
       "scenario": "fork_speed_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "bend\tR\t3\t278\t114536\t106196",
         "bend\tR\t2\t278\t61994\t53654",
@@ -28,7 +104,7 @@
     {
       "scenario": "badges",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS badges"
       ]
@@ -36,7 +112,7 @@
     {
       "scenario": "finish_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "finish\tfinish_classic\ttenths\t399\tlap\t3878\trace\t12720",
         "finish\tfinish_classic\tpaid\t399\tcaption frames\t1042\trecord\t33180",
@@ -46,7 +122,7 @@
     {
       "scenario": "finish_zero",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "finish\tfinish_zero\ttenths\t0\tlap\t2806\trace\t39210",
         "finish\tfinish_zero\tpaid\t0\tcaption frames\t244",
@@ -56,7 +132,7 @@
     {
       "scenario": "finish",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "finish\tfinish\ttenths\t391\tlap\t2806\trace\t39210",
         "finish\tfinish\tpaid\t391\tcaption frames\t1026\trecord\t105290",
@@ -66,7 +142,7 @@
     {
       "scenario": "clock",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "clock\tgate\t1\tframes\t882\tdigits\t01468\trow\t1",
         "clock\tgate\t2\tframes\t942\tdigits\t01568\trow\t1",
@@ -76,7 +152,7 @@
     {
       "scenario": "clock_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "clock\tminute\t3603\t05999",
         "clock\tminute\t3604\t10001",
@@ -88,7 +164,7 @@
     {
       "scenario": "scores",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "150\t1\t0\t0\t83886080\t83886080",
         "clock\trecord\t39210\t105290",
@@ -98,7 +174,7 @@
     {
       "scenario": "initials",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS initials\t22\tblank frames"
       ]
@@ -106,7 +182,7 @@
     {
       "scenario": "initials_coin",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS initials_coin\t28\tblank frames"
       ]
@@ -114,7 +190,7 @@
     {
       "scenario": "initials_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS initials_classic\t22\tblank frames"
       ]
@@ -122,7 +198,7 @@
     {
       "scenario": "steering",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "steering\t70\t16\t-160\t-170",
         "steering\t170\t16\t320\t340",
@@ -136,7 +212,7 @@
     {
       "scenario": "steering_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "steering\t70\t16\t-160\t-160",
         "steering\t170\t16\t320\t320",
@@ -150,7 +226,7 @@
     {
       "scenario": "course_finish",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "course\tcourse_finish\tSTAGE 15    COURSE 100%\t210",
         "PASS course_finish"
@@ -159,7 +235,7 @@
     {
       "scenario": "course",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "course\tcourse\tSTAGE 09    COURSE  56%\t119",
         "PASS course"
@@ -168,7 +244,7 @@
     {
       "scenario": "course_fork",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "course\tcourse_fork\tSTAGE 06    COURSE  39%\t83",
         "PASS course_fork"
@@ -177,7 +253,7 @@
     {
       "scenario": "course_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS course_classic"
       ]
@@ -185,7 +261,7 @@
     {
       "scenario": "menu",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS menu\t100 still frames, 5 / 15 lit stops, radio"
       ]
@@ -193,7 +269,7 @@
     {
       "scenario": "attract",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "attract\t1\t0\t1046",
         "attract\t2\t1\t1416",
@@ -205,7 +281,7 @@
     {
       "scenario": "attract_classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "attract\t1\t0\t1046",
         "PASS attract_classic"
@@ -214,7 +290,7 @@
     {
       "scenario": "credits",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "PASS credits"
       ]
@@ -222,7 +298,7 @@
     {
       "scenario": "unlimited",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "10\t12\t4\t16\t0\t0\t0\t6\t0",
         "140\t12\t47\t31\t1\t0\t0\t34\t0",
@@ -236,69 +312,107 @@
     {
       "scenario": "reverse",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "track\t0\t0\t0\t696\t117",
+        "scenery\t1\t0\t0\t0\tff10 ff98",
         "track\t1\t1\t9\t2094\t83",
+        "scenery\t2\t9\t0\t0\tff54 ffcb",
         "track\t2\t1\t8\t2194\t81",
+        "scenery\t3\t8\t0\t0\tff10 ff98",
         "track\t3\t2\t18\t2292\t80",
+        "scenery\t4\t18\t0\t0\tff54 ffcb",
         "track\t4\t2\t17\t2392\t72",
+        "scenery\t5\t17\t0\t0\tff10 ff98",
         "track\t5\t2\t16\t2518\t70",
+        "scenery\t6\t16\t0\t0\tff54 ffcb",
         "track\t6\t3\t27\t2616\t69",
+        "scenery\t7\t27\t0\t0\tff10 ff98",
         "track\t7\t3\t26\t2714\t67",
+        "scenery\t8\t26\t0\t0\tff54 ffcb",
         "track\t8\t3\t25\t2812\t65",
+        "scenery\t9\t25\t0\t0\tff10 ff98",
         "track\t9\t3\t24\t2914\t64",
+        "scenery\t10\t24\t0\t0\tff54 ffcb",
         "track\t10\t4\t36\t3016\t56",
+        "scenery\t11\t36\t0\t0\tff10 ff98",
         "track\t11\t4\t35\t3118\t54",
-        "track\t12\t4\t34\t3240\t52",
-        "track\t13\t4\t33\t3338\t51",
-        "track\t14\t4\t32\t3436\t49",
+        "scenery\t12\t35\t0\t0\tff54 ffcb",
+        "track\t12\t4\t34\t3244\t52",
+        "scenery\t13\t34\t0\t0\tff10 ff98",
+        "track\t13\t4\t33\t3342\t51",
+        "scenery\t14\t33\t0\t0\tff54 ffcb",
+        "track\t14\t4\t32\t3440\t49",
+        "scenery\t15\t32\t0\t0\tff10 ff98",
         "end\t14\t333\t0",
+        "scenery\tverified fork pairs\t14",
         "PASS reverse"
       ]
     },
     {
       "scenario": "route",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "track\t0\t0\t0\t696\t117",
+        "scenery\t1\t0\t0\t0\tff10 ff98",
         "track\t1\t1\t9\t2094\t83",
+        "scenery\t2\t9\t0\t0\tff54 ffcb",
         "track\t2\t1\t8\t2194\t81",
+        "scenery\t3\t8\t0\t0\tff10 ff98",
         "track\t3\t2\t18\t2292\t80",
+        "scenery\t4\t18\t0\t0\tff54 ffcb",
         "track\t4\t2\t17\t2392\t72",
+        "scenery\t5\t17\t0\t0\tff10 ff98",
         "track\t5\t2\t16\t2524\t70",
+        "scenery\t6\t16\t0\t0\tff54 ffcb",
         "track\t6\t3\t27\t2622\t68",
+        "scenery\t7\t27\t0\t0\tff10 ff98",
         "track\t7\t3\t26\t2720\t67",
+        "scenery\t8\t26\t0\t0\tff54 ffcb",
         "track\t8\t3\t25\t2818\t65",
+        "scenery\t9\t25\t0\t0\tff10 ff98",
         "track\t9\t3\t24\t2920\t64",
-        "track\t10\t4\t36\t3022\t56",
-        "track\t11\t4\t35\t3124\t54",
-        "track\t12\t4\t34\t3250\t52",
-        "track\t13\t4\t33\t3348\t51",
-        "track\t14\t4\t32\t3446\t49",
+        "scenery\t10\t24\t0\t0\tff54 ffcb",
+        "track\t10\t4\t36\t3020\t56",
+        "scenery\t11\t36\t0\t0\tff10 ff98",
+        "track\t11\t4\t35\t3122\t54",
+        "scenery\t12\t35\t0\t0\tff54 ffcb",
+        "track\t12\t4\t34\t3248\t52",
+        "scenery\t13\t34\t0\t0\tff10 ff98",
+        "track\t13\t4\t33\t3346\t51",
+        "scenery\t14\t33\t0\t0\tff54 ffcb",
+        "track\t14\t4\t32\t3444\t49",
+        "scenery\t15\t32\t0\t0\tff10 ff98",
         "end\t14\t333\t0",
+        "scenery\tverified fork pairs\t14",
         "PASS route"
       ]
     },
     {
       "scenario": "classic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "track\t0\t0\t0\t696\t117",
+        "scenery\t1\t0\t0\t0\tff10 ff98",
         "track\t1\t1\t9\t2094\t83",
+        "scenery\t2\t9\t0\t0\tff54 ffcb",
         "track\t2\t2\t17\t2194\t81",
+        "scenery\t3\t17\t0\t0\tff10 ff98",
         "track\t3\t3\t26\t2296\t80",
+        "scenery\t4\t26\t0\t0\tff54 ffcb",
         "track\t4\t4\t34\t2390\t72",
+        "scenery\t5\t34\t0\t0\tff10 ff98",
         "end\t4\t293\t2",
+        "scenery\tverified fork pairs\t4",
         "PASS route"
       ]
     },
     {
       "scenario": "traffic",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "traffic\t293\t200\t190464\t190464",
         "traffic\t333\t200\t272384\t272384",
@@ -322,7 +436,7 @@
     {
       "scenario": "handling",
       "tree": "outrun-unlimited",
-      "archive": "9d84ef2b711ce4c56709e6bfa7575d7c5f38c2cc7c05b9ddaf3000eea7091735",
+      "archive": "ff33b9872465341a928293819cac38ef4064ff95c73c86135d8d8ec3b3289a45",
       "observations": [
         "10\t12\t4\t16\t0\t0\t0\t6\t0",
         "140\t12\t52\t31\t1\t0\t0\t45\t0",

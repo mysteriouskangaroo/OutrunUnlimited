@@ -76,6 +76,7 @@ WaitStart:
     clr.w MenuOpen
     clr.w Ordinal
     clr.w SteerFraction
+    clr.b WasOffRoad
     clr.l RaceTicks
     clr.w SplitTicks
     clr.b Completed
@@ -167,9 +168,37 @@ NativeLimit:
     move.l $e2e4.l,d2
     rts
 
- ; Leave normal throttle, brake and wheel penalties alone. Only intercept
- ; the shift path and its extended cached delta. The last tick counts too.
+ ; $67ee quadruples rev loss on dirt. $6448 limits unbraked speed
+ ; loss to two units per tick, so the motor can fall behind the wheels.
+ ; Track contact at the powertrain tick, including one wheel on dirt.
+ ; The first paved tick has the new ratio in D1, revs in D2, pedal in D0.
+WasOffRoad equ $60738         ; byte after the inactive score table
 ShiftFrame:
+    tst.w $60b1a
+    beq.s OnPavement
+    st WasOffRoad
+    bra.s CheckShift
+OnPavement:
+    tst.b WasOffRoad
+    beq.s CheckShift
+    clr.b WasOffRoad
+    cmpi.w #12,GameState
+    bne.s CheckShift
+    tst.w $260768             ; clutch engaged
+    beq.s CheckShift
+    tst.w $60b18              ; exclude skid and crash control
+    bne.s CheckShift
+    tst.w $60bde
+    bne.s CheckShift
+    bsr.w ReturnToPavement
+    ; Take a fresh pedal sample through $63b2, even in a shift. Keep
+    ; its countdown but never coast on the cached off-road rev delta.
+    clr.w CarryTicks
+    tst.w ShiftTicks
+    beq.s RegularRevs
+    subq.w #1,ShiftTicks
+    bra.s RegularRevs
+CheckShift:
     tst.w ShiftTicks
     bne.s InShift
     tst.w CarryTicks
@@ -211,6 +240,34 @@ NativeCarry:
     jmp $63c8.l
 AfterCarry:
     jmp $63d6.l
+
+ ; Raise only a rev deficit. Do not write speed or refund the time on
+ ; dirt. $67fc applies normal braking and $6838 commits the new revs.
+ReturnToPavement:
+    move.l d0,-(sp)
+    ; Invert $6904..$692a. Whole revs R yield a displayed speed of
+    ; floor(floor(R * 108800 / ratio) * 9 / 512). Round both inverse
+    ; steps up to find the lowest whole revs that sustain this speed.
+    move.w $260068,d0
+    mulu.w #512,d0
+    addq.l #8,d0
+    divu.w #9,d0
+    mulu.w d1,d0
+    addi.l #108799,d0
+    lsr.l #2,d0
+    divu.w #27200,d0
+    cmpi.w #316,d0            ; native $681a ceiling
+    bls.s CheckRoadRevs
+    move.w #316,d0
+CheckRoadRevs:
+    swap d0
+    clr.w d0
+    cmp.l d2,d0
+    bls.s RoadRevsDone
+    move.l d0,d2
+RoadRevsDone:
+    move.l (sp)+,d0
+    rts
 
 CheckFinish:
     tst.w Mode
@@ -496,6 +553,10 @@ InitClocks:
  ; $b736 counts down through zero. Convert the remaining phase within
  ; that displayed second to tenths, capping the reload boundary at 9.
 FinishClocks:
+    tst.w Mode
+    beq.s FinishTime
+    move.b #15,Completed       ; the finish has no checkpoint object
+FinishTime:
     movem.l d0-d2/a0,-(sp)
     moveq #0,d0
     move.w $60864,d0
@@ -577,6 +638,23 @@ RadioReady:
     ; The state-six dispatch falls through to the radio Start test in Rev B.
     ; Consume this edge once. The next tick can sample a new music choice.
     addq.w #1,GameState
+    rts
+
+ ; Three more callers use BTST on the low byte of Row. $d9c6 chooses
+ ; where to unpack the next landscape. $da5e and $da8e select the page
+ ; pairs that span both landscapes during a fork. Preserve D0 (the table
+ ; offset) and return Z directly to the original conditional branches.
+TileParity:
+    tst.w Mode
+    beq.s RowParity
+    cmpi.w #9,GameState
+    blo.s RowParity
+    cmpi.w #16,GameState
+    bhi.s RowParity
+    btst #0,Ordinal+1
+    rts
+RowParity:
+    btst #0,Row+1
     rts
 
  ; $db40/$db8e select foreground and background pages. $dc3e selects
@@ -1287,7 +1365,14 @@ PublishBadges:
     cmpi.w #3,GameState
     beq.s TestRanking
     cmpi.w #20,GameState
-    bne.s NoBadges
+    beq.s TestRanking
+    ; From the starting grid to GAME OVER the route cells belong to
+    ; the HUD. Leave the driving sprite list and all priorities intact.
+    cmpi.w #9,GameState
+    blo.s NoBadges
+    cmpi.w #16,GameState
+    bhi.s NoBadges
+    bra.s CopyForBadges
 TestRanking:
     tst.b $6040c
     beq.s NoBadges
@@ -1305,6 +1390,7 @@ NextPalm:
 TestPalm:
     dbra d0,LowerPalm
     move.w (sp)+,d0
+CopyForBadges:
     jsr $97ea.l
     movem.l d0-d7/a0-a5,-(sp)
     lea -16(a1),a1            ; replace the terminator, never slot 127
@@ -1317,7 +1403,7 @@ NoBadges:
     jmp $97ea.l
 
  ; Borrow the compact title font's three pens and two sprite pens.
- ; Restore on entry to the menu, title, demo or another score mode.
+ ; Restore on entry to the map, menu, title, demo or another score mode.
 RestoreBadgeColors:
     tst.b BadgeActive
     beq.s ColorsDone
@@ -1341,6 +1427,12 @@ BadgePens:
     move.l #$000f000f,$120074
     move.w #$000f,$121fe6
     clr.w $121fec
+    cmpi.w #9,GameState
+    blo.s RankBadges
+    cmpi.w #16,GameState
+    bls.w DrivingBadge
+RankBadges:
+    move.w #373,d4
     move.w $60426,d0
     mulu.w #14,d0
     lea Records+10,a2
@@ -1353,10 +1445,53 @@ NextBadge:
     tst.b 6(a3)               ; score car has revealed this row
     beq.w SkipBadge
     move.l (a2),d0
+    bsr.w DrawBadge
+SkipBadge:
+    adda.w #14,a2
+    adda.w #10,a3
+    adda.w #256,a4
+    addi.w #16,d6
+    dbra d7,NextBadge
+    rts
+
+ ; Same five columns as the score page, now beside STAGE at (296,210).
+ ; Completed is posted at the gate, later than Ordinal at the fork.
+DrivingBadge:
+    lea $110cfa,a4
+    move.w #485,d4
+    move.w #$1d2,d6
+    moveq #0,d0
+    move.b Completed,d0
+    bne.s HudMarks
+    ; Before the first gate give the lower-left quadrant two black
+    ; pens. No sprite is needed to erase the original red starting mark.
+    clr.l $120074
+    move.l #$8be58bc8,(a4)
+    move.l #$8fc18bd1,128(a4)
+    rts
+HudMarks:
+    bsr.w DrawBadge
+    ; Keep native HUD priority wherever a partial column needs no
+    ; overlay. Traffic and start-line sprites pass behind these tiles.
+    ori.l #$80008000,(a4)
+    cmpi.b #3,Completed
+    blo.s HighLeft
+    cmpi.b #12,Completed
+    blo.s CheckRight
+HighLeft:
+    ori.w #$8000,128(a4)
+CheckRight:
+    cmpi.b #5,Completed
+    blo.s HighRight
+    cmpi.b #15,Completed
+    blo.s HudReady
+HighRight:
+    ori.w #$8000,130(a4)
+HudReady:
+    rts
+DrawBadge:
     cmpi.l #15,d0
-    bhi.w SkipBadge
-    cmpa.l #$1307b0,a1        ; allow four overlays plus the terminator
-    bhi.w SkipBadge
+    bhi.w BadgeDone
     lsl.w #3,d0
     lea BadgeData(pc),a0
     adda.w d0,a0
@@ -1369,7 +1504,9 @@ NextBadge:
 ExtraDash:
     moveq #0,d0
     move.b (a0)+,d0
-    beq.w SkipBadge
+    beq.w BadgeDone
+    cmpa.l #$1307f0,a1        ; always leave slot 127 for the terminator
+    bhs.w BadgeDone
     move.w #$2a,d1            ; three pixels of pen 3, followed by EOL
     cmpi.b #16,d0
     blo.s RedDash
@@ -1385,18 +1522,13 @@ RedDash:
     move.w d1,(a1)+
     moveq #0,d2
     move.b 1(a5,d0.w),d2
-    addi.w #373,d2
+    add.w d4,d2
     move.w d2,(a1)+
     move.l #$3200e200,(a1)+   ; priority 3, normal scale, left to right
     move.w #$007f,(a1)+       ; one scanline in palette 127
     addq.l #4,a1
     dbra d5,ExtraDash
-SkipBadge:
-    adda.w #14,a2
-    adda.w #10,a3
-    adda.w #256,a4
-    addi.w #16,d6
-    dbra d7,NextBadge
+BadgeDone:
     rts
 
  ; Existing route quadrants. Low-priority text permits red or black

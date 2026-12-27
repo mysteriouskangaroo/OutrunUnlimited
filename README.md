@@ -6,8 +6,9 @@ audio, road and graphics chips are unchanged.
 
 ## Play
 
-From PowerShell at the project root, launch the verified local package with
-`./tools/Start-Mame.ps1`. The installed MAME archive is left alone. MAME
+Double-click `Start-Mame.bat` in the project root or run it from Command Prompt.
+In PowerShell, run `.\Start-Mame.ps1`. Both launch the verified local package
+and leave the installed MAME archive alone. MAME
 will report four changed program checksums against the original set.
 
 Insert a coin. Steer left for **Classic** or right for **Unlimited**.
@@ -28,7 +29,17 @@ still apply. Classic uses normal steering. Both modes reward the inside
 line on both bends of a right fork, just as on a left fork.
 
 Both modes correct shift carry during launch, engine re-engagement and
-off-road driving. The normal counter now reads COWREDIT or COWREDITS.
+off-road driving. When all four tires return to pavement, the pedals
+respond immediately at the speed you carried out of the grass. You still
+have to accelerate to regain the speed you lost.
+
+The normal counter reads COWREDIT or COWREDITS.
+
+The SCORE label and digits sit one tile farther left in both modes.
+Two blank cells separate an eight-digit score from RACE. In Unlimited
+the icon beside STAGE fills in the same order as the high-score display.
+Stage 6 shows five completed stops. All 15 light up at the finish.
+Classic retains its branching route.
 
 The upper right shows **LAP** for the current leg and **RACE** for the
 whole run. Both start at GO. Each checkpoint freezes the completed split
@@ -69,7 +80,7 @@ contains the program reconstruction. Do not rerun bootstrap over it.
 ./build.ps1 -Tree originals
 ./build.ps1 -SkipDeployment
 python tools/test_game.py
-./tools/Start-Mame.ps1
+./Start-Mame.ps1
 ```
 
 For source-only checks, run Setup.ps1 with -SourceOnly and build either tree

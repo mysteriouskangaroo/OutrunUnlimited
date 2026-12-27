@@ -1,0 +1,70 @@
+-- Hold the score at eight digits. In Unlimited seed all 16 counts,
+-- sampling the rendered pixels while traffic and shadows move past.
+local case=(...) or "hud"
+local classic=case=="hud_classic"
+local m=manager.machine
+local cpu=m.devices[":maincpu"]
+local mem=cpu.spaces.program
+local function r(a) return mem:read_u16(a) end
+local port=m.ioport.ports[":SERVICE"]
+local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
+local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
+local gas=m.ioport.ports[":ADC.1"].fields["P1 Pedal 1"]
+local f=0
+local function checkMarks(count)
+ local data=m.screens[":screen"]:pixels()
+ local index,errors=0,0
+ for col=0,4 do
+  for j=0,col do
+   index=index+1
+   local y=210-col+2*j
+   for x=296+3*col,298+3*col do
+    local v=string.unpack("<I4",data,4*(y*320+x)+1)&0xffffff
+    -- A palm shadow can darken a red mark without changing its meaning.
+    if index<=count and v~=0xf70000 and v~=0xc10000 or index>count and v~=0 then
+     if errors==0 then print("wrong",f,count,x,y,index,string.format("%06x",v),r(0x260058)) end
+     errors=errors+1
+    end
+   end
+  end
+ end
+ return errors
+end
+local errors,checked=0,0
+emu.register_frame_done(function()
+ f=f+1
+ if f==180 then coin:set_value(1) elseif f==186 then coin:set_value(0) end
+ if f==206 then wheel:set_value(classic and 50 or 210) end
+ if f==310 then wheel:set_value(128) end
+ for _,t in ipairs({290,390}) do
+  if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
+ end
+ if f==460 then gas:set_value(255) end
+
+ if f==750 then mem:write_u32(0x60884,0x99999999) end
+ if f>=750 and f<1262 then
+  local n=(f-750)//32
+  if (f-750)%32==0 and not classic then mem:write_u8(0x60614,n) end
+  if (f-750)%32>=6 then
+   assert(r(0x60600)==(classic and 0 or 1))
+   if classic then
+    assert(mem:read_u32(0x110cfa)==0x8be58bc8 and mem:read_u32(0x110d7a)==0x8bc18bd1)
+   else
+    errors=errors+checkMarks(n)
+   end
+   for i=0,4 do
+    assert(r(0x1100c4+2*i)==0x8909+i and r(0x110144+2*i)==0x890e+i,"SCORE")
+   end
+   for i=0,7 do assert(r(0x11014e+2*i)==0x8539,"eight digits") end
+   assert(mem:read_u32(0x11015e)==0x00200020 and mem:read_u32(0x110162)==0x84528441,"RACE gap")
+   checked=checked+1
+  end
+  if (f-750)%32==18 and (n==0 or n==5 or n==15) then m.video:snapshot() end
+ end
+ if f==1262 then
+  assert(errors==0 and checked==416,"marks "..errors)
+  print("hud",case,"frames",checked,"pixel errors",errors)
+  print("PASS "..case)
+  m:exit()
+ end
+end)

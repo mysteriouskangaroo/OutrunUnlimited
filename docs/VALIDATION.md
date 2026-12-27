@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EA31 inclusive,
-4,658 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EA6B inclusive,
+4,716 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is C1E8 D0EE 7A57 1987 620A 75C3 6AEB 10FB.
+The final service table in main is 3428 05E6 2BFB F864 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 75, with one sub path anchor each plus
+has 27 main anchors, the variation 78, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -58,6 +58,20 @@ and text cells mark the stops. At 7948 the normal sprite list terminator
 moves to slot zero until confirmation. The standard sprite copy and buffer
 swap still run. Steering updates only four text cells. The menu restores
 the palette before the original radio setup rebuilds the page.
+
+During mode selection the freeze at 6288 skips the brake clear at 62EC.
+A stale brake flag can keep posting 8B while traffic samples remain active.
+MenuSound clears 260774, marks the skid stopped at 26077C and zeros the
+engine and traffic packet at 60900-60907. It pauses IRQ2 delivery via
+6090A and calls the original 5748 routine once. This toggles bit 0 of
+140005 through the port shadow and clears the sound queue. The opening
+coin chime can be cut short. Credit accounting still runs normally.
+
+After five existing blank ticks MenuReady enables delivery and queues
+A4 once. Sending it immediately after reset can lose the cue during Z80
+initialization. The jump at B3A6 skips the old radio sound commands and
+keeps the surf playing. B410 ends the surf and 843C restores engine volume
+during game startup.
 
 State 5 draws UNLIMITED at 1107DA within the title oval. Its seven
 gradient colors are restored at B31E. The title, selection and course
@@ -248,11 +262,12 @@ saturation at 99, retain their previous behavior.
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
-selection. Twenty-nine scripted cases passed on the final packages.
+selection. Thirty-one scripted cases passed on the final packages.
 
 | Case | Observation and limits |
 | --- | --- |
 | Mode menu | Compared 100 consecutive frames to a reference before steering. Counted five and fifteen bright stops, switched the arrows and confirmed entry to the radio. |
+| Menu sound, both choices | Inserted a coin with the brake flag set and active PCM voices, including a run with 8A and 96 added to the sound queue. Checked for stray voices every visible menu frame, both surf channels after startup, one A4 through radio, and restored engine volume and active PCM during driving. These checks read registers with host audio disabled. |
 | Attract, two runs | Seeded distinct leading scores. Observed Classic, Unlimited, title, Classic and Unlimited. Checked the heading and all eight top-score digits. Inserted a coin on each type of page in separate runs, chose the opposite mode and compared both full tables. |
 | Title | The attract test checks nine colored text cells during the title and their removal on return to driving. Inspected the oval placement in MAME. |
 | Course, four runs | Checked the Classic car and original map dispatcher. Unlimited stopped at stage 9 with 56% of the course covered and stage 6 with 39% during a fork. The final-stage fixture reached the trophy at 100% after 210 ticks. Checked car coordinates, poses, trail cells, unconnected space and entry to ranking. |

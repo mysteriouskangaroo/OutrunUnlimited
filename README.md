@@ -14,7 +14,8 @@ Insert a coin. Steer left for **Classic** or right for **Unlimited**.
 The static blue screen shows an example five-stage route under Classic
 and all 15 stops under Unlimited. The arrows mark your choice. Press Start
 once to choose the mode, then steer and press Start again on the original
-music screen.
+music screen. The driving sounds stop when the menu opens. Ocean waves
+play through mode selection and continue onto the music screen.
 
 | Mode | Stages | Measured top speed | Ranking |
 | --- | --- | --- | --- |

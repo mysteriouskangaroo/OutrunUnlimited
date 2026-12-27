@@ -36,6 +36,7 @@ ModeMenu:
     ; Keep the display off until both halves have left the screen.
     move.w #5,DemoDelay
     bsr.w HideVideo
+    bsr.w MenuSound
     bsr.w DrawModeScreen
     rts
 ReadChoice:
@@ -47,6 +48,11 @@ ReadChoice:
     beq.s MenuReady
     rts
 MenuReady:
+    ; Five existing blank ticks give the Z80 time to initialize. Resume
+    ; the IRQ2 command stream at the first packet and play the surf once.
+    st $6090a
+    move.w #$a4,d0
+    jsr $56d4.l
     bsr.w RevealVideo
 MenuVisible:
     move.w Selection,d1
@@ -553,7 +559,21 @@ ClearBonus:
     rts
 
 
+ ; Unlike the immediate radio setup in Rev B, the menu can hold the
+ ; car frozen indefinitely. At $6288 the freeze jumps past the normal
+ ; brake clear at $62ec into $6478. Cancel that latch before stopping.
+MenuSound:
+    clr.w $260774
+    move.w #$8b,$26077c
+    clr.l $60900              ; pitch and volume, restored by $843c
+    clr.l $60904              ; four traffic voices
+    ; Stop IRQ2 packet delivery across the normal $8360 sound restart.
+    ; An effects stop alone leaves the passing-traffic channels audible.
+    clr.b $6090a
+    jmp $5748.l               ; pulse only sound reset and clear the FIFO
+
 RadioReady:
+    ; The surf is already playing. Skip $b3a6..$b3b5 to avoid a restart.
     ; The state-six dispatch falls through to the radio Start test in Rev B.
     ; Consume this edge once. The next tick can sample a new music choice.
     addq.w #1,GameState

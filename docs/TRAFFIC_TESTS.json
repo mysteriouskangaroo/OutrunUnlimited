@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "traffic_260",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "traffic\troad\t1\tmean\t2.40\tpeak\t3",
+        "traffic\troad\t2\tmean\t3.62\tpeak\t4",
+        "traffic\troad\t3\tmean\t3.60\tpeak\t4",
+        "traffic\troad\t4\tmean\t3.73\tpeak\t5",
+        "traffic\troad\t5\tmean\t4.22\tpeak\t5",
+        "traffic\troad\t6\tmean\t4.12\tpeak\t5",
+        "traffic\troad\t7\tmean\t4.27\tpeak\t6",
+        "traffic\troad\t8\tmean\t4.44\tpeak\t5",
+        "traffic\troad\t9\tmean\t5.22\tpeak\t6",
+        "traffic\troad\t10\tmean\t3.70\tpeak\t4",
+        "traffic\troad\t11\tmean\t5.55\tpeak\t6",
+        "traffic\troad\t12\tmean\t4.74\tpeak\t6",
+        "traffic\troad\t13\tmean\t5.20\tpeak\t6",
+        "traffic\troad\t14\tmean\t5.48\tpeak\t6",
+        "traffic\troad\t15\tmean\t4.90\tpeak\t6",
+        "traffic\tfinal five\t41\t4450\tmerges\t14\tlargest jump\t1\tvoluntary\t7\tlate\t0",
+        "PASS traffic_260"
+      ]
+    },
+    {
+      "scenario": "traffic_333",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "traffic\troad\t1\tmean\t2.42\tpeak\t3",
+        "traffic\troad\t2\tmean\t2.20\tpeak\t3",
+        "traffic\troad\t3\tmean\t3.24\tpeak\t4",
+        "traffic\troad\t4\tmean\t3.29\tpeak\t4",
+        "traffic\troad\t5\tmean\t2.88\tpeak\t3",
+        "traffic\troad\t6\tmean\t3.52\tpeak\t4",
+        "traffic\troad\t7\tmean\t3.49\tpeak\t5",
+        "traffic\troad\t8\tmean\t3.32\tpeak\t4",
+        "traffic\troad\t9\tmean\t3.78\tpeak\t4",
+        "traffic\troad\t10\tmean\t3.76\tpeak\t4",
+        "traffic\troad\t11\tmean\t4.50\tpeak\t6",
+        "traffic\troad\t12\tmean\t4.50\tpeak\t6",
+        "traffic\troad\t13\tmean\t4.69\tpeak\t6",
+        "traffic\troad\t14\tmean\t4.93\tpeak\t6",
+        "traffic\troad\t15\tmean\t5.00\tpeak\t7",
+        "traffic\tfinal five\t96\t4450\tmerges\t14\tlargest jump\t1\tvoluntary\t33\tlate\t0",
+        "PASS traffic_333"
+      ]
+    },
+    {
+      "scenario": "traffic_245",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "traffic\troad\t1\tmean\t2.24\tpeak\t3",
+        "traffic\troad\t2\tmean\t3.90\tpeak\t4",
+        "traffic\troad\t3\tmean\t3.03\tpeak\t4",
+        "traffic\troad\t4\tmean\t4.21\tpeak\t5",
+        "traffic\troad\t5\tmean\t3.00\tpeak\t3",
+        "traffic\troad\t6\tmean\t2.40\tpeak\t3",
+        "traffic\troad\t7\tmean\t4.43\tpeak\t6",
+        "traffic\troad\t8\tmean\t4.17\tpeak\t5",
+        "traffic\troad\t9\tmean\t3.37\tpeak\t4",
+        "traffic\troad\t10\tmean\t4.00\tpeak\t4",
+        "traffic\troad\t11\tmean\t4.35\tpeak\t6",
+        "traffic\troad\t12\tmean\t4.67\tpeak\t6",
+        "traffic\troad\t13\tmean\t4.78\tpeak\t7",
+        "traffic\troad\t14\tmean\t4.50\tpeak\t6",
+        "traffic\troad\t15\tmean\t5.14\tpeak\t7",
+        "traffic\tfinal five\t50\t4100\tmerges\t14\tlargest jump\t1\tvoluntary\t10\tlate\t0",
+        "PASS traffic_245"
+      ]
+    },
+    {
+      "scenario": "traffic_rules",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "traffic\ttraffic_rules\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
+        "PASS traffic_rules"
+      ]
+    },
+    {
+      "scenario": "traffic_rules_classic",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "traffic\ttraffic_rules_classic\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
+        "PASS traffic_rules_classic"
+      ]
+    }
+  ]
+}

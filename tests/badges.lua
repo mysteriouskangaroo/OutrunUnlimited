@@ -16,6 +16,11 @@ emu.register_frame_done(function()
  for _,t in ipairs({290,390}) do
   if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
  end
+ -- Inserting the partial result pushes these finishes to rows 2-7.
+ -- Different row animation phases used to give the leading 1 route colors.
+ if f==745 then
+  for j=0,5 do w(0x60476+14*j,({36032,36033,55226,55226,55226,55226})[j+1]) end
+ end
  if f==750 then
   mem:write_u32(0x60884,0x91234567)
   w(0x60606,6) mem:write_u8(0x60614,5)
@@ -23,6 +28,16 @@ emu.register_frame_done(function()
  end
  if r(0x6080c)~=20 or r(0x60424)~=0x700 then return end
  age=age+1
+ if age==12 then
+  for row=1,6 do
+   local a=0x110468+256*row
+   local time=row==1 and " 95998" or row==2 and "100000" or "151959"
+   for i,off in ipairs({0,2,6,8,12,14}) do
+    assert(r(a+off)==0x8400+time:byte(i),string.format("row %d tile %04x",row,r(a+off)))
+   end
+  end
+  print("clock","visible records","9:59.98","10:00.00","15:19.59")
+ end
  if age==12 then assert(mem:read_u32(0x60478)==5) assert(mem:read_u32(0x11035c)==0x82538254) m.video:snapshot() end
  if age==20 or age==40 or age==60 or age==80 then
   for i=0,6 do

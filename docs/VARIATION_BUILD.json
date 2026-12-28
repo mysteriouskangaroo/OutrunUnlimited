@@ -1,22 +1,22 @@
 {
   "status": "passed",
   "tree": "outrun-unlimited",
-  "source": "3b03aa8fea7359348602dcaac91a74c50975339a906fd6b516f7386c2a051de1",
+  "source": "35b0a0fbb522a3d029e8d2b12dd291f2a14f9b7b83e53b20b63e0c3fcd5a4b92",
   "checks": [
-    "40A6",
-    "0469",
-    "3B8B",
-    "B3CB",
+    "6766",
+    "008E",
+    "185D",
+    "695D",
     "620A",
     "75C3",
     "6AEB",
     "10FB"
   ],
   "chips": {
-    "epr-10380b.133": "c683ffda966b539fb37b168cad9ba83970be7b19aa4d7125b1fd4901fef259fc",
-    "epr-10382b.118": "f387a7f3a3951249410ff68f4311a1754df883aa8fe189873c280a720953858b",
-    "epr-10381b.132": "98a00bd2d600ce69a00b56b2e8ecf29d1d43f639d9cf0bcf961726b9abbb3aa6",
-    "epr-10383b.117": "b53ea34e2a27e5336c79160c2f5e93708555d50378f2f79df39c866623601a36",
+    "epr-10380b.133": "2a5bb6b520aa384376a29d02ba1d53f0393340b7cd1894e699e9647e15e717ac",
+    "epr-10382b.118": "aab915836bd0e915478242c66eec788b9bbedc16908006c119f6c447d32c0a65",
+    "epr-10381b.132": "9a2408741f03557b5aac711ffdac14feb7252b0c3a11d1b40e72777a4415bb49",
+    "epr-10383b.117": "64e1d53800a3b69876294941f28d82684ae9c82032d918dd6cbaa86223e458af",
     "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
     "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
     "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
@@ -26,5 +26,11 @@
   "vectors": "passed",
   "mame": "smoke passed",
   "deployment": "held for hardware and gameplay review",
-  "archive": "d75f5ed18d81d98086c232de89f7143b7bbc4e2f751e7235affac11bf0821b32"
+  "replay_overlay": "bb6435db0956646c1285c88591cdba0ff4f14d4ef3f88ac59ea04c3f1a58540c",
+  "sound": {
+    "name": "epr-10187.88",
+    "size": 32768,
+    "sha256": "56765eb7be6a0e2c5b51f7cbe08c2342b686487a80d67132910240c4721961cd"
+  },
+  "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371"
 }

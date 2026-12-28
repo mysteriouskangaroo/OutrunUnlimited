@@ -147,7 +147,7 @@ emu.register_frame_done(function()
   if classic then
    assert(n==4 and r(0x60be8)==2 and max>=293 and max<=294)
   else
-   assert(n==14 and r(0x60be8)==0 and max==320)
+   assert(n==14 and r(0x60be8)==0 and max==333)
   end
   print(reverse and "PASS reverse" or "PASS route") m:exit()
  elseif f>710 then print("unexpected",state) m:exit() end

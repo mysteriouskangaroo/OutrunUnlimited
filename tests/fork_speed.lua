@@ -44,8 +44,10 @@ emu.register_frame_done(function()
    local sign=turn==3 and 1 or -1
    local line=(math.abs(x)-width)*sign
    if math.abs(line)<60 then return end
-   local expected=303*(61+sign*(math.abs(x)//40))//61
-   assert(step==speed*expected,string.format("side %s phase %d x %d step %d",side,s,x,step))
+   local pos=math.abs(x)-width
+   local native=speed*(303*(61+sign*math.modf(pos/40))//61)
+   local expected=native+math.max(0,native-speed*303)//4
+   assert(step==expected,string.format("side %s phase %d x %d step %d",side,s,x,step))
    if s~=5 and s~=7 then return end
    local id=side..turn..(line>0 and "i" or "o")
    if not peaks[id] then peaks[id]=step end

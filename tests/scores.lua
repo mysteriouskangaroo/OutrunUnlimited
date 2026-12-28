@@ -45,6 +45,7 @@ emu.register_frame_done(function()
   end
   print("clock","record",39210,digits)
   assert(digits=="105290",digits)
+  assert(r(0x110468)==0x8431 and r(0x11046a)==0x8430,"first row record palette")
   m.video:snapshot()
  end
  if f==700 then

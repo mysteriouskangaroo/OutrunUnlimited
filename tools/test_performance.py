@@ -141,7 +141,7 @@ def check(row, original):
         expect([(n,s) for n,s,_ in row["stages"]] == list(enumerate(slots,1))
                and events["finish"] == 1, "route or finish")
         for n in range(1,len(slots)+1):
-            expect(events[f"cap_{n}"] >= 10 and events[f"speed_{n}"] == (320 if unlimited else 293),
+            expect(events[f"cap_{n}"] >= 10 and events[f"speed_{n}"] == (333 if unlimited else 293),
                    f"stage {n} speed")
             for cpu in ("main","sub"):
                 expect(times[f"{cpu}_stage{n}"]["samples"] > 0 and

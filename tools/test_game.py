@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from project import Path, json, run_mame, digest, require
 import re
+import sys
 import test_performance
 
 def test_case(item):
@@ -17,13 +18,61 @@ def test_case(item):
     run_mame(out,case,seconds)
     require(digest(package.read_bytes())==info['archive'],'package changed during test')
     log=(work/'log.txt').read_text()
-    rows=[line for line in log.splitlines() if re.match(r'^(hud|scenery|grass|audio|track|end|bend|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
+    rows=[line for line in log.splitlines() if re.match(r'^(grade|level|profile|raised|hud|scenery|grass|audio|track|end|bend|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
     return {'scenario':case,'tree':tree,'archive':info['archive'],'observations':rows}
 
 if __name__=='__main__':
     original='originals'
     mod='outrun-unlimited'
-    scenarios=[(mod,'hud',26),(mod,'hud_classic',26),
+    if sys.argv[1:] in (['--grade'], ['--curves']):
+        kind=sys.argv[1][2:]
+        report=Path('src/outrun-unlimited/build',kind+'-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        scenarios=([(mod,'grade',510)] if kind=='grade' else
+                   [(mod,'curve_lines',95),(mod,'curve_lines_classic',95)])
+        results=[test_case(case) for case in scenarios]
+        require(len({r['archive'] for r in results})==1,"archive changed between cases")
+        report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
+        print('Passed',kind,'checks')
+        sys.exit(0)
+    if sys.argv[1:] == ['--traffic']:
+        report=Path('src/outrun-unlimited/build/traffic-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        cases=[(mod,'traffic_'+v,420) for v in ('260','333','245')]
+        cases.extend([(mod,'traffic_rules',43),(mod,'traffic_rules_classic',43)])
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results=list(pool.map(test_case,cases))
+        require(len({r['archive'] for r in results})==1,"archive changed between cases")
+        def late(result):
+            line=next(x for x in result['observations'] if x.startswith('traffic\tfinal five'))
+            return tuple(map(int,line.split()[3:5]))
+        slow,fast=map(late,results[:2])
+        require(fast[1]==slow[1]==4450 and fast[0]>slow[0]>0, 'late encounter rate')
+        report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
+        print('Traffic checks passed. Late passes at 260 and 333 km/h',slow[0],fast[0])
+        sys.exit(0)
+    if sys.argv[1:] == ['--extended']:
+        report=Path('src/outrun-unlimited/build/extended-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            forks=['fork_time','fork_time_outside','fork_time_left',
+                   'fork_time_left_outside','fork_time_classic']
+            results=list(pool.map(test_case,[(mod,case,30) for case in forks]))
+            ticks=[]
+            for result in results:
+                line=next(s for s in result['observations'] if s.startswith('bend'))
+                ticks.append(tuple(map(int,line.split()[3:5])))
+            inside,outside,left,left_outside,classic=ticks
+            require(inside==left and outside==left_outside, 'asymmetric forks')
+            require(inside[0]<outside[0] and inside[1]<outside[1], 'inside line lost')
+            require(inside==classic, 'bend timing differs between modes')
+            results.extend(pool.map(test_case,[(mod,'radio_long'+str(i),365) for i in range(3)]))
+        require(len({r['archive'] for r in results})==1,"archive changed between cases")
+        report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
+        print('Passed five complete bend comparisons and three full-length radio cases')
+        sys.exit(0)
+    require(len(sys.argv)==1,"usage: python tools/test_game.py [--extended | --grade | --curves | --traffic]")
+    scenarios=[(mod,'radio',18),(mod,'hud',26),(mod,'hud_classic',26),
                (mod,'grass',36),(mod,'grass_classic',36),
                (mod,'menu_audio',21),(mod,'menu_audio_classic',21),
                (mod,'fork_speed',53),(mod,'fork_speed_classic',53),(mod,'badges',34),
@@ -38,7 +87,7 @@ if __name__=='__main__':
     report=Path('src/outrun-unlimited/build/game-tests.json')
     report.write_text('{"status":"incomplete"}')
     test_performance.main()
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         results=list(pool.map(test_case,scenarios))
     report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
     print('Passed',len(results),'scripted cases')

@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "curve_lines",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "bend\tcurve_lines\tsections\t154\tradii\t77\tshortest\t19",
+        "bend\tcurve_lines\tpavement checks\t440",
+        "bend\tcurve_lines\tinside ties at 40\t1",
+        "PASS curve_lines\t2010\tmatched ordinary and fork steps"
+      ]
+    },
+    {
+      "scenario": "curve_lines_classic",
+      "tree": "outrun-unlimited",
+      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "observations": [
+        "bend\tcurve_lines_classic\tsections\t154\tradii\t77\tshortest\t19",
+        "bend\tcurve_lines_classic\tpavement checks\t440",
+        "bend\tcurve_lines_classic\tinside ties at 40\t1",
+        "PASS curve_lines_classic\t2010\tmatched ordinary and fork steps"
+      ]
+    }
+  ]
+}

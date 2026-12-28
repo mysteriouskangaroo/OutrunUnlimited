@@ -12,9 +12,9 @@ local f=0
 local cpu=m.devices[":maincpu"]
 local reads,writes,entry,before
 local errorSeen=false
-local trials={{70,210,0},{170,50,0},{293,210,0},{classic and 290 or 320,50,0},{240,200,3},{200,128,0},
+local trials={{70,210,0},{170,50,0},{293,210,0},{classic and 290 or 333,50,0},{240,200,3},{200,128,0},
  -- Tight bends in both directions at the mode's maximum, without braking.
- {classic and 293 or 320,210,0,45,2},{classic and 293 or 320,50,0,45,3}}
+ {classic and 293 or 333,210,0,45,2},{classic and 293 or 333,50,0,45,3}}
 local trial,steps,total,output,carry,age=0,0,0,0,0,0
 local function signed(n) return ((n+32768)&0xffff)-32768 end
 emu.register_frame_done(function()

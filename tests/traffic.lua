@@ -21,7 +21,7 @@ emu.register_frame_done(function()
  for _,t in ipairs({290,390}) do
   if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
  end
- if f==460 then gas:set_value(220) end
+ if f==460 then gas:set_value(255) end
  if f==970 then gear:set_value(1) end
  if f<700 then return end
  if f==700 then
@@ -34,15 +34,15 @@ emu.register_frame_done(function()
  end
  if used then
   local new=mem:read_u32(base+0x24)
-  if not delta[used] and (used==293 or used==320) then
+  if not delta[used] and (used==293 or used==333) then
    print("traffic",used,r(base+0x28),new-z,(used-200)*64*32)
    assert(r(base+0x28)==200 and new-z==(used-200)*64*32)
    delta[used]=new-z
   end
   used=nil
  end
- if delta[293] and delta[320] then
-  assert(delta[320]>delta[293])
+ if delta[293] and delta[333] then
+  assert(delta[333]>delta[293])
   print("PASS traffic") m:exit()
  end
  if f>=1000 then
@@ -51,8 +51,9 @@ emu.register_frame_done(function()
   mem:write_u32(base+0x24,z)
   w(base+0x28,200) w(base+0x32,200) w(base+0x36,200)
   w(base+0x2e,0)
-  if not delta[293] and f>1270 then
-   w(0x260068,293) w(0x26079c,293)
+  if not delta[293] and f>1270 and r(0x260068)>293 then
+   -- The engine can skip 293 on the way up. Approach it from 291.
+   w(0x260068,291) w(0x26079c,291)
   end
  end
  w(0x260050,-r(0x260314))

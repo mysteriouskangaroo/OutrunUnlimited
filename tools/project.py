@@ -29,7 +29,34 @@ def assemble(src,out,cpu):
     for pc in struct.unpack('>34I',data[8:48]+data[96:192]):
         require(pc%2==0 and 0x400<=pc<0x40000,cpu+' vector '+hex(pc))
     return data
-def package(out,chips):
+def assemble_replay(src, out):
+    target = out / 'replay.bin'
+    subprocess.run([cfg['assembler'], '-quiet', '-m68000', '-Fbin', '-o', target,
+                    src / 'replay.asm'], check=True)
+    code = target.read_bytes()
+    require(len(code) == 24, 'sound overlay length')
+    for i, entry in enumerate((0x78c, 0x7a1, 0x7c3)):
+        require(code[i*6:i*6+6] == struct.pack('<BHBH', 0xcd, 0x561, 0xc3, entry),
+                'Z80 replay entry')
+        require(struct.unpack_from('<H', code, 18+2*i)[0] == 0x4b+6*i, 'Z80 replay pointer')
+    return code
+
+
+def replay_driver(stock, code):
+    require(len(stock) == 32768 and stock[0x48:0x4b] == bytes.fromhex('c33900')
+            and stock[0x4b:0x66] == bytes(27)
+            and stock[0xc11:0xc17] == bytes.fromhex('6009')*3, 'sound driver layout')
+    for addr in (0x78c, 0x7a1, 0x7c3):
+        require(stock[addr-11:addr] == bytes.fromhex('cd61053a08f8cbc73208f8'),
+                'unexpected startup handler')
+    result = bytearray(stock)
+    result[0x4b:0x5d] = code[:18]
+    result[0xc11:0xc17] = code[18:]
+    require(len(result) == len(stock) and result[0xc17:] == stock[0xc17:], 'sound size or data')
+    return bytes(result)
+
+
+def package(out,chips,overlay):
     import py7zr
     with tempfile.TemporaryDirectory(dir=out) as folder:
         t=Path(folder)
@@ -40,6 +67,11 @@ def package(out,chips):
                 archive.extractall(where)
             return {n:None if (where/n).is_dir() else (where/n).read_bytes() for n in members}
         original=contents(cfg['template'],t/'in')
+        if overlay is not None:
+            name = 'epr-10187.88'
+            driver = replay_driver(original[name], overlay)
+            (out / name).write_bytes(driver)
+            chips = {**chips, name: driver}
         require(chips.keys()<=original.keys(),'parent chips missing')
         for name,data in chips.items():
             (t/'in'/name).write_bytes(data)
@@ -89,13 +121,14 @@ def build(tree,local):
         reference=Path('src/originals/asm/main.asm').read_text()
         original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
         require(digest(original)==baseline['main'],'canonical source mismatch')
-        spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6448,16),(0x6936,16),
-               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7398,6),(0x7948,6),(0x7b76,10),
+        spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x4b58,6),(0x4e54,8),(0x4e80,8),
+               (0x637a,6),(0x6388,10),(0x63a0,18),(0x6448,16),(0x6936,16),
+               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7398,6),(0x7948,6),(0x7980,6),(0x7b76,10),
                (0x8174,6),(0x817e,6),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
                (0x8ff6,6),(0x903a,6),(0x97e4,6),(0x9a2c,8),(0x9a64,6),(0x9ab8,10),
                (0xb20e,8),(0xb21c,6),(0xb266,8),(0xb2ca,6),(0xb304,6),(0xb31e,6),
-               (0xb342,8),(0xb3a6,22),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xbc3e,4),(0xbc4c,4),
-               (0xc280,6),(0xd010,6),
+               (0xb342,8),(0xb3a6,22),(0xb420,6),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xb8a6,10),(0xbc3e,4),(0xbc4c,4),
+               (0xc280,6),(0xcfd5,1),(0xd010,6),
                (0xd0d8,6),(0xd12c,40),(0xd2f4,6),(0xd9c6,8),(0xda5e,8),(0xda8e,8),
                (0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
         cursor=0
@@ -103,6 +136,9 @@ def build(tree,local):
             require(start>=cursor and main[cursor:start]==original[cursor:start],hex(start))
             cursor=start+size
             if 0xf80<start<0x3d800:
+                if start == 0xcfd5:
+                    require(original[start] == 0x1f and main[start] == 0x20, 'record palette')
+                    continue
                 if start in (0x7398,0xbc3e,0xbc4c):
                     # Keep the existing instruction and blit records. Only the
                     # text destination moves one cell left on each row.
@@ -136,10 +172,16 @@ def build(tree,local):
     info=dict(status='passed',tree=tree,source=digest(b''.join(p.name.encode()+p.read_bytes() for p in sorted(src.iterdir()))),
               checks=['%04X'%v for v in sums],chips={n:digest(data) for n,data in chips.items()},bytes_per_chip=65536,
               vectors='passed',mame='skipped',deployment='held for hardware and gameplay review')
+    overlay = assemble_replay(src, out) if variation else None
+    if variation:
+        info['replay_overlay'] = digest(overlay)
     if local:
         require(digest(Path(cfg['template']).read_bytes())=='c28f13aed942a7c182de2a365c98bab674838e7045a32d46e4930294f8dd2dff','unexpected archive')
         try:
-            package(out,chips)
+            package(out,chips,overlay)
+            if variation:
+                driver = (out / 'epr-10187.88').read_bytes()
+                info['sound'] = dict(name='epr-10187.88', size=len(driver), sha256=digest(driver))
             run_mame(out)
             info.update(archive=digest(archive.read_bytes()),mame='smoke passed')
         except Exception:

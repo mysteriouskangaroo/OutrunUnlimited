@@ -76,7 +76,7 @@ WaitStart:
     clr.w MenuOpen
     clr.w Ordinal
     clr.w SteerFraction
-    clr.w WasOffRoad          ; clear GrassTicks too
+    clr.w WasOffRoad          ; clear GrassFraction too
     clr.l RaceTicks
     clr.w SplitTicks
     clr.b Completed
@@ -145,7 +145,7 @@ SelectRatio:
     beq.s NormalRatio
     cmpi.w #12,GameState
     bne.s NormalRatio
-    move.w #$594,d1            ; 239 whole revs reach 320 without excess revs
+    move.w #$55c,d1            ; 239 whole revs reach 333 without excess revs
     bra.s SaveRatio
 NormalRatio:
     move.w (a0,d1.w),d1
@@ -157,9 +157,9 @@ CapSpeed:
     beq.s NativeLimit
     cmpi.w #12,GameState
     bne.s NativeLimit
-    cmpi.l #$01400000,d2
+    cmpi.l #$014d0000,d2
     ble.s WithinLimit
-    move.l #$01400000,d2
+    move.l #$014d0000,d2
 WithinLimit:
     rts
 NativeLimit:
@@ -173,7 +173,7 @@ NativeLimit:
  ; Track contact at the powertrain tick, including one wheel on dirt.
  ; The first paved tick has the new ratio in D1, revs in D2, pedal in D0.
 WasOffRoad equ $60738         ; high byte of the contact word after the score table
-GrassTicks equ $60739         ; low byte, 0..4 unbraked drag ticks
+GrassFraction equ $60739         ; low byte, signed hundredths of unbraked grass loss
 ShiftFrame:
     tst.w $60b1a
     beq.s OnPavement
@@ -182,7 +182,7 @@ ShiftFrame:
 OnPavement:
     tst.b WasOffRoad
     beq.s CheckShift
-    clr.w WasOffRoad          ; clear GrassTicks too
+    clr.w WasOffRoad          ; clear GrassFraction too
     cmpi.w #12,GameState
     bne.s CheckShift
     tst.w $260768             ; clutch engaged
@@ -277,7 +277,7 @@ CheckFinish:
     bne.s NativeFinish
     cmpi.w #14,Ordinal
     bhs.s Finish
-    jmp $8780.l
+    jmp LevelSplit
 NativeFinish:
     cmpi.w #3,Row
     ble.s Split
@@ -425,16 +425,16 @@ UnlimitedHeading:
  ; merge shifts X across the origin and normal coordinates resume.
 CurvePosition:
     move.w $260050,d1
-    bpl.s CurveReady
-    cmpi.w #12,GameState
-    bne.s CurveReady
     tst.w $260310
-    beq.s CurveReady
-    cmpi.w #8,$260310
-    bhs.s CurveReady
+    bne.w SplitPosition
+TurnSign:
+    cmpi.w #3,$60b12
+    beq.s SignedLine
     neg.w d1
-CurveReady:
-    rts
+SignedLine:
+    ext.l d1
+    bgt.w PavementLimit
+    jmp $6ae2.l               ; center and outside use the native calculation
 
  ; The row changes before the checkpoint object is passed. Count only the
  ; live-play IRQ4 ticks that Rev B also adds to the five totals at $7f38.
@@ -859,7 +859,7 @@ ModeInfo:
     dc.b '293 KMH '
     dc.l $110ae4
     dc.w 7,$8200
-    dc.b '320 KMH '
+    dc.b '333 KMH '
     dc.l $110bb8
     dc.w 11,$8400
     dc.b 'NORMAL GRIP '
@@ -1562,7 +1562,8 @@ DashOffsets:
     dc.b -3,9,-1,9,1,9,3,9, -4,12,-2,12,0,12,2,12,4,12
 
  ; $6448..$6458 limits deceleration toward the engine speed in D2.
- ; Unlimited loses 11 instead of 10 over five full unbraked grass ticks.
+ ; Unlimited loses 2.53 per full unbraked tick (2.2 x 1.15). Carry signed
+ ; hundredths in [-50,49] to round the accumulated loss to the nearest unit.
  ; Only count ticks where the motor calls for at least the normal loss.
  ; Never force a larger loss than the deficit D4. Leave braking at 8.
 GrassDrag:
@@ -1580,10 +1581,346 @@ CheckGrass:
     bne.s DragDone
     cmp.w d5,d4
     blt.s DragDone
-    addq.b #1,GrassTicks
-    cmpi.b #5,GrassTicks
-    blo.s DragDone
-    clr.b GrassTicks
+    addi.b #53,GrassFraction
+    cmpi.b #50,GrassFraction
+    blt.s DragDone
+    subi.b #100,GrassFraction
     addq.w #1,d5
 DragDone:
     jmp $6458.l
+
+
+ ; The Z80 has no end signal. Time the selected track using IRQ4's
+ ; free-running frame stamp, including the intro before GO. The last
+ ; group of channels enters its repeating tail at the measured period.
+RadioDue    equ $6073a
+RadioPeriod equ $6073c
+RadioCue    equ $6073e
+ArmRadio:
+    move.w $60bd4,d0
+    lea SongFrames(pc),a0
+    add.w d0,d0
+    move.w (a0,d0.w),RadioPeriod
+    lsr.w #1,d0
+    lea $b732.l,a0             ; original table and displaced LEA
+    move.b ReplayCommands(pc,d0.w),RadioCue
+    move.w RadioPeriod,d0
+    add.w $60b1e,d0
+    addq.w #8,d0       ; two queued startup cues before the song
+    move.w d0,RadioDue
+    rts
+SongFrames:
+    dc.w 20641,19258,20203     ; left, center, right at native video rate
+
+ ; $7964 waits for the second half of the update. Check once here
+ ; after game state, effects and sprites. Keep IRQ2 and the countdown
+ ; untouched. The main loop reloads A0 and D0/D1 are scratch.
+ ; Signed relative deadlines are always less than half a wrap ahead.
+RaceRadio:
+    clr.w $260062              ; displaced $7980
+    cmpi.w #12,GameState
+    bne.s RadioDone
+    move.w $60b1e,d0
+    sub.w RadioDue,d0
+    bmi.s RadioDone
+    tst.b $6090b
+    bne.s RadioDone
+    tst.b RadioCue
+    beq.s RadioDone
+    move.w $60b1e,d0
+    add.w RadioPeriod,d0
+    move.w d0,RadioDue
+    move.b RadioCue,d0
+    jmp $56d4.l
+RadioDone:
+    rts
+
+ ; The split data describes the left arm. Mirror right-arm X, then
+ ; remove the distance from the split origin to the chosen road.
+ ; On both bends a centered car now has zero offset. Leave scaling,
+ ; signed division and turn direction to the normal code at $6ad2.
+ForkLine:
+    tst.w d1
+    bpl.s FoldedLine
+    neg.w d1
+FoldedLine:
+    sub.w $260314,d1
+    rts
+
+ ; These replay commands retain the running engine. The original
+ ; selection at $b732 still controls the first play before GO.
+ReplayCommands:
+    dc.b $a8,$a6,$a7
+    even
+
+ ; Sub $1b12 consumes height commands at $260066. On Devil's Canyon
+ ; the hill at position 1000 can still be active when record 125 at
+ ; 1200 calls for the normal horizon. Rev B advances past busy records.
+ ; Hold only the level command in live Unlimited. Still tick the width
+ ; transition at $b8bc, then deliver through the original $b8b0 write.
+HeightRequest:
+    tst.w $260066
+    beq.s SendHeight
+    cmpi.w #125,(a0)
+    bne.s SkipHeight
+    tst.w Mode
+    beq.s SkipHeight
+    cmpi.w #12,GameState
+    bne.s SkipHeight
+    jmp $b8bc.l
+SkipHeight:
+    jmp $b8b6.l
+SendHeight:
+    jmp $b8b0.l
+
+ ; On entry to the split, settle an unfinished raised horizon over
+ ; the fork using the sub CPU's native type-4 interpolation. No direct
+ ; buffer or sprite writes. The fork's only height event requests zero.
+LevelSplit:
+    cmpi.l #$240,$260732
+    bne.s SettleHorizon
+    cmpi.w #131,$260066
+    bne.s BeginSplit
+SettleHorizon:
+    move.w #125,$260066
+    move.w #1,$260536          ; sub $1bce starts the new profile
+BeginSplit:
+    jmp $8780.l
+
+ ; $6aba loads the straight scale from $e2ec (low word 303). Keep
+ ; the signed, whole-step curve adjustment at $6ae2. Only amplify the
+ ; positive difference in 16.16 travel, after multiplying by speed so
+ ; even a one-unit gain on a shallow bend gets its extra quarter.
+InsideProgress:
+    divs.w #40,d1              ; same quantization as $6ae2..$6af3
+    add.w $60b10,d1
+    muls.w d1,d0
+    divs.w $60b10,d0
+    cmp.w $e2ee.l,d0
+    ble.s NormalProgress
+    cmpi.w #12,GameState       ; live play in either mode
+    bne.s NormalProgress
+    move.l d1,-(sp)
+    move.w $260068,d1          ; same speed sample for both products
+    mulu.w d1,d0               ; original curve step
+    mulu.w $e2ee.l,d1          ; center step
+    sub.l d0,d1                ; center minus original step
+    neg.l d1                   ; positive inside advantage
+    lsr.l #2,d1
+    add.l d1,d0                ; original step plus 1/4 of the advantage
+    move.l (sp)+,d1
+    jmp $6afa.l                ; store the step and advance as usual
+NormalProgress:
+    jmp $6af4.l                ; native multiply for center and outside
+
+SplitPosition:
+    cmpi.w #8,$260310
+    bhs.w TurnSign
+    cmpi.w #12,GameState
+    bne.w TurnSign
+    bsr.w ForkLine
+    bra.w TurnSign
+
+ ; Only the positive, signed distance used for progress is limited.
+ ; The wheel test at $c0d4 allows width + $104 - $30 on joined roads.
+ ; On separated roads $c122 allows $d4 beyond the inside road center.
+ ; ForkLine already subtracted the arm center for phases 1 through 7.
+ ; Clamp BEFORE the divide by 40 so the first tire over the edge never
+ ; earns another step. Keep real X for grass, steering and collisions.
+PavementLimit:
+    cmpi.w #212,d1
+    bls.w InsideProgress
+    cmpi.w #12,GameState
+    bne.w InsideProgress
+    tst.w $260310
+    beq.s RoadEdge
+    cmpi.w #8,$260310
+    bhs.s RoadEdge
+    move.w #212,d1
+    bra.w InsideProgress
+RoadEdge:
+    subi.w #212,d1
+    cmp.w $260314,d1
+    bls.s AddShoulder
+    move.w $260314,d1
+AddShoulder:
+    addi.w #212,d1
+    bra.w InsideProgress
+
+ ; Rev B's traffic controller increments its own word at +1E at $4B0A.
+ ; Classic and demos keep the 32-update cycle. Live Unlimited measures
+ ; updates between opportunities, never saving up missed spawns. The
+ ; original DIP/route limit and eight-record allocator are upper bounds.
+TrafficPace:
+    move.w $60b30,d0
+    tst.w Mode
+    beq.s NativePace
+    cmpi.w #12,GameState
+    bne.s NativePace
+    move.w $260068,d1
+    cmpi.w #180,d1
+    blo.s NoTraffic
+    ; At 333 km/h allow one chance every 36..22 ticks. Every four
+    ; km/h below that adds one update. Use the completed checkpoint
+    ; count, so previewing a slot cannot raise difficulty early.
+    move.w #333,d2
+    sub.w d1,d2
+    bcc.s PaceSpeed
+    moveq #0,d2
+PaceSpeed:
+    lsr.w #2,d2
+    addi.w #36,d2
+    sub.b Completed,d2
+    btst #0,$26030a
+    beq.s PaceCompare
+    addq.w #8,d2              ; one arm carries all remaining traffic
+PaceCompare:
+    cmp.w $1e(a5),d2
+    bhi.s PaceDone
+    clr.w $1e(a5)
+    cmp.w $60bd2,d0
+    bge.s PaceDone
+    ; Permit fewer cars while slowing. Existing traffic stays on the
+    ; road. Leave an opening after each group before refilling it.
+    subi.w #160,d1
+    lsr.w #5,d1
+    addq.w #3,d1
+    cmp.w d1,d0
+    bge.s PaceDone
+    ; During a divided fork spawn only on the visible side. $4BF2
+    ; increments the lane selector before testing its parity.
+    btst #0,$26030a
+    beq.s SpawnTraffic
+    tst.w $260312
+    bmi.s PositiveArm
+    bset #0,$21(a5)
+    bra.s SpawnTraffic
+PositiveArm:
+    bclr #0,$21(a5)
+SpawnTraffic:
+    jmp $4b80.l
+NativePace:
+    ; Testing for a change of bit 5 on increment is equivalent to
+    ; testing for zero in the low five bits of the new counter.
+    cmp.w $60bd2,d0
+    bge.s PaceDone
+    move.w $1e(a5),d0
+    andi.w #31,d0
+    beq.s SpawnTraffic
+    rts
+NoTraffic:
+    clr.w $1e(a5)
+PaceDone:
+    rts
+
+ ; $4E4A compares bit 6 of the selected arm and the object. Rev B
+ ; returns early for the hidden half, freezing those cars until the
+ ; merge. Retire them instead with the native no-points exit.
+TrafficArm:
+    btst #6,d0
+    bne.s VisibleTraffic
+    tst.w Mode
+    beq.s HiddenTraffic
+    cmpi.w #12,GameState
+    bne.s HiddenTraffic
+    jmp $5202.l
+HiddenTraffic:
+    rts
+VisibleTraffic:
+    jmp $4e5c.l
+
+ ; Native bits 0/1 request evasive steering. Keep two-sided blocking
+ ; and speed matching. Never issue a new target near the player, or
+ ; change a car's mind halfway across a lane. Retain the four-unit
+ ; lateral step and the final directional checks at $4EDC.
+TrafficLane:
+    tst.w Mode
+    beq.s StockLane
+    cmpi.w #12,GameState
+    bne.s StockLane
+    move.b $2e(a5),d1
+    andi.b #3,d1
+    cmpi.b #3,d1
+    beq.s NativeLane
+    move.w $24(a5),d0
+    cmpi.w #64,d0
+    bhs.s HoldLane
+    move.w $22(a5),d2
+    cmp.w $2c(a5),d2
+    bne.s HoldLane
+    tst.b d1
+    bne.s NativeLane
+    ; A car gets one short window far ahead for a voluntary move.
+    ; Use the low five bits of its existing random cruise speed.
+    ; Eligibility rises from 0/32 on road 1 to 14/32 on road 15.
+    subi.w #16,d0
+    cmpi.w #3,d0
+    bhi.s HoldLane
+    tst.w $260310
+    bne.s HoldLane
+    cmpi.w #230,$260068
+    blo.s HoldLane
+    move.w $32(a5),d0
+    andi.w #31,d0
+    cmp.b Completed,d0
+    blo.s CheckLaneGap
+HoldLane:
+    jmp $4ed8.l
+StockLane:
+    move.b $2e(a5),d1
+    andi.b #3,d1
+    bne.s NativeLane
+    ; Inline the native speed adjustment, avoiding a call for each
+    ; active car. A zero delta leaves the cruise speed unchanged.
+    move.w $32(a5),d0
+    sub.w $28(a5),d0
+    beq.s StockLine
+    cmpi.w #2,d0
+    ble.s StockDecel
+    moveq #2,d0
+    bra.s StockAdjust
+StockDecel:
+    cmpi.w #-2,d0
+    bge.s StockAdjust
+    moveq #-2,d0
+StockAdjust:
+    add.w d0,$28(a5)
+StockLine:
+    jmp $4edc.l
+NativeLane:
+    jmp $4e8c.l
+CheckLaneGap:
+    ; At nearly matched speeds the car can linger in this depth
+    ; window longer than one complete lane change. Spend one decision
+    ; per car, even if traffic blocks it. $4BCC resets +34 on spawn.
+    bset #0,$35(a5)
+    bne.w HoldLane
+    ; The current display list at $60940 is bounded by $F20C. Skip
+    ; voluntary moves if another car occupies the same stretch of
+    ; road, regardless of which lane it may be moving toward.
+    move.w $60b30,d0
+    subq.w #1,d0
+    cmpi.w #7,d0
+    bhi.w HoldLane
+    lea $60940,a0
+LaneNeighbor:
+    movea.l (a0)+,a1
+    cmpa.l a5,a1
+    beq.s NextNeighbor
+    move.w $24(a1),d1
+    subi.w #8,d1
+    cmpi.w #40,d1
+    bls.w HoldLane
+NextNeighbor:
+    dbra d0,LaneNeighbor
+    ; Choose only the next lane. Outer lanes move inward. For a
+    ; central car, use the other half of the cruise speed sample.
+    tst.w d2
+    bmi.s LaneRight
+    bgt.s LaneLeft
+    btst #5,$33(a5)
+    bne.s LaneRight
+LaneLeft:
+    jmp $4e9c.l
+LaneRight:
+    jmp $4eae.l

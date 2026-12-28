@@ -1,15 +1,16 @@
 # OutRun Unlimited
 
 A source-built extension for the unencrypted Out Run Rev B arcade board.
-The local MAME candidate uses the four existing main CPU EPROMs. Sub CPU,
-audio, road and graphics chips are unchanged.
+The local MAME candidate changes the four main CPU EPROMs and the 32 KiB
+sound program EPROM (`epr-10187.88`). All five fit their existing sockets.
+The sub CPU, music data, PCM samples, road and graphics are unchanged.
 
 ## Play
 
 Double-click `Start-Mame.bat` in the project root or run it from Command Prompt.
 In PowerShell, run `.\Start-Mame.ps1`. Both launch the verified local package
 and leave the installed MAME archive alone. MAME
-will report four changed program checksums against the original set.
+will report five changed program checksums against the original set.
 
 Insert a coin. Steer left for **Classic** or right for **Unlimited**.
 The static blue screen shows an example five-stage route under Classic
@@ -21,14 +22,34 @@ play through mode selection and continue onto the music screen.
 | Mode | Stages | Measured top speed | Ranking |
 | --- | --- | --- | --- |
 | Classic | Five stages with the original branching | 293 km/h | Classic scores |
-| Unlimited | All 15, top to bottom within each row | 320 km/h | Unlimited scores |
+| Unlimited | All 15, top to bottom within each row | 333 km/h | Unlimited scores |
 
 The **better grip** setting in Unlimited increases steering response by
 16.7% over Classic at every speed on pavement. This gives about 9.8%
 more steering response than the previous Unlimited setting. The original
-speed and curve adjustments still apply. Unbraked speed loss on sustained
-grass contact is 10% stronger in Unlimited. Both modes reward the inside
-line on both bends of a right fork, just as on a left fork.
+steering adjustments for speed and curvature still apply. Without
+braking, Unlimited loses speed on grass 26.5% faster than Classic.
+
+Classic and Unlimited both reward an inside line with **25% more of the
+original cornering bonus**. A line that earned 4.6% more distance per
+update now earns about 5.8%. Center and outside travel stay the same.
+Both fork arms measure the line from the center of the chosen road
+and use the same calculation as ordinary corners. Tighter corners give a
+larger advantage. The gain stops increasing at the last position with
+both tires on pavement. Cutting across the grass still costs speed.
+
+Unlimited adds traffic more often as you pick up speed and clear gates.
+Slowing down gives you room to recover. Cars taking the other road at a
+fork leave the race instead of reappearing together at the merge. Later in
+the race, cars can change lanes more often while still in the distance.
+They can finish a move already in progress close to you. Classic retains
+the original traffic rules.
+
+Unlimited finishes the descent at the end of a hill even when the
+previous hill ran long. The road returns to level before the next stage.
+
+In either mode the selected song restarts from the beginning on long
+races. The sound driver keeps tracking engine speed across the restart.
 
 Both modes correct shift carry during launch, engine re-engagement and
 off-road driving. When all four tires return to pavement, the pedals
@@ -86,10 +107,26 @@ python tools/test_game.py
 ```
 
 The local test command runs six [timing checks](docs/PERFORMANCE.md)
-and 35 gameplay cases. To repeat the timing checks alone, run
+and 36 gameplay cases. To repeat the timing checks alone, run
 `python tools/test_performance.py`. Keep both verified build archives
 available. Inspect the [reference results](docs/PERFORMANCE.json) for
-the measured margins, inputs and sound service gaps.
+the measured margins, inputs and sound service gaps. Run
+`python tools/test_game.py --extended` after radio or fork changes to
+compare five complete fork runs and play through all three songs in
+real game time with host sound output disabled. Run
+`python tools/test_game.py --grade` to check all 14 Unlimited stage
+transitions, including the height change near the end of stage 2.
+`python tools/test_game.py --curves` compares 4,020 road increments
+across both modes, including all 154 curved sections, both fork bends
+and 880 checks around the pavement edge. Run
+`python tools/test_game.py --traffic` for the lane and spawn rules in
+both modes, plus three Unlimited runs through all 14 forks. The installer
+requires a passing traffic report for the current archive.
+
+To install after testing, run
+`python tools/install_mame.py "C:\games\mame\MAME 0.158 ROMs"`.
+This checks the ZIP in MAME, saves the previous ZIP in `build/`, replaces
+`outrun.zip` and verifies the installed copy.
 
 For a new arcade game, run
 `python skills/arcade-project-setup/scripts/setup.py --install` once to

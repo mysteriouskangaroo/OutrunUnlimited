@@ -6,7 +6,7 @@ main 3d934 StartAttractScores State two freezes motion and selects Classic at th
 main 3d942 AdvanceAttractScores On first expiry give Unlimited a full display interval. On second expiry return to the title.
 main 3d974 LaunchRatio Advance the short launch ratios even through a shift.
 main 3d99a SelectRatio The final high-gear entry changes only during Unlimited live play.
-main 3d9c4 CapSpeed Apply the Unlimited 320 limit before road, score and actor updates.
+main 3d9c4 CapSpeed Apply the Unlimited 333 limit before road, score and actor updates.
 main 3d9f6 ShiftFrame Track wheel contact at 60738. Use fresh pedals on re-entry and prevent shift carry from suppressing dirt loss or extending launch.
 main 3dade ReturnToPavement Invert 6904 through 692A with the current ratio. Match deficient revs to remaining speed once before normal throttle and brake.
 main 3db16 CheckFinish After ordinal 14, dispatch to ending index 0 from slot 32.
@@ -53,4 +53,18 @@ main 3e938 RestoreBadgeColors Return three text pens and two sprite pens when th
 main 3e970 DrawBadges Share the route tile pens and dash palette between the live stage indicator and score rows.
 main 3ea28 DrivingBadge At 110CFA count completed gates through the finish. Keep HUD priority on cells without overlay strokes.
 main 3ea96 DrawBadge Draw one badge from 0 to 15 in A4. Place partial marks in the display list at A1 with D4 and D6 as origin.
-main 3ebe6 GrassDrag Raise the unbraked Unlimited grass limit from two to three every fifth drag tick. The contact word at 60738 resets on pavement.
+main 3ebe6 GrassDrag Average 2.53 per unbraked Unlimited grass tick. Signed carry at 60739 clears with the contact word on pavement.
+main 3ec3a ArmRadio Set the frame deadline for the selected song. Account for the two preceding startup commands.
+main 3ec7a RaceRadio After object processing, enqueue the matching replay cue on a free FIFO while state 12 remains active.
+main 3ecc8 ForkLine Mirror the right branch. For both bends subtract the road center offset before 6AE0 applies the direction.
+main 3ecda HeightRequest In live Unlimited keep profile 125 pending when the previous height change is still active.
+main 3ed0c LevelSplit If the road is still raised at a split, interpolate back to level before the next stage.
+main 0cfcc RevealColumnPalette Use the time palette through position 32 so either car animation phase reveals a matching tens-of-minutes digit.
+main 3ed38 InsideProgress In live Classic and Unlimited add one quarter of the excess over center travel. Preserve outside and neutral increments.
+main 3ed82 SplitPosition Fold the physical fork line only while playing split phases 1 through 7.
+main 3eda2 PavementLimit Limit positive travel offset to the last paved line in live play. Fork offsets are already relative to the active road.
+main 3edea TrafficPace Use speed and completed gates to space live Unlimited traffic. Retain the DIP ceiling, the original eight records and the 32-update Classic cadence.
+main 3ee8e TrafficArm Retire only cars hidden by the fork during an Unlimited race, bypassing pass points. The arm comparison uses the original bit 6.
+main 3eeb4 TrafficLane In live Unlimited keep evasive braking, inhibit new close lane targets and consider early voluntary moves.
+main 3ef1e StockLane Retain Classic and demo lane decisions. Inline the original signed two-unit speed correction and rejoin at 4EDC.
+main 3ef54 CheckLaneGap Spend the one voluntary decision using bit 0 at +35. Check the last traffic display list at 60940 for other cars at depths 8 through 48 before choosing an adjacent lane.

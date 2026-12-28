@@ -1,7 +1,7 @@
 # OutRun timing checks
 
 Run `python tools/test_game.py` after both local builds. It runs timing
-first, then the 35 gameplay cases. Use `python tools/test_performance.py`
+first, then the 36 gameplay cases. Use `python tools/test_performance.py`
 to repeat just the six timing cases. A failed check exits nonzero. Inspect
 `src/outrun-unlimited/build/performance.json` and the per-case logs in
 `src/<tree>/build/perf-<mode>-<scenario>/log.txt`. The runner invalidates
@@ -17,18 +17,18 @@ Only local emulation measures a candidate.
 WolfMAME 0.256W ran with isolated settings and the verified source-built
 packages. The probe clock is emulated time. Host video and sound output
 were disabled. All six cases met the two-frame **33.303 ms** update budget.
-The tightest measured margin was **1.685 ms** on the Unlimited main CPU.
+The tightest measured margin was **1.605 ms** on the Unlimited main CPU.
 Neither CPU recorded a late update. Every measured road and sprite exchange
 kept its normal two-frame cadence.
 
 | Run | Video frames | Main peak ms | Sub peak ms | Skipped sound slots | Longest FIFO wait ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Original drive | 1,303 | 31.280 | 30.723 | 0 | 76.0 |
-| Classic drive | 1,303 | 31.537 | 30.733 | 0 | 75.8 |
-| Unlimited drive | 1,319 | 31.618 | 30.733 | 0 | 75.7 |
+| Classic drive | 1,317 | 31.574 | 30.733 | 0 | 75.8 |
+| Unlimited drive | 1,313 | 31.698 | 30.741 | 0 | 75.7 |
 | Original tour | 3,652 | 28.924 | 30.681 | 9 | 189.0 |
-| Classic tour | 3,670 | 29.194 | 30.655 | 9 | 119.9 |
-| Unlimited tour | 11,740 | 28.975 | 30.734 | 27 | 277.8 |
+| Classic tour | 3,556 | 29.229 | 30.655 | 9 | 117.6 |
+| Unlimited tour | 11,058 | 29.064 | 30.616 | 27 | 144.3 |
 
 ### Input and load
 
@@ -59,10 +59,17 @@ remain unmeasured. The checker rejects any additional frame against the
 corresponding original edge, even if the average stays the same.
 
 The tour seeds speed, engine, position, crash state and time. It skips the
-middle of each leg and alternates forks. Each stage needs at least ten
+middle of each leg and alternates forks. The fixture samples 210 frames
+per road. If a collision interrupts the full-speed samples, it keeps all
+recorded work and allows up to 240 extra frames before the split.
+The test pins the car to one line, so repeated hits can sustain a skid
+and suppress throttle. During these extra frames only, it clears 60B18
+and 60BDE along with the usual tour setup. The separate drive test
+still requires unaided crash recovery. Unlimited needed nine extra frames
+on road 8 and 19 on road 14. Each stage needs at least ten
 full-speed road updates outside a split at the speed used by the multiply
-at 6AF4, observed at 6AFA. All five original and Classic legs reached
-293 km/h. All 15 Unlimited legs reached 320 km/h. The harness verifies the
+at 6AF4 or 3ED64, observed at 6AFA. All five original and Classic legs reached
+293 km/h. All 15 Unlimited legs reached 333 km/h. The harness verifies the
 ordered slots, both processors' work in each stage, forks and finish.
 Continuous natural driving and the opposite fork sequence need separate
 coverage. The functional suite also checks reversed choices.
@@ -80,7 +87,7 @@ Require timely handoffs, no duplicate publication or orphan swap, and no
 gaps. One boundary sample may straddle the recording window.
 
 The main IRQ4 interval covers 7CBE through 7D78, excluding entry and return.
-Its worst observed tour value was 11.727 ms. The checks require the sampled
+Its worst observed tour value was 11.730 ms. The checks require the sampled
 interrupt and publication-to-swap interval each to fit inside one frame.
 For both CPU spans a peak over the reference by more than 1 ms or a mean
 increase over 5% fails. The IRQ4 peak also has the 1 ms growth limit.
@@ -95,22 +102,29 @@ or idle byte in one of every eight slots and parameters in the rest.
 The test checks FIFO writes at 060920-06093F against dequeue at 567C,
 then compares every latch byte at FFFF07 with the Z80 port read.
 
-All **68,916** transmitted bytes reached the Z80 in order. The longest
-latch-to-read delay was 12.20 us. All 661 queued commands drained.
-All three drives ran without a missed slot. Every observed tour gap
-occurred at a fork. The reviewed ceilings remain zero drive skips for
+All **66,552** transmitted bytes reached the Z80 in order. The longest
+latch-to-read delay was 12.20 us. All 1,222 queued commands drained.
+All three drives ran without a skipped sound service slot. The longest
+interval across the drives was 8.529 ms. The forced tours recorded gaps
+at forks and two during crash handling in Unlimited. The latter
+occurred on stages 12 and 14 at frames 8,850 and 10,428. Each missed
+one service opportunity and the queued bytes all arrived.
+The reviewed ceilings remain zero drive skips for
 Original and Classic, one for Unlimited, and 9, 9 and 28 tour skips
-respectively. These limits predate the 320 km/h tuning. The test reports
+respectively. These limits predate this tuning. The test reports
 each gap and rejects a full frame with no service. The longest
 allowed interval is one video frame plus 50 us of scheduling tolerance.
 Any wrong or lost byte, FIFO overwrite, outstanding command or delivery
 over the 50 us budget fails.
 
-The longest queue wait ended on frame 9,973 during the seeded Unlimited
-stage 13 run. The tour queue peaked at six entries. The longest wait of
-277.8 ms was within the 18-frame tour limit. Drives have a
+The longest queue wait was 189.0 ms in the original tour. Unlimited
+peaked at three entries with a worst wait of 144.3 ms. All tours stayed
+under the 18-frame limit. Drives have a
 five-frame limit. These bounds preserve the measured workload for review.
-The forced tour can generate commands rapidly by clearing crash state.
+The forced Unlimited tour queued 950 commands compared with 442 in
+the preceding build. Clearing crash state on the same line can generate
+many repeat impacts. Both runs peaked at three queued commands. This
+test measures the link under load, not normal-play collision frequency.
 Repeat this section in normal play with audio enabled before attributing
 any audible delay to the ROM or the host. The checks cannot establish
 sound fidelity, host frame pacing, exhaustive gameplay or board safety.

@@ -66,8 +66,8 @@ emu.register_frame_done(function()
      print("grass",pedal,"entry",entry,"exit",exitSpeed,"revs",r(0x260782))
      assert(exitSpeed<entry and speed<=last,"no speed refund")
      if pedal=="high" then
-      assert(exitSpeed==entry-(classic and 40 or 44),"sustained drag")
-      if not classic then assert(entry==320) end
+      assert(exitSpeed==entry-(classic and 40 or 51),"sustained drag")
+      if not classic then assert(entry==333) end
      end
     elseif pedal=="coast" or pedal=="brake" then
      assert(speed<=last,"unexpected acceleration "..f)

@@ -21,11 +21,13 @@ play through mode selection and continue onto the music screen.
 | Mode | Stages | Measured top speed | Ranking |
 | --- | --- | --- | --- |
 | Classic | Five stages with the original branching | 293 km/h | Classic scores |
-| Unlimited | All 15, top to bottom within each row | 333 km/h | Unlimited scores |
+| Unlimited | All 15, top to bottom within each row | 320 km/h | Unlimited scores |
 
 The **better grip** setting in Unlimited increases steering response by
-6.25% on pavement at every speed. The original speed and curve adjustments
-still apply. Classic uses normal steering. Both modes reward the inside
+16.7% over Classic at every speed on pavement. This gives about 9.8%
+more steering response than the previous Unlimited setting. The original
+speed and curve adjustments still apply. Unbraked speed loss on sustained
+grass contact is 10% stronger in Unlimited. Both modes reward the inside
 line on both bends of a right fork, just as on a left fork.
 
 Both modes correct shift carry during launch, engine re-engagement and
@@ -82,6 +84,18 @@ contains the program reconstruction. Do not rerun bootstrap over it.
 python tools/test_game.py
 ./Start-Mame.ps1
 ```
+
+The local test command runs six [timing checks](docs/PERFORMANCE.md)
+and 35 gameplay cases. To repeat the timing checks alone, run
+`python tools/test_performance.py`. Keep both verified build archives
+available. Inspect the [reference results](docs/PERFORMANCE.json) for
+the measured margins, inputs and sound service gaps.
+
+For a new arcade game, run
+`python skills/arcade-project-setup/scripts/setup.py --install` once to
+install the portable workflow in Codex. Invoke `$arcade-project-setup`
+in the target project. The skill carries the workflow with it. Its
+scaffold preserves existing files and stops on conflicting content.
 
 For source-only checks, run Setup.ps1 with -SourceOnly and build either tree
 with -SkipPackaging. The local builds use isolated output directories and

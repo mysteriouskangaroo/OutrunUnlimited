@@ -15,6 +15,10 @@ This repository targets the unencrypted Out Run Rev B parent in MAME 0.256.
   and every consumer of an index, especially when repeating a map row.
 - After ROM-producing edits run `./build.ps1 -Tree originals` if canonical
   content changed, then `./build.ps1 -SkipDeployment` and `python tools/test_game.py`.
+  Keep both local packages current. The local test command runs the
+  [timing and input checks](docs/PERFORMANCE.md) before gameplay tests.
+  Investigate new overruns, input delays and sound gaps. Preserve the
+  reviewed baseline separately from fresh reports.
   Use `-SkipPackaging` in CI. Keep the experimental package isolated.
 - Update anchors, both Ghidra views and verification records when code moves.
   Regenerating a Ghidra view overwrites its imported program. Preserve manual
@@ -22,4 +26,3 @@ This repository targets the unencrypted Out Run Rev B parent in MAME 0.256.
 - Separate emulator coverage from gameplay and hardware clearance. Review
   timing, stack, board revision, EPROM configuration and cabinet outputs
   before any burn. Do not deploy or export physical releases automatically.
-

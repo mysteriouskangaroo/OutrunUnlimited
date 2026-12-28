@@ -34,15 +34,15 @@ emu.register_frame_done(function()
  end
  if used then
   local new=mem:read_u32(base+0x24)
-  if not delta[used] and (used==293 or used==333) then
+  if not delta[used] and (used==293 or used==320) then
    print("traffic",used,r(base+0x28),new-z,(used-200)*64*32)
    assert(r(base+0x28)==200 and new-z==(used-200)*64*32)
    delta[used]=new-z
   end
   used=nil
  end
- if delta[293] and delta[333] then
-  assert(delta[333]>delta[293])
+ if delta[293] and delta[320] then
+  assert(delta[320]>delta[293])
   print("PASS traffic") m:exit()
  end
  if f>=1000 then

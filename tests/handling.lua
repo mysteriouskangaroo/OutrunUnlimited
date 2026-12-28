@@ -56,9 +56,9 @@ emu.register_frame_done(function()
  if t==0 then assert(r(0x6080c)==12 and r(0x26078c)==1) end
  if t==10 then assert(r(0x260786)==(mod and 16 or 12)) end
  if t==150 then assert(r(0x260786)==(mod and 16 or 12)) end
- if t==270 then assert(r(0x260068)==(mod and 261 or 294)) end
+ if t==270 then assert(r(0x260068)==(unlimited and 258 or mod and 261 or 294)) end
  if t==340 then
-  assert(r(0x60b1a)==3 and r(0x260068)==(mod and 191 or 232))
+  assert(r(0x60b1a)==3 and r(0x260068)==(unlimited and 181 or mod and 191 or 232))
   print(unlimited and "PASS unlimited" or "PASS handling") m:exit()
  end
 end)

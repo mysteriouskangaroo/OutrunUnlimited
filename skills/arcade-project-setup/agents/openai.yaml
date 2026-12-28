@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arcade Project Setup"
+  short_description: "Set up arcade ROM builds and timing regression tests"
+  default_prompt: "Use $arcade-project-setup to start this arcade extension and establish functional and timing tests against the source-built original."

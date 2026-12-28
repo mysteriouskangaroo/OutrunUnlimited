@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from project import Path, json, run_mame, digest, require
 import re
+import test_performance
 
 def test_case(item):
     tree,case,seconds=item
@@ -36,6 +37,7 @@ if __name__=='__main__':
                (mod,'traffic',36),(original,'handling',21),(mod,'handling',21)]
     report=Path('src/outrun-unlimited/build/game-tests.json')
     report.write_text('{"status":"incomplete"}')
+    test_performance.main()
     with ThreadPoolExecutor(max_workers=2) as pool:
         results=list(pool.map(test_case,scenarios))
     report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')

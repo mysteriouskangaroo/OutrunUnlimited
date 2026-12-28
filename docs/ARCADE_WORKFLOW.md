@@ -66,7 +66,45 @@ risks. Never expand the board silently.
    busy scenes and transitions. Look for dropped inputs, clipped sprites,
    missed handshakes, resets and audio or motor issues.
 
-## 5. Deliver with explicit evidence
+## 5. Establish and enforce timing budgets
+
+Build the timing harness with the original, before editing behavior. Keep
+this step in the project's AGENTS.md and normal local verification command.
+
+1. Trace reset, frame interrupt, game update, rendering, input sampling and
+   sound service on each processor. Find the actual release and completion
+   events, flag ownership, buffer exchanges, watchdog and overrun counters.
+   Record the evidence in the hardware map and source. Derive each deadline
+   from board clocks, scan timing and the program's native cadence. Some
+   tasks legitimately alternate frames or run at different rates.
+2. Use passive emulator probes and emulated timestamps at stock clocks.
+   Log update and interrupt intervals, worst frame and scene, time left
+   before the deadline, late flags, missed releases, stale buffers, queues
+   and handoffs. State the precise endpoints and any excluded work.
+   Keep host throughput, display latency and audio playback separate.
+3. Replay matched input edges at different phases. Measure frames to game
+   recognition, effect and the next display handoff. Require every sample
+   to arrive. Include idle, peak object load, effects, collisions, recovery,
+   level boundaries and the busiest new paths in every mode. Check the
+   actual load, speed and state reached, not just the setup writes.
+4. Where applicable trace producer, queue, latch and receiver. Distinguish
+   delayed service from dropped or reordered data. Record original quirks,
+   new outliers and explicit limits. Compare equal workloads directly.
+   Use per-scene or per-event budgets for longer or different paths.
+5. Make missing coverage, probe errors, timeout, resets, missed deadlines,
+   broken synchronization, dropped data and added response frames fail
+   the command. Guard headroom before a visible stall occurs. Demonstrate
+   failure with a known bad observation. Never raise a limit automatically
+   on a new build. Investigate and document any accepted exception.
+6. Run functional and timing checks after ROM changes. Save machine-readable
+   results for both the reference and candidate with source, package,
+   emulator, probe and stimulus identities. Invalidate the old result
+   before starting. Keep a reviewed reference separate from fresh output.
+   CI may test the checker with synthetic or recorded metrics without ROMs.
+   Only local runs on the exact packages count as emulator verification.
+   Schedule real display, audio, input and board checks separately.
+
+## 6. Deliver with explicit evidence
 
 Report the changed chips, exact build and test commands, measured outcomes
 and open risks. Distinguish assembled, emulator-tested, interactively tested
@@ -92,4 +130,3 @@ safety before installation.
 The reusable part is the sequence of evidence and checks. Derive the
 assembler, memory map, integrity calculations, timing budget and deployment
 rules from each new board.
-

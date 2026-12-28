@@ -14,10 +14,10 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EBE5 inclusive,
-5,094 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EC35 inclusive,
+5,174 bytes. All four main devices change. None of the sub devices change.
 
-The final service table in main is 1A59 CE56 49B2 3CD8 620A 75C3 6AEB 10FB.
+The final service table in main is 40A6 0469 3B8B B3CB 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 all merged-set members, directories and non-program contents. MAME's stock
@@ -26,7 +26,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 82, with one sub path anchor each plus
+has 27 main anchors, the variation 83, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -161,7 +161,16 @@ keep falling for many ticks while the engine catches up.
 
 ShiftFrame at the 63A0 hook remembers whether any wheel was off the road
 in byte 60738, immediately after the inactive scores. Mode confirmation
-clears the byte. The first fully paved powertrain tick consumes it.
+clears the contact word. The first fully paved tick clears both bytes.
+In live Unlimited the new 6448 hook counts qualifying unbraked grass
+ticks in 60739. Every fifth tick raises the loss limit from two to three.
+The native 6458 comparison still bounds the loss by the engine deficit.
+Braking retains its original limit of eight. Classic retains two and eight.
+
+The Unlimited final drive uses 0594 hex and the 16.16 speed ceiling is
+01400000 hex. At 239 whole revs the conversion gives 320 km/h. Matching
+the ratio to the cap avoids a surplus of revs that would delay grass
+deceleration at full throttle.
 In live state 12 with the engine engaged and no skid or spin, the helper
 raises deficient revs only to the minimum consistent with the current
 integer speed and ratio, subject to the native rev ceiling. It leaves
@@ -170,7 +179,7 @@ integer speed and ratio, subject to the native rev ceiling. It leaves
 without carrying a dirt delta through the shift.
 
 For each of 32 stock ratios and the Unlimited final ratio, a separate
-arithmetic check covered speeds 0 through 333. For all 11,022 pairs the
+arithmetic check covered speeds 0 through 320. For all 10,593 pairs the
 unclamped inverse met the target and the preceding whole rev fell short
 for positive targets. When the result exceeds 316 the native ceiling
 takes precedence. Review the two unsigned divisions on the transition
@@ -208,7 +217,7 @@ port writes and raster timing on a board.
 
 C280 receives the signed steering displacement after the original speed
 and curve adjustments. Live Unlimited with both wheels on pavement adds
-one sixteenth of that displacement. Signed remainders carry in 6060A.
+one sixth of that displacement. Signed remainders carry in 6060A.
 The carry clears on a zero command, off-road contact, mode confirmation
 or stock steering. Road curvature, road width and collision movement
 remain separate. The steering test reads D0 on entry and at the actual
@@ -287,7 +296,8 @@ A local MAME timing probe sampled the interval from the frame-counter
 read at 7F12 to the next state read at 8216. Across 400 early gameplay
 frames with both clocks, the interval took 246 to 259 microseconds of
 emulated time. This includes the existing row bookkeeping. It measures
-only that part of IRQ4 and leaves busy-frame and board timing unverified.
+only that part of IRQ4. See the [timing suite](PERFORMANCE.md) for the
+broader CPU, input, buffer and sound measurements under load.
 
 ## Final lap and time bonus
 
@@ -326,24 +336,24 @@ selection. Thirty-five scripted cases passed on the final packages.
 | --- | --- |
 | Live HUD, both modes | Checked SCORE, 99,999,999, the two clear cells and RACE for 416 frames per mode. Sampled all 45 mark pixels for all 16 seeded counts in Unlimited. Checked Classic route tiles, two live gates and the final Unlimited count in separate scenarios. |
 | Scenery | Compared all decoded foreground and background rows in seven pages per stage with the active tile RAM. Observed both page selectors in all 14 forks from each side, plus four Classic forks. Also reviewed screenshots after each Unlimited transition with the split scrolling normally and the middle of each leg skipped. |
-| Mode menu | Compared 100 consecutive frames to a reference before steering. Counted five and fifteen bright stops, switched the arrows and confirmed entry to the radio. |
+| Mode menu | Compared 100 consecutive frames to a reference before steering. Verified the 293 and 320 speed labels, counted five and fifteen bright stops, switched the arrows and confirmed entry to the radio. |
 | Menu sound, both choices | Inserted a coin with the brake flag set and active PCM voices, including a run with 8A and 96 added to the sound queue. Checked for stray voices every visible menu frame, both surf channels after startup, one A4 through radio, and restored engine volume and active PCM during driving. These checks read registers with host audio disabled. |
 | Attract, two runs | Seeded distinct leading scores. Observed Classic, Unlimited, title, Classic and Unlimited. Checked the heading and all eight top-score digits. Inserted a coin on each type of page in separate runs, chose the opposite mode and compared both full tables. |
 | Title | The attract test checks nine colored text cells during the title and their removal on return to driving. Inspected the oval placement in MAME. |
 | Course, four runs | Checked the Classic car and original map dispatcher. Unlimited stopped at stage 9 with 56% of the course covered and stage 6 with 39% during a fork. The final-stage fixture reached the trophy at 100% after 210 ticks. Checked car coordinates, poses, trail cells, unconnected space and entry to ranking. |
 | Initials, three runs | Seeded a qualifying score, entered three initials with the pedal, checked the stored letters and sampled the rendered transition in both modes. A coin during the blank interval led to the static menu. |
-| Steering, two runs | Compared Classic and Unlimited at four speed settings with both steering directions. Checked each signed change and the total over 16 samples. Dirt and centered input retained stock displacement. |
+| Steering, two runs | Compared Classic and Unlimited at four speed settings with both steering directions. Checked each signed change and the total over 16 samples. Two additional seeded radius-45 bends checked steering at top speed without braking. Dirt and centered input retained stock displacement. |
 | Credit counter | Real coin inputs gave COWREDIT 0, COWREDIT 1 and COWREDITS 2. Starting consumed one credit. All 11 cells cleared before HUD reuse. |
 | Classic | The alternating-turn path loaded slots 0, 9, 17, 26, 34 and entered ending C. Peak speed was 293. |
-| Unlimited, two runs | Opposite steering choices at every split reached the same 15 slots and entered ending index 0. Checked the physical half and preview at splits and both CPU path pointers during the tour. Peak speed was 333. |
+| Unlimited, two runs | Opposite steering choices at every split reached the same 15 slots and entered ending index 0. Checked the physical half and preview at splits and both CPU path pointers during the tour. Peak speed was 320. |
 | Stage marks | Inserted a partial score, then seeded all counts from 0 to 15. Checked all three pixels of every mark, including seven simultaneous four-stroke badges. Verified both headings in attract, a completed Unlimited record and the Classic route bytes. |
 | Fork speed, two runs | Drove seeded right and left forks in both modes. At 278 km/h on the right, the first bend advanced 114,536 units inside and 106,196 outside. The return bend advanced 61,994 inside and 53,654 outside. These are 16.16 road increments at 26006C. Also checked a negative X sample on an ordinary curve. |
 | Finish, three runs | Seeded the last road, frame totals, previous gate and countdown. Traced each bonus award through the actual packed-decimal score addition, separately from driving points. Classic paid 399 tenths and saved 3:31.80. Unlimited paid 391 and saved 10:52.90. These matched the frozen RACE clocks. The zero case paid nothing. FINAL LAP lasted 1,042, 1,026 and 244 frames respectively. |
 | Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:13.00 and 0:15.65, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.68 and 0:15.68 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
-| Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
-| Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 333 to 293. On pavement both gained 10 over 30 frames at full throttle with no further drop. |
-| Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally and 261 in both modes. |
+| Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 245,760 at 320. This is a 29% increase for that encounter. The test holds an actor at the same depth. |
+| Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 320 to 276. On pavement they gained 10 and 11 respectively over 30 frames at full throttle with no further drop. |
+| Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 48 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally, 261 in Classic and 258 in Unlimited. |
 
 The route tests hold the car in its lane and keep traffic at a distance
 during the first acceleration. They advance road position through splits

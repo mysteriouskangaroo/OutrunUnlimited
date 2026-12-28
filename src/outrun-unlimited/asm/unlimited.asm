@@ -76,7 +76,7 @@ WaitStart:
     clr.w MenuOpen
     clr.w Ordinal
     clr.w SteerFraction
-    clr.b WasOffRoad
+    clr.w WasOffRoad          ; clear GrassTicks too
     clr.l RaceTicks
     clr.w SplitTicks
     clr.b Completed
@@ -145,7 +145,7 @@ SelectRatio:
     beq.s NormalRatio
     cmpi.w #12,GameState
     bne.s NormalRatio
-    move.w #$558,d1
+    move.w #$594,d1            ; 239 whole revs reach 320 without excess revs
     bra.s SaveRatio
 NormalRatio:
     move.w (a0,d1.w),d1
@@ -157,9 +157,9 @@ CapSpeed:
     beq.s NativeLimit
     cmpi.w #12,GameState
     bne.s NativeLimit
-    cmpi.l #$014d0000,d2
+    cmpi.l #$01400000,d2
     ble.s WithinLimit
-    move.l #$014d0000,d2
+    move.l #$01400000,d2
 WithinLimit:
     rts
 NativeLimit:
@@ -172,7 +172,8 @@ NativeLimit:
  ; loss to two units per tick, so the motor can fall behind the wheels.
  ; Track contact at the powertrain tick, including one wheel on dirt.
  ; The first paved tick has the new ratio in D1, revs in D2, pedal in D0.
-WasOffRoad equ $60738         ; byte after the inactive score table
+WasOffRoad equ $60738         ; high byte of the contact word after the score table
+GrassTicks equ $60739         ; low byte, 0..4 unbraked drag ticks
 ShiftFrame:
     tst.w $60b1a
     beq.s OnPavement
@@ -181,7 +182,7 @@ ShiftFrame:
 OnPavement:
     tst.b WasOffRoad
     beq.s CheckShift
-    clr.b WasOffRoad
+    clr.w WasOffRoad          ; clear GrassTicks too
     cmpi.w #12,GameState
     bne.s CheckShift
     tst.w $260768             ; clutch engaged
@@ -858,7 +859,7 @@ ModeInfo:
     dc.b '293 KMH '
     dc.l $110ae4
     dc.w 7,$8200
-    dc.b '333 KMH '
+    dc.b '320 KMH '
     dc.l $110bb8
     dc.w 11,$8400
     dc.b 'NORMAL GRIP '
@@ -1294,7 +1295,7 @@ RevealVideo:
 
  ; At $c280 D0 is the signed steering displacement after stock input
  ; filtering, low-speed scaling and cornering loss. Give live Unlimited
- ; one extra unit per sixteen, carrying fractions across ticks so gentle
+ ; one extra unit per six, carrying fractions across ticks so gentle
  ; inputs scale too. Keep road motion and width changes outside this gain.
 SteerFraction equ $6060a
 ApplySteering:
@@ -1310,7 +1311,7 @@ ApplySteering:
     move.w d0,d1
     add.w SteerFraction,d1
     ext.l d1
-    divs.w #16,d1
+    divs.w #6,d1
     add.w d1,d0
     swap d1
     move.w d1,SteerFraction
@@ -1559,3 +1560,30 @@ BadgeExtras:
 DashOffsets:
     dc.b 0,0, -1,3,1,3, -2,6,0,6,2,6
     dc.b -3,9,-1,9,1,9,3,9, -4,12,-2,12,0,12,2,12,4,12
+
+ ; $6448..$6458 limits deceleration toward the engine speed in D2.
+ ; Unlimited loses 11 instead of 10 over five full unbraked grass ticks.
+ ; Only count ticks where the motor calls for at least the normal loss.
+ ; Never force a larger loss than the deficit D4. Leave braking at 8.
+GrassDrag:
+    move.w #2,d5
+    tst.l $260778
+    beq.s CheckGrass
+    asl.w #2,d5
+    jmp $6458.l
+CheckGrass:
+    tst.w Mode
+    beq.s DragDone
+    tst.w $60b1a
+    beq.s DragDone
+    cmpi.w #12,GameState
+    bne.s DragDone
+    cmp.w d5,d4
+    blt.s DragDone
+    addq.b #1,GrassTicks
+    cmpi.b #5,GrassTicks
+    blo.s DragDone
+    clr.b GrassTicks
+    addq.w #1,d5
+DragDone:
+    jmp $6458.l

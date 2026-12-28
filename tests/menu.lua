@@ -6,10 +6,12 @@ local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
 local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
 local f,image=0,nil
 local function r(a) return mem:read_u16(a) end
-local function label(addr,word)
- for i=1,#word do assert(r(addr+2*(i-1))==0x8400+word:byte(i)) end
+local function label(addr,word,color)
+ for i=1,#word do assert(r(addr+2*(i-1))==(color or 0x8400)+word:byte(i)) end
 end
 local function checkMap()
+ label(0x110abc,"293 KMH",0x8200)
+ label(0x110ae4,"320 KMH",0x8200)
  label(0x110bb8,"NORMAL GRIP")
  label(0x110be0,"BETTER GRIP")
  label(0x110c5c,"FOR HIGHER SPEED")

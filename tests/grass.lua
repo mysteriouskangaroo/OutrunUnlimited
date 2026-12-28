@@ -65,13 +65,17 @@ emu.register_frame_done(function()
      if pedal=="shoulder" then assert(r(0x26078e)==1) end
      print("grass",pedal,"entry",entry,"exit",exitSpeed,"revs",r(0x260782))
      assert(exitSpeed<entry and speed<=last,"no speed refund")
-     if pedal=="high" then assert(exitSpeed==entry-distance) end
+     if pedal=="high" then
+      assert(exitSpeed==entry-(classic and 40 or 44),"sustained drag")
+      if not classic then assert(entry==320) end
+     end
     elseif pedal=="coast" or pedal=="brake" then
      assert(speed<=last,"unexpected acceleration "..f)
     else
      if age==2 and pedal=="shoulder" then assert(r(0x26078e)==0 and r(0x260798)==0) end
      assert(speed>=last and speed<=last+2,"pavement speed "..f.." "..last.." "..speed)
     end
+    if age>=2 then assert(r(0x60738)==0,"grass carry after exit") end
     if age==30 then
      print("grass",pedal,"after 30 frames",speed)
      if pedal=="coast" or pedal=="brake" then

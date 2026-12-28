@@ -12,7 +12,9 @@ local f=0
 local cpu=m.devices[":maincpu"]
 local reads,writes,entry,before
 local errorSeen=false
-local trials={{70,210,0},{170,50,0},{293,210,0},{classic and 290 or 333,50,0},{240,200,3},{200,128,0}}
+local trials={{70,210,0},{170,50,0},{293,210,0},{classic and 290 or 320,50,0},{240,200,3},{200,128,0},
+ -- Tight bends in both directions at the mode's maximum, without braking.
+ {classic and 293 or 320,210,0,45,2},{classic and 293 or 320,50,0,45,3}}
 local trial,steps,total,output,carry,age=0,0,0,0,0,0
 local function signed(n) return ((n+32768)&0xffff)-32768 end
 emu.register_frame_done(function()
@@ -37,10 +39,12 @@ emu.register_frame_done(function()
     local result=signed(cpu.state.D0.value)
     local enabled=not classic and r(0x60b1a)==0 and before~=0
     carry=enabled and carry+before or 0
-    local gain=math.modf(carry/16)
-    carry=carry-16*gain
+    local gain=math.modf(carry/6)
+    carry=carry-6*gain
     if result~=before+gain then errorSeen=true end
     if age>=8 then
+     local radius=trials[trial][4]
+     if radius and (r(0x60b10)~=radius or r(0x60b12)~=trials[trial][5]) then errorSeen=true end
      steps=steps+1 total=total+before output=output+result
     end
     age=age+1
@@ -54,9 +58,9 @@ emu.register_frame_done(function()
   if trial>0 then
    print("steering",trials[trial][1],steps,total,output)
    assert(steps==16)
-   if trial<=4 then
+   if trial<=4 or trial>=7 then
     assert(math.abs(total)>0)
-    assert(math.abs(output-total*(classic and 1 or 17/16))<1)
+    assert(math.abs(output-total*(classic and 1 or 7/6))<1)
    else
     assert(total==output)
     if trial==6 then assert(output==0) end
@@ -71,7 +75,11 @@ emu.register_frame_done(function()
   wheel:set_value(trials[trial][2])
   steps,total,output,age=0,0,0,0
  end
- local speed,_,dirt=table.unpack(trials[trial])
+ local speed,_,dirt,radius,turn=table.unpack(trials[trial])
+ if radius then
+  assert(r(0x2600d2)==0,"brake")
+  w(0x60b10,radius) w(0x60b12,turn)
+ end
  -- Prevent passing traffic from centering the wheel during a collision.
  for i=r(0xf20a),r(0xf20a)+r(0xf20c)-1 do
   local base=0x61800+i*64

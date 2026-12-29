@@ -1,0 +1,270 @@
+{
+  "verification": {
+    "status": "passed",
+    "tree": "outrun-unlimited",
+    "source": "86d14f9c4157ae38bdb8dc910ed6f43ec4cb6f4bd4feaccafb63be1467f74346",
+    "checks": [
+      "8F81",
+      "3B22",
+      "1801",
+      "B774",
+      "620A",
+      "75C3",
+      "6AEB",
+      "10FB"
+    ],
+    "chips": {
+      "epr-10380b.133": "ab72106c952fcdfaf2493aea6d3989dd537306bc214d5962b41ca326eafbbe0b",
+      "epr-10382b.118": "0ff8989ccccc5cae9cd8a61efa438bdd4994569101ace54fff173522b6be72c1",
+      "epr-10381b.132": "8e451a45d981c1d66e781cbd5b3b3d336ac81b9555b8253326892905de899c85",
+      "epr-10383b.117": "6c2270ee731d5cff2622706ebccb4423bef211b3994172ab957ddbff383d61ae",
+      "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
+      "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
+      "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
+      "epr-10330a.57": "b0be5c0e86c17bf033586eab22d3df261cede2a1370aca92ed12fc71e13411b6"
+    },
+    "bytes_per_chip": 65536,
+    "vectors": "passed",
+    "mame": "smoke passed",
+    "deployment": "held for hardware and gameplay review",
+    "replay_overlay": "bb6435db0956646c1285c88591cdba0ff4f14d4ef3f88ac59ea04c3f1a58540c",
+    "billboards": [
+      "0b28727e069cbb3bc48c41c69a50fd73c78d876259d8328674038380103e7731",
+      "417faee744343ac2749937db72ade4633ece7fce744c772cfb9660ccdd93acbb"
+    ],
+    "graphics": {
+      "mpr-10371.9": "9b76fce3e9445a7de88a65f7ef86bc7ba800bbd60087eca13a313497e922989c",
+      "mpr-10373.10": "2476277a7e7a290ca8bb8426b6f39fc29d42d5b6dab2f06fe0b0e8dc9ab7e1a0",
+      "mpr-10375.11": "e1b1ad63734513c47f4bc6d0424fa59a2ea27fa3d2fb1c6d36f93fb9905eb402",
+      "mpr-10377.12": "d2bbd1e1cad78506f497775103802dc2aef92ff78442945ae3eb5a450b0eac83"
+    },
+    "sound": {
+      "name": "epr-10187.88",
+      "size": 32768,
+      "sha256": "56765eb7be6a0e2c5b51f7cbe08c2342b686487a80d67132910240c4721961cd"
+    },
+    "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284"
+  },
+  "billboard_test": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "billboards",
+        "tree": "outrun-unlimited",
+        "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284",
+        "observations": [
+          "PASS billboards - both shoulders, five zoom levels each, palette and collision extents"
+        ]
+      }
+    ]
+  },
+  "mame": "0.256W (unknown)",
+  "builds": {
+    "originals": {
+      "archive": "b87d186541f83109332ae40ed3516e1f21490cbf947425e0e983810ea6b3c27e",
+      "source": "9a6cdf5ce2579694d1a7f6ea12cddf1bf72a87aad05f3d027f32d7abc56667ea"
+    },
+    "outrun-unlimited": {
+      "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284",
+      "source": "86d14f9c4157ae38bdb8dc910ed6f43ec4cb6f4bd4feaccafb63be1467f74346"
+    }
+  },
+  "checks": {
+    "source_only_cpu_matches_both_trees": true,
+    "graphics_unchanged_outside_sign_ranges": true,
+    "timing_cases_passed": 6,
+    "game_cases_passed": 36
+  },
+  "menu_audio": [
+    {
+      "scenario": "menu_audio",
+      "tree": "outrun-unlimited",
+      "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284",
+      "observations": [
+        "audio\tmenu_audio\tbefore coin\t8\t1\t63",
+        "audio\tmenu_audio\tcoin\t1\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio\tcoin\t2\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio\tdriving\t12\t63\t0\t8",
+        "PASS menu_audio"
+      ]
+    },
+    {
+      "scenario": "menu_audio_classic",
+      "tree": "outrun-unlimited",
+      "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284",
+      "observations": [
+        "audio\tmenu_audio_classic\tbefore coin\t6\t1\t63",
+        "audio\tmenu_audio_classic\tcoin\t1\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio_classic\tcoin\t2\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio_classic\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio_classic\tdriving\t12\t63\t0\t11",
+        "PASS menu_audio_classic"
+      ]
+    }
+  ],
+  "timing": [
+    {
+      "mode": "original",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3909,
+        "received": 3909,
+        "main_peak_us": 31280.4,
+        "sub_peak_us": 30723.4,
+        "irq4_window_peak_us": 413.8,
+        "command_wait_peak_us": 76000.8
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3909,
+        "received": 3909,
+        "main_peak_us": 31280.4,
+        "sub_peak_us": 30723.4,
+        "irq4_window_peak_us": 413.8,
+        "command_wait_peak_us": 76000.8
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "classic",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3951,
+        "received": 3951,
+        "main_peak_us": 31578.4,
+        "sub_peak_us": 30733.0,
+        "irq4_window_peak_us": 625.0,
+        "command_wait_peak_us": 75752.6
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3951,
+        "received": 3951,
+        "main_peak_us": 31574.4,
+        "sub_peak_us": 30733.0,
+        "irq4_window_peak_us": 620.4,
+        "command_wait_peak_us": 75758.2
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "unlimited",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3939,
+        "received": 3939,
+        "main_peak_us": 31708.4,
+        "sub_peak_us": 30741.0,
+        "irq4_window_peak_us": 634.2,
+        "command_wait_peak_us": 75731.0
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3939,
+        "received": 3939,
+        "main_peak_us": 31704.4,
+        "sub_peak_us": 30741.0,
+        "irq4_window_peak_us": 629.6,
+        "command_wait_peak_us": 75735.6
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "original",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10947,
+        "received": 10947,
+        "main_peak_us": 28923.8,
+        "sub_peak_us": 30681.2,
+        "irq4_window_peak_us": 11533.6,
+        "command_wait_peak_us": 189023.6
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10947,
+        "received": 10947,
+        "main_peak_us": 28923.8,
+        "sub_peak_us": 30681.2,
+        "irq4_window_peak_us": 11533.6,
+        "command_wait_peak_us": 189023.6
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "classic",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10659,
+        "received": 10659,
+        "main_peak_us": 29233.2,
+        "sub_peak_us": 30655.2,
+        "irq4_window_peak_us": 11727.6,
+        "command_wait_peak_us": 117606.8
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10659,
+        "received": 10659,
+        "main_peak_us": 29229.2,
+        "sub_peak_us": 30655.2,
+        "irq4_window_peak_us": 11723.0,
+        "command_wait_peak_us": 117611.4
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "unlimited",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 27,
+        "sent": 32991,
+        "received": 32991,
+        "main_peak_us": 29075.8,
+        "sub_peak_us": 30655.4,
+        "irq4_window_peak_us": 11762.2,
+        "command_wait_peak_us": 123090.4
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 28,
+        "sent": 32990,
+        "received": 32990,
+        "main_peak_us": 29070.8,
+        "sub_peak_us": 30655.4,
+        "irq4_window_peak_us": 11757.6,
+        "command_wait_peak_us": 123095.8
+      },
+      "same_inputs": true
+    }
+  ]
+}

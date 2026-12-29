@@ -13,4 +13,5 @@ jobs:
       - run: ./tools/Setup.ps1 -SourceOnly
       - run: ./build.ps1 -Tree originals -SkipPackaging
       - run: ./build.ps1 -SkipPackaging
+      - run: python tools/test_speed.py
       - run: python tools/test_performance_checks.py

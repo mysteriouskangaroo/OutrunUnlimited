@@ -56,7 +56,7 @@ def replay_driver(stock, code):
     return bytes(result)
 
 
-def package(out,chips,overlay):
+def package(out,chips,overlay,signs):
     import py7zr
     with tempfile.TemporaryDirectory(dir=out) as folder:
         t=Path(folder)
@@ -71,7 +71,9 @@ def package(out,chips,overlay):
             name = 'epr-10187.88'
             driver = replay_driver(original[name], overlay)
             (out / name).write_bytes(driver)
-            chips = {**chips, name: driver}
+            import billboards
+            artwork = billboards.apply(original, signs)
+            chips = {**chips, name: driver, **artwork}
         require(chips.keys()<=original.keys(),'parent chips missing')
         for name,data in chips.items():
             (t/'in'/name).write_bytes(data)
@@ -79,6 +81,8 @@ def package(out,chips,overlay):
             for name in sorted(original): archive.write(t/'in'/name,name)
         require(contents(t/'outrun.7z',t/'test')==original|chips,'archive mismatch')
         (t/'outrun.7z').replace(out/'outrun.7z')
+        if overlay is not None:
+            return {name:digest(data) for name,data in artwork.items()}
 def run_mame(out,script='smoke',seconds=25):
     work=out/script
     if script=='classic':
@@ -96,6 +100,55 @@ def run_mame(out,script='smoke',seconds=25):
     text=log.read_text(errors='replace')
     print(text[-250:] if "PASS " in text else text[-900:])
     require(not result.returncode and 'PASS '+script in text and 'LUA ERROR' not in text,log)
+def speed_settings(cap):
+    # MOVEQ encodes the positive extra grip numerator in a signed byte.
+    classic = 293
+    require(type(cap) is int and classic < cap <= classic + 127,
+            'Unlimited top speed must be a whole number from 294 to 420 km/h')
+    # $6904-$692A multiplies whole revs by $1A90, shifts right 8,
+    # swaps the words and shifts right 4 before dividing by the gear.
+    # Preserve the first truncation, which matters at e.g. 346 km/h.
+    def numerator(revs):
+        return ((revs * 0x1a90) >> 8) << 12
+    ratio = numerator(239) // ((cap * 512 + 8) // 9)
+    def speed(revs):
+        return (numerator(revs) // ratio) * 9 // 512
+    require(speed(238) < cap == speed(239), 'unreachable final drive')
+    return dict(top_kmh=cap, classic_kmh=classic, final_drive=ratio,
+                extra_grip=cap-classic, score_words=max(21, cap//16+1))
+
+
+def prepare_speed(src, out):
+    raw = (src/'top-speed.txt').read_text(encoding='utf-8-sig').strip()
+    require(re.fullmatch('[0-9]{3}', raw), 'top-speed.txt must contain a three-digit km/h value')
+    settings = speed_settings(int(raw))
+    cap, base = settings['top_kmh'], settings['classic_kmh']
+    (out/'speed.inc').write_text(
+        f"ClassicMax equ {base}\nUnlimitedMax equ {cap}\n"
+        f"UnlimitedDrive equ {settings['final_drive']}\n"
+        f"GripExtra equ {settings['extra_grip']}\n"
+        f"SpeedScores equ {0x3f400 if cap >= 336 else 0xbf3e}\n"
+        f"ScoreWords equ {settings['score_words']}\n")
+    (out/'speed.lua').write_text(f"return {cap}, {settings['final_drive']}\n")
+    print(f"Unlimited {cap} km/h, drive 0x{settings['final_drive']:04X}, "
+          f"full-speed paved steering and drift {cap}/{base}")
+    return settings
+
+
+def verify_speed(main, original, settings):
+    cap = settings['top_kmh']
+    require(main[0x3d9b4:0x3d9b6] == struct.pack('>H', settings['final_drive']), 'final drive')
+    for offset in (0x3d9d8, 0x3d9e0):
+        require(main[offset:offset+4] == struct.pack('>I', cap << 16), 'speed limit')
+    require(main[0x3e238:0x3e240] == f'{cap} KMH '.encode(), 'speed label')
+    require(main[0x3f1d8:0x3f1da] == bytes([0x72, cap-293]), 'full-speed grip')
+    table = 0xbf3e if cap < 336 else 0x3f400
+    require(main[0xbe58:0xbe5e] == struct.pack('>HI', 0x41f9, table), 'speed score pointer')
+    for i in range(cap//16+1):
+        ref = 0xbf3e+2*min(i,20)
+        require(main[table+2*i:table+2*i+2] == original[ref:ref+2], 'speed score band')
+
+
 def build(tree,local):
     root=Path('src')/tree
     src,out=root/'asm',root/'build'
@@ -109,9 +162,11 @@ def build(tree,local):
         lines=file.read_text().splitlines()
         require(sum(bool(re.match(r'^\s*org\b',line,re.I)) for line in lines)==int(file.stem in ('main','sub')),file)
         require(not any(re.match(r'^\s*(?:incbin|rorg|section|phase|offset)\b',line,re.I) for line in lines),file)
+    variation=tree!='originals'
+    if variation: speed=prepare_speed(src,out)
     sub=assemble(src,out,'sub')
     require(digest(sub)==baseline['sub'],'unexpected sub CPU change')
-    variation=tree!='originals'
+    signs = None
     if variation: (out/'checks.inc').write_text('    dcb.w 8,0\n')
     main=assemble(src,out,'main')
     sums=checks(main,sub)
@@ -121,21 +176,47 @@ def build(tree,local):
         reference=Path('src/originals/asm/main.asm').read_text()
         original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
         require(digest(original)==baseline['main'],'canonical source mismatch')
-        spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x4b58,6),(0x4e54,8),(0x4e80,8),
+        verify_speed(main,original,speed)
+        spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x4b58,6),(0x4e54,8),(0x4e80,8),(0x5188,6),
                (0x637a,6),(0x6388,10),(0x63a0,18),(0x6448,16),(0x6936,16),
-               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x7398,6),(0x7948,6),(0x7980,6),(0x7b76,10),
+               (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x6e78,8),(0x7398,6),(0x7948,6),(0x7980,6),(0x7b76,10),(0x7d22,8),
                (0x8174,6),(0x817e,6),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
                (0x8ff6,6),(0x903a,6),(0x97e4,6),(0x9a2c,8),(0x9a64,6),(0x9ab8,10),
                (0xb20e,8),(0xb21c,6),(0xb266,8),(0xb2ca,6),(0xb304,6),(0xb31e,6),
                (0xb342,8),(0xb3a6,22),(0xb420,6),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xb8a6,10),(0xbc3e,4),(0xbc4c,4),
-               (0xc280,6),(0xcfd5,1),(0xd010,6),
+               (0xbe58,6),(0xbf92,20),(0xc244,6),(0xc280,6),(0xcfd5,1),(0xd010,6),
                (0xd0d8,6),(0xd12c,40),(0xd2f4,6),(0xd9c6,8),(0xda5e,8),(0xda8e,8),
-               (0xdb40,6),(0xdb8e,6),(0xdc3e,6),(0x3d800,0x2800)]
+               (0xdb40,6),(0xdb8e,6),(0xdc3e,6),
+               (0x11eea,4),(0x11f7a,4),(0x12142,4),(0x121d2,4),(0x158da,28),(0x15c5a,28),
+               (0x39668,8),(0x3bd04,8),(0x3d800,0x2800)]
+        import billboards
+        signs = billboards.encode(src/'wheres.pixels',main)
+        billboards.validate_placements(main)
+        # No new instructions in the object renderer. Duplicate only the
+        # directional art lookup and the stock collision bounds.
+        sign_data = {
+            0x11eea: struct.pack('>I',0x3f840),
+            0x12142: original[0x1214e:0x12152],
+            0x15c5a: bytes.fromhex('0100 4322 5127 124b 025e 737f 4741 0a61 6d83 0cba 137b 34bf 39ef 7fff'),
+            0x3bd04: bytes.fromhex('0217 0000 0006 006c'),
+            0x11f7a: struct.pack('>I',0x3f800),
+            0x121d2: original[0x121b6:0x121ba],
+            0x158da: bytes.fromhex('2201 2421 0751 6a71 0dc4 1cca 2206 121b 324f 5446 168f 32af 59ff 7dff'),
+            0x39668: bytes.fromhex('0217 0000 002a 0050'),
+        }
         cursor=0
         for start,size in spans:
             require(start>=cursor and main[cursor:start]==original[cursor:start],hex(start))
             cursor=start+size
             if 0xf80<start<0x3d800:
+                if start == 0xbe58:  # exact LEA checked in verify_speed
+                    continue
+                if start in sign_data:
+                    require(main[start:cursor]==sign_data[start], 'billboard data '+hex(start))
+                    continue
+                if start == 0x6e78:
+                    require(main[start:cursor]==bytes.fromhex('5239 000607c2 4e71'), 'coin counter')
+                    continue
                 if start == 0xcfd5:
                     require(original[start] == 0x1f and main[start] == 0x20, 'record palette')
                     continue
@@ -174,12 +255,15 @@ def build(tree,local):
               vectors='passed',mame='skipped',deployment='held for hardware and gameplay review')
     overlay = assemble_replay(src, out) if variation else None
     if variation:
+        info['speed'] = speed
         info['replay_overlay'] = digest(overlay)
+        info['billboards'] = [digest(data) for data in signs]
     if local:
         require(digest(Path(cfg['template']).read_bytes())=='c28f13aed942a7c182de2a365c98bab674838e7045a32d46e4930294f8dd2dff','unexpected archive')
         try:
-            package(out,chips,overlay)
+            graphics = package(out,chips,overlay,signs)
             if variation:
+                info['graphics'] = graphics
                 driver = (out / 'epr-10187.88').read_bytes()
                 info['sound'] = dict(name='epr-10187.88', size=len(driver), sha256=digest(driver))
             run_mame(out)

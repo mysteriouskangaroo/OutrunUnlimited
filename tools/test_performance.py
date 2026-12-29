@@ -61,6 +61,7 @@ def run(pair, builds):
     work = out / f"perf-{mode}-{case}"
     work.mkdir(exist_ok=True)
     archive = out / "outrun.7z"
+    tune = json.loads((OUT.parent/"verification.json").read_text())["speed"]
     exe = Path(cfg["mame"])
     log = work / "log.txt"
     print(f"Starting {mode} {case}", flush=True)
@@ -72,7 +73,8 @@ def run(pair, builds):
         require(digest(data) == builds[tree]["archive"], f"archive changed: {archive}")
         (scratch / "roms/outrun.7z").write_bytes(data)
         script = scratch / "start.lua"
-        script.write_text(f'assert(loadfile("{PROBE.as_posix()}"))("{mode}","{case}")')
+        script.write_text(f'assert(loadfile("{PROBE.as_posix()}"))("{mode}","{case}",'
+                          f'{tune["top_kmh"]},{tune["final_drive"]})')
         seconds = 50 if case == "drive" else 310
         proc = subprocess.run([exe, "outrun", "-noreadconfig", "-rompath", scratch/"roms",
             "-window", "-video", "none", "-sound", "none", "-nothrottle", "-skip_gameinfo",
@@ -87,7 +89,7 @@ def run(pair, builds):
     return result
 
 
-def check(row, original):
+def check(row, original, top_kmh=333):
     mode, case = row["mode"], row["scenario"]
     events, times = row["events"], row["times_us"]
     frames, period = events["frames"], row["period_us"]
@@ -141,7 +143,7 @@ def check(row, original):
         expect([(n,s) for n,s,_ in row["stages"]] == list(enumerate(slots,1))
                and events["finish"] == 1, "route or finish")
         for n in range(1,len(slots)+1):
-            expect(events[f"cap_{n}"] >= 10 and events[f"speed_{n}"] == (333 if unlimited else 293),
+            expect(events[f"cap_{n}"] >= 10 and events[f"speed_{n}"] == (top_kmh if unlimited else 293),
                    f"stage {n} speed")
             for cpu in ("main","sub"):
                 expect(times[f"{cpu}_stage{n}"]["samples"] > 0 and
@@ -159,6 +161,7 @@ def main():
         report["probe"] = digest(PROBE.read_bytes())
         report["runner"] = digest(Path(__file__).read_bytes())
         builds = report["builds"] = {tree:package(tree) for tree in ("originals","outrun-unlimited")}
+        report["speed"] = json.loads((OUT.parent/"verification.json").read_text())["speed"]
         pairs = [(mode,case) for case in ("drive","tour") for mode in MODES]
         with ThreadPoolExecutor(max_workers=2) as pool:
             for result in pool.map(lambda pair: run(pair, builds), pairs):
@@ -170,7 +173,7 @@ def main():
                 report["runner"] == digest(Path(__file__).read_bytes()), "test scripts changed")
         for row in report["cases"]:
             check(row, next(r for r in report["cases"] if r["mode"]=="original"
-                            and r["scenario"]==row["scenario"]))
+                            and r["scenario"]==row["scenario"]), report["speed"]["top_kmh"])
         report["status"] = "passed"
     except Exception as exc:
         report.update(status="failed", error=str(exc))

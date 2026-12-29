@@ -1,3 +1,4 @@
+local top=dofile("../speed.lua")
 -- Hold the race countdown. The full run leaves the audio clock untouched.
 -- The short regression moves only the saved timestamp near the deadline.
 local slot,full=...
@@ -46,7 +47,7 @@ local function watch()
   -- since the next frame_done has already advanced the frame counter.
   if full and #starts>0 then
    print("audio",case,"restart speed",r(0x260068))
-   assert(r(0x260068)==333,"restart below cap")
+   assert(r(0x260068)==top,"restart below cap")
   end
   starts[#starts+1]=f
   headers[#starts]={}
@@ -105,7 +106,7 @@ emu.register_frame_done(function()
   end
   if #starts==2 and f>=starts[2]+105 then
    print("audio",case,"engine pitch changes",changes)
-   assert(changes>=3 and r(0x260068)<333,"frozen engine pitch")
+   assert(changes>=3 and r(0x260068)<top,"frozen engine pitch")
    local dt=starts[2]-starts[1]
    assert(dt>=period and dt<=period+6 and #headers[2]==13)
    assert(terminal and math.abs(terminal-starts[2])<=6,"loop boundary")

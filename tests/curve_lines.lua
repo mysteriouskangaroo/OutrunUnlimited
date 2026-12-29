@@ -1,3 +1,4 @@
+local top=dofile("../speed.lua")
 -- Compare the 68000's actual road increment to that of a normal bend.
 -- Seed reads only at the curve calculation, leaving the stage script alone.
 local classic=(...)==true
@@ -9,7 +10,7 @@ local port=m.ioport.ports[":SERVICE"]
 local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
 local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
 local rows={}
-for _,v in ipairs({100,278,classic and 293 or 333}) do
+for _,v in ipairs({100,278,classic and 293 or top}) do
  for _,radius in ipairs({45,61,100}) do
   for _,turn in ipairs({2,3}) do
    for _,line in ipairs({-180,-80,0,80,180}) do

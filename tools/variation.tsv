@@ -6,7 +6,7 @@ main 3d934 StartAttractScores State two freezes motion and selects Classic at th
 main 3d942 AdvanceAttractScores On first expiry give Unlimited a full display interval. On second expiry return to the title.
 main 3d974 LaunchRatio Advance the short launch ratios even through a shift.
 main 3d99a SelectRatio The final high-gear entry changes only during Unlimited live play.
-main 3d9c4 CapSpeed Apply the Unlimited 333 limit before road, score and actor updates.
+main 3d9c4 CapSpeed Apply the configured Unlimited speed limit before road, score and actor updates.
 main 3d9f6 ShiftFrame Track wheel contact at 60738. Use fresh pedals on re-entry and prevent shift carry from suppressing dirt loss or extending launch.
 main 3dade ReturnToPavement Invert 6904 through 692A with the current ratio. Match deficient revs to remaining speed once before normal throttle and brake.
 main 3db16 CheckFinish After ordinal 14, dispatch to ending index 0 from slot 32.
@@ -45,7 +45,7 @@ main 3e79c HideRanking Synchronize blanking after the ranking timer expires befo
 main 3e7c2 EnterDemo Preserve normal attract entry except while returning from ranking.
 main 3e7d4 DemoTick Leave traffic and road setup hidden for eight demo ticks, without blocking credit polling.
 main 3e7f6 RevealVideo Enable display from the original output shadow as the grid or menu becomes ready.
-main 3e810 ApplySteering Scale the live Unlimited steering delta by 7/6 with signed carry on pavement.
+main 3e810 ApplySteering Keep the Classic step through 293. Above it scale paved steering per unit of road travel, carrying a signed fraction at 6060A.
 main 3e85a SaveBadge Keep the original route tiles for Classic. Save cleared gates or all 15 on completion in Unlimited.
 main 3e87e RankColumn Use STAGES for Unlimited on ranking and attract screens. Leave remapped progress out of the character buffer.
 main 3e8b2 PublishBadges Copy native sprites before appending bounded strokes. Change palm priority on the rankings only.
@@ -68,3 +68,23 @@ main 3ee8e TrafficArm Retire only cars hidden by the fork during an Unlimited ra
 main 3eeb4 TrafficLane In live Unlimited keep evasive braking, inhibit new close lane targets and consider early voluntary moves.
 main 3ef1e StockLane Retain Classic and demo lane decisions. Inline the original signed two-unit speed correction and rejoin at 4EDC.
 main 3ef54 CheckLaneGap Spend the one voluntary decision using bit 0 at +35. Check the last traffic display list at 60940 for other cars at depths 8 through 48 before choosing an adjacent lane.
+main 3efa8 TrafficHit Replay the second speed store at 5188 and arm the recovery counter only after a live Unlimited traffic impact.
+main 3efca ResetTraffic Clear grass state and the recovery byte at 6073F on mode confirmation.
+main 3efd8 RecoverTraffic Count down 180 updates above or at 230 km/h. Gate refill by the active count and farthest depth. Return zero speed to clear the controller timer while blocked.
+main 3f026 SlowRecovery During recovery retire only surplus receding traffic at depth two or less without a pass award.
+main 03c2c SelectSceneryPattern Fetch the eight-byte records from 1A43C. Patterns 17 and 18 use the left shoulder WHERES BEACH art and pattern 33 uses the right.
+main 03d14 SetSceneryArt Index the five zoom descriptors through 11ED2. ID 23 points to 1046A and 2A to 3F800. Both faces use palette 50.
+main 0405e SceneryBounds The billboard indices 8C and A8 both select signed offsets -128 and +112 from 1212A.
+main 085ae LoadSpritePens The 14 visible pens for palette 50 come from 158DA-158F5 and go to the dynamic sprite palette slot.
+main 06e78 NoteCoin Count a physical switch in 607C2 before either slot runs its native pricing routine. Service and free credits skip this site.
+main 07d22 CoinInterrupt Call the coin sound handler from IRQ4 between 8216 and 7D6E. The handler still calls 6DE0 and BD3E.
+main 3f05a PollCoinSound Run 6DE0 and inspect the credit balance after pricing. Keep pending chimes through a menu reset. A partial credit sounds immediately.
+main 3f09c CheckMenuSound Wait for the menu to open, the five blank ticks to expire and the packet stream at 6090A to resume.
+main 3f0b4 SendCoinSound Enqueue one native 84 per physical coin through 56C6. BD3E returns to the normal service poll.
+main 3f0cc SpaceTraffic Only during Unlimited collision recovery, use the previous far-to-near list at 60940. Return condition flags for the 230 km/h recovery gate.
+main 3f11e CornerSpeed At C244 clamp only the speed used for the tight-bend penalty to 293 in live Unlimited on pavement. Preserve flags for C24A.
+main 3f150 BendForce Suppress sub-unit road profile noise on live straights before ASR. Scale the Classic lateral force on paved bends above 293, using carry 607C4.
+main 3f1d6 PerDistance Use the precomputed upper gain at the speed cap or actual excess speed below it. Carry the signed remainder after division by 293. A0 selects steering or outward force.
+main 3f0e8 NextTrio Compare the first and third cars in overlapping groups, nearest group first. Give the leader a speed advantage when their depth ratio falls to two.
+main 07a6a PublishTraffic Store D5 at 60B30. The pointers filled by 79CC and 79EE feed the next Unlimited spacing pass and the native sound mixer.
+main 03d20 ChooseSceneryPalette Copy the pattern palette to the object. Only entry 3BD04 in pattern 81 uses 6C with the dedicated Free Play artwork at 3F840.

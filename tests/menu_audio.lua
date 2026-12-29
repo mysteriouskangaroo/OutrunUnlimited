@@ -36,12 +36,36 @@ local function voices()
  return surf,other
 end
 local f,cues,visible=0,0,0
-local tap
+-- The coin effect uses FM channel 7. A FIFO command alone can pass
+-- even if the reset silences the channel immediately after key-on.
+local tap,fm,reg
+local bells={}
+local function checkBell(i)
+ local bell=bells[i]
+ assert(bell and bell.keys==14,"truncated coin chime "..i)
+ assert(bell.last-bell.first>=24 and bell.last-bell.first<=27,"coin duration")
+ print("audio",case,"coin",i,bell.keys,"key-ons",bell.last-bell.first,"frames")
+end
 emu.register_frame_done(function()
  f=f+1
  if f==80 then
   tap=mem:install_read_tap(0x60920,0x6093f,"sound",function(a,v,mask)
-   if cpu.state.CURPC.value==0x567c and (mask==255 and (v&255) or v>>8)==0xa4 then cues=cues+1 end
+   if cpu.state.CURPC.value~=0x567c then return end
+   local cmd=mask==255 and (v&255) or v>>8
+   if cmd==0xa4 then cues=cues+1 end
+   if cmd==0x84 then
+    assert(r(0x60602)==1 and r(0x60608)==0,"coin sent before menu sound reset")
+    bells[#bells+1]={keys=0}
+   end
+  end)
+  fm=m.devices[":soundcpu"].spaces.io:install_write_tap(0,0x3f,"coin_fm",function(a,v)
+   if a%2==0 then reg=v
+   elseif reg==8 and v==0x7f and #bells>0 then
+    local bell=bells[#bells]
+    bell.keys=bell.keys+1
+    bell.first=bell.first or f
+    bell.last=f
+   end
   end)
  end
  local t=f-(classic and 180 or 125)
@@ -52,6 +76,16 @@ emu.register_frame_done(function()
   assert(other>0 and r(0x260774)~=0 and b(0x60903)>0)
   coin:set_value(1)
  elseif t==6 then coin:set_value(0) end
+ -- Compare the opening chime with an ordinary second coin during surf.
+ if t==100 then
+  assert(fm and #bells==1 and b(0x60052)==1)
+  checkBell(1)
+  coin:set_value(1)
+ elseif t==106 then coin:set_value(0)
+ elseif t==210 then
+  assert(#bells==2 and b(0x60052)==2 and b(0x607c2)==0)
+  checkBell(2)
+ end
  if t==100 and not classic then wheel:set_value(210) end
  if t==300 or t==420 then start:set_value(1) end
  if t==306 or t==426 then start:set_value(0) end
@@ -66,7 +100,12 @@ emu.register_frame_done(function()
    if menu then
     visible=visible+1
     assert(r(0x260774)==0 and mem:read_u32(0x60900)==0 and mem:read_u32(0x60904)==0)
-    if t>=55 then assert(b(0x6090b)==0,"stale command") end
+    if t>=55 and b(0x6090b)~=0 then
+     -- The second switch can close between sound packet slots. Permit
+     -- only its one queued chime until IRQ2 consumes it.
+     assert(t>=106 and t<=110 and #bells==1 and b(0x6090b)==1
+            and b(0x60920+r(0x6090e))==0x84,"stale command at "..t)
+    end
    end
   end
  end

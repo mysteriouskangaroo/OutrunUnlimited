@@ -1,3 +1,4 @@
+local top=dofile("../speed.lua")
 -- Use coin, steering and Start inputs. Compare the rendered frames, including sprites.
 local m=manager.machine
 local mem=m.devices[":maincpu"].spaces.program
@@ -11,7 +12,7 @@ local function label(addr,word,color)
 end
 local function checkMap()
  label(0x110abc,"293 KMH",0x8200)
- label(0x110ae4,"333 KMH",0x8200)
+ label(0x110ae4,top.." KMH",0x8200)
  label(0x110bb8,"NORMAL GRIP")
  label(0x110be0,"BETTER GRIP")
  label(0x110c5c,"FOR HIGHER SPEED")

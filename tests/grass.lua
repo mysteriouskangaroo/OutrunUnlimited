@@ -1,3 +1,4 @@
+local top=dofile("../speed.lua")
 -- Drive at fixed road distance and change lateral position. The actual
 -- wheel classifier, gearbox, road speed and pedal filters keep running.
 local classic=(...)==true
@@ -67,7 +68,7 @@ emu.register_frame_done(function()
      assert(exitSpeed<entry and speed<=last,"no speed refund")
      if pedal=="high" then
       assert(exitSpeed==entry-(classic and 40 or 51),"sustained drag")
-      if not classic then assert(entry==333) end
+      if not classic then assert(entry==top) end
      end
     elseif pedal=="coast" or pedal=="brake" then
      assert(speed<=last,"unexpected acceleration "..f)

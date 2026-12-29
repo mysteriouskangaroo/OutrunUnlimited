@@ -76,7 +76,7 @@ WaitStart:
     clr.w MenuOpen
     clr.w Ordinal
     clr.w SteerFraction
-    clr.w WasOffRoad          ; clear GrassFraction too
+    jsr ResetTraffic.l
     clr.l RaceTicks
     clr.w SplitTicks
     clr.b Completed
@@ -145,7 +145,7 @@ SelectRatio:
     beq.s NormalRatio
     cmpi.w #12,GameState
     bne.s NormalRatio
-    move.w #$55c,d1            ; 239 whole revs reach 333 without excess revs
+    move.w #UnlimitedDrive,d1  ; reach the selected cap at 239 whole revs
     bra.s SaveRatio
 NormalRatio:
     move.w (a0,d1.w),d1
@@ -157,9 +157,9 @@ CapSpeed:
     beq.s NativeLimit
     cmpi.w #12,GameState
     bne.s NativeLimit
-    cmpi.l #$014d0000,d2
+    cmpi.l #UnlimitedMax*65536,d2
     ble.s WithinLimit
-    move.l #$014d0000,d2
+    move.l #UnlimitedMax*65536,d2
 WithinLimit:
     rts
 NativeLimit:
@@ -859,7 +859,7 @@ ModeInfo:
     dc.b '293 KMH '
     dc.l $110ae4
     dc.w 7,$8200
-    dc.b '333 KMH '
+    dc.b '0'+UnlimitedMax/100,'0'+(UnlimitedMax/10)%10,'0'+(UnlimitedMax)%10,' KMH '
     dc.l $110bb8
     dc.w 11,$8400
     dc.b 'NORMAL GRIP '
@@ -1293,11 +1293,11 @@ RevealVideo:
     move.b $60b6f,$140005
     rts
 
- ; At $c280 D0 is the signed steering displacement after stock input
- ; filtering, low-speed scaling and cornering loss. Give live Unlimited
- ; one extra unit per six, carrying fractions across ticks so gentle
- ; inputs scale too. Keep road motion and width changes outside this gain.
+ ; $C280 receives Classic's signed steering step, including the
+ ; low-speed filter and the tight-corner reduction. Above 293 km/h
+ ; advance this step in proportion to road travel, not time.
 SteerFraction equ $6060a
+BendFraction  equ $607c4      ; after the coin counter and alignment byte
 ApplySteering:
     tst.w Mode
     beq.s StockSteer
@@ -1307,21 +1307,19 @@ ApplySteering:
     bne.s StockSteer
     tst.w d0
     beq.s StockSteer
-    move.l d1,-(sp)
-    move.w d0,d1
-    add.w SteerFraction,d1
-    ext.l d1
-    divs.w #6,d1
-    add.w d1,d0
-    swap d1
-    move.w d1,SteerFraction
-    move.l (sp)+,d1
+    cmpi.w #ClassicMax,$260068
+    bls.s StockSteer
+    move.l a0,-(sp)
+    lea SteerFraction,a0
+    bsr.w PerDistance
+    movea.l (sp)+,a0
     bra.s CommitSteer
 StockSteer:
     clr.w SteerFraction
 CommitSteer:
     add.w d0,$260050
     rts
+    dcb.b $3e85a-*,$ff       ; retain the existing badge entry point
 
  ; Keep the fourteen-byte score format. The last longword in Unlimited
  ; holds a count instead of four Classic route characters. Factory records
@@ -1596,6 +1594,7 @@ DragDone:
 RadioDue    equ $6073a
 RadioPeriod equ $6073c
 RadioCue    equ $6073e
+Recovery    equ $6073f         ; traffic updates at 230 km/h or faster
 ArmRadio:
     move.w $60bd4,d0
     lea SongFrames(pc),a0
@@ -1757,9 +1756,10 @@ TrafficPace:
     beq.s NativePace
     cmpi.w #12,GameState
     bne.s NativePace
-    move.w $260068,d1
+    jsr RecoverTraffic.l
     cmpi.w #180,d1
     blo.s NoTraffic
+    ; Keep traffic pacing independent of the drivetrain setting.
     ; At 333 km/h allow one chance every 36..22 ticks. Every four
     ; km/h below that adds one update. Use the completed checkpoint
     ; count, so previewing a slot cannot raise difficulty early.
@@ -1924,3 +1924,236 @@ LaneLeft:
     jmp $4e9c.l
 LaneRight:
     jmp $4eae.l
+
+ ; Only a traffic impact during a live Unlimited race arms recovery.
+ ; Keep the second speed store displaced from $5188 in both modes.
+TrafficHit:
+    move.w d0,$26079c
+    tst.w Mode
+    beq.s HitDone
+    cmpi.w #12,GameState
+    bne.s HitDone
+    move.b #180,Recovery
+HitDone:
+    rts
+
+ResetTraffic:
+    clr.w WasOffRoad          ; clear GrassFraction too
+    clr.b Recovery
+    rts
+
+ ; D0 is the active count. A zero D1 takes the usual NoTraffic exit
+ ; and clears the interval, so no missed spawns accrue while blocked.
+RecoverTraffic:
+    move.w $260068,d1
+    tst.b Recovery
+    beq.s PaceReturn
+    bsr.w SpaceTraffic        ; returns flags for the 230 km/h test
+    blo.s SlowRecovery
+    subq.b #1,Recovery
+    cmpi.b #135,Recovery
+    bhs.s BlockRefill
+    cmpi.w #3,d0
+    bhs.s BlockRefill
+    cmpi.w #2,d0
+    blo.s CheckHorizon
+    cmpi.b #60,Recovery
+    bhs.s BlockRefill
+CheckHorizon:
+    tst.w d0
+    beq.s PaceReturn
+    movea.l $60940,a0         ; farthest active traffic first
+    cmpi.w #8,$24(a0)
+    bls.s BlockRefill
+PaceReturn:
+    rts
+
+SlowRecovery:
+    ; Let visible cars drive on. Retire only surplus traffic receding
+    ; at the horizon, below the depth at which $4F88 draws a new car.
+    cmpi.w #3,d0
+    blo.s BlockRefill
+    movea.l $60940,a0
+    cmpi.l #$4daa,2(a0)
+    bne.s BlockRefill
+    cmpi.w #2,$24(a0)
+    bhi.s BlockRefill
+    cmp.w $28(a0),d1
+    bhs.s BlockRefill
+    clr.l $24(a0)
+    clr.b 8(a0)
+    bclr #7,(a0)
+BlockRefill:
+    moveq #0,d1
+    rts
+
+ ; IRQ4, between the native switch scan and $BD3E. Each physical coin
+ ; increments PendingCoins at $6E78. Service credits and free play do not.
+ ; Check the resulting credit balance, so a partial-price coin still sounds
+ ; immediately. The menu resets the Z80 and empties the FIFO at $5748.
+ ; Wait through that reset and its five blank ticks, then use the original
+ ; $56C6 enqueue routine on the same interrupt as normal coin sounds.
+PollCoinSound:
+    jsr $6de0.l
+    tst.b PendingCoins
+    beq.s CoinPollDone
+    tst.b $60052
+    beq.s SendCoinSound
+    move.w GameState,d0
+    cmpi.w #3,d0              ; demo and rankings leave on a credit
+    bls.s CoinPollDone
+    cmpi.w #6,d0
+    beq.s CheckMenuSound
+    ; The title runs its timer out even with credits. Only defer a
+    ; last-moment coin if the reset would interrupt the FM chime.
+    cmpi.w #5,d0
+    bne.s SendCoinSound
+    tst.w $60860
+    bne.s SendCoinSound
+    cmpi.w #15,$60864
+    bls.s CoinPollDone
+    bra.s SendCoinSound
+CheckMenuSound:
+    tst.w MenuOpen
+    beq.s CoinPollDone
+    tst.w DemoDelay
+    bne.s CoinPollDone
+    tst.b $6090a
+    beq.s CoinPollDone
+SendCoinSound:
+    move.b #$84,d0
+    jsr $56c6.l
+    subq.b #1,PendingCoins
+    bne.s SendCoinSound
+CoinPollDone:
+    jmp $bd3e.l
+
+ ; The spawn timer cannot separate three cars that are already on the
+ ; road when a rear hit drops player speed. $7990..$7A6A publishes
+ ; traffic from far to near. Check each group of three once, starting
+ ; with the nearest, so a correction can propagate forward in the pack.
+ ; At $4F0C relative speed is scaled by depth. If the first and third
+ ; depths are within a factor of two, the leader should pull away from
+ ; the car two places behind it. Keep cruise targets and lane logic intact.
+SpaceTraffic:
+    cmpi.w #3,d0
+    blo.s SpacingDone
+    cmpi.w #8,d0
+    bhi.s SpacingDone
+    lea $60940,a0
+    move.w d0,d2
+    lsl.w #2,d2
+    adda.w d2,a0
+    move.w d0,d2
+    subq.w #3,d2
+NextTrio:
+    movea.l -(a0),a1           ; closest to player
+    movea.l -8(a0),a2          ; farthest of these three
+    move.w $24(a2),d3
+    add.w d3,d3
+    cmp.w $24(a1),d3
+    blo.s TrioDone
+    move.w $28(a1),d3
+    addq.w #8,d3
+    cmpi.w #231,d3             ; fastest normal cruise from $4C74
+    ble.s CompareLeader
+    move.w #231,d3
+CompareLeader:
+    cmp.w $28(a2),d3
+    ble.s TrioDone
+    move.w d3,$28(a2)          ; $50BC eases back to cruise at two per tick
+TrioDone:
+    dbra d2,NextTrio
+SpacingDone:
+    cmpi.w #230,d1            ; preserve D0 count and D1 player speed
+    rts
+
+ ; At $C244 D2 holds half the stock speed limit. Use the same radius
+ ; penalty as Classic at full speed instead of penalizing the extra speed
+ ; a second time. The branch at $C24A consumes the subtraction flags.
+CornerSpeed:
+    cmpi.w #ClassicMax,$260068
+    bls.s StockPenalty
+    tst.w Mode
+    beq.s StockPenalty
+    cmpi.w #12,GameState
+    bne.s StockPenalty
+    tst.w $60b1a
+    bne.s StockPenalty
+    subi.w #ClassicMax,d2
+    rts
+StockPenalty:
+    sub.w $260068,d2
+    rts
+
+ ; $BF6E samples the sub CPU road profile. The ASR at $BF92 rounded
+ ; a residual -1..-63 to -1 even on straight pavement (e.g. -7 on
+ ; the beach), while +1..+63 went to zero. Ignore only that sub-unit
+ ; signal on live straights. Preserve real bend and fork lead-in.
+BendForce:
+    tst.w d0
+    beq.s NoBend
+    bpl.s BendSample
+    cmpi.w #-64,d0
+    ble.s BendSample
+    cmpi.w #1,$60b12
+    bne.s BendSample
+    cmpi.w #12,GameState
+    beq.s NoBend
+BendSample:
+    asr.w #6,d0
+    beq.s NoBend
+    cmpi.w #ClassicMax,$260068
+    bls.s NativeBend
+    tst.w Mode
+    beq.s NativeBend
+    cmpi.w #12,GameState
+    bne.s NativeBend
+    tst.w $60b1a
+    bne.s NativeBend
+    ; Reproduce both Classic integer truncations before scaling.
+    muls.w #ClassicMax,d0
+    divs.w $2a(a5),d0
+    add.w d0,d0
+    move.l a0,-(sp)
+    lea BendFraction,a0
+    bsr.s PerDistance
+    movea.l (sp)+,a0
+    jmp $bfa6.l
+NativeBend:
+    clr.w BendFraction
+    muls.w $260068,d0
+    divs.w $2a(a5),d0
+    add.w d0,d0
+    jmp $bfa6.l
+NoBend:
+    moveq #0,d0
+    clr.w BendFraction
+    rts
+
+ ; D0 = signed Classic step. A0 selects one of two independent signed
+ ; remainders. Divide only the extra travel, preserving the full 32-bit
+ ; product so even steep transitions cannot overflow a word. With an
+ ; unchanged direction, accumulated error stays under one lateral unit.
+PerDistance:
+    move.l d1,-(sp)
+    ; The build supplies the full-speed gain as 1 + GripExtra/ClassicMax.
+    ; Ease down to stock with actual speed when braking or accelerating.
+    moveq #GripExtra,d1
+    cmpi.w #UnlimitedMax,$260068
+    bhs.s GripReady
+    move.w $260068,d1
+    subi.w #ClassicMax,d1
+GripReady:
+    muls.w d0,d1
+    move.l d2,-(sp)
+    move.w (a0),d2
+    ext.l d2
+    add.l d2,d1
+    move.l (sp)+,d2
+    divs.w #ClassicMax,d1
+    add.w d1,d0
+    swap d1
+    move.w d1,(a0)
+    move.l (sp)+,d1
+    rts

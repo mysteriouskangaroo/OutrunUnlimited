@@ -1,0 +1,351 @@
+{
+  "setting": "src/outrun-unlimited/asm/top-speed.txt",
+  "trial_changed_files": [
+    "top-speed.txt"
+  ],
+  "source_only": {
+    "294": {
+      "settings": {
+        "top_kmh": 294,
+        "classic_kmh": 293,
+        "final_drive": 1554,
+        "extra_grip": 1,
+        "score_words": 21
+      },
+      "checks": [
+        "2E2D",
+        "E810",
+        "1C81",
+        "A0D6",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    },
+    "333": {
+      "settings": {
+        "top_kmh": 333,
+        "classic_kmh": 293,
+        "final_drive": 1372,
+        "extra_grip": 40,
+        "score_words": 21
+      },
+      "checks": [
+        "2E2D",
+        "E810",
+        "FAA1",
+        "4C24",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    },
+    "335": {
+      "settings": {
+        "top_kmh": 335,
+        "classic_kmh": 293,
+        "final_drive": 1364,
+        "extra_grip": 42,
+        "score_words": 21
+      },
+      "checks": [
+        "2E2D",
+        "E810",
+        "0E6D",
+        "D8EC",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    },
+    "336": {
+      "settings": {
+        "top_kmh": 336,
+        "classic_kmh": 293,
+        "final_drive": 1360,
+        "extra_grip": 43,
+        "score_words": 22
+      },
+      "checks": [
+        "47BA",
+        "963D",
+        "5960",
+        "8CB3",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    },
+    "346": {
+      "settings": {
+        "top_kmh": 346,
+        "classic_kmh": 293,
+        "final_drive": 1320,
+        "extra_grip": 53,
+        "score_words": 22
+      },
+      "checks": [
+        "47BA",
+        "963D",
+        "7754",
+        "8CB3",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    },
+    "420": {
+      "settings": {
+        "top_kmh": 420,
+        "classic_kmh": 293,
+        "final_drive": 1088,
+        "extra_grip": 127,
+        "score_words": 27
+      },
+      "checks": [
+        "47BA",
+        "963D",
+        "1904",
+        "8967",
+        "620A",
+        "75C3",
+        "6AEB",
+        "10FB"
+      ]
+    }
+  },
+  "mame": "0.256W (unknown)",
+  "default": {
+    "source": "f8e6d42f3d2fc2ddc983f7b10604a9c9aa6d41aebf24f9a8047be5f5a29c7c80",
+    "archive": "d29d33eece7f7f2544f733fd6adb6ccd017a4c51dab9d71c76be9f9ceb337fee",
+    "speed": {
+      "top_kmh": 333,
+      "classic_kmh": 293,
+      "final_drive": 1372,
+      "extra_grip": 40,
+      "score_words": 21
+    },
+    "checks": [
+      "2E2D",
+      "E810",
+      "FAA1",
+      "4C24",
+      "620A",
+      "75C3",
+      "6AEB",
+      "10FB"
+    ],
+    "mame": "smoke passed",
+    "top_speed": [
+      "steering\tmaximum\t333\tratio\t1372\tawards\t16",
+      "PASS top_speed"
+    ],
+    "menu": [
+      "PASS menu\t100 still frames, 5 / 15 lit stops, radio"
+    ],
+    "max_error_units": {
+      "steering": 0.8839590443686007,
+      "outward_force": 0.7303754266211604
+    },
+    "lateral_cases": {
+      "grip": [
+        "steering\tbend\t12\t45\t-1\t333\t205\t-409",
+        "steering\tbend\t12\t45\t1\t333\t-177\t382",
+        "steering\tbend\t12\t61\t-1\t333\t272\t-300",
+        "steering\tbend\t12\t61\t1\t333\t-245\t273",
+        "steering\tbend\t12\t121\t-1\t333\t273\t-163",
+        "steering\tbend\t12\t121\t1\t333\t-246\t136",
+        "steering\tbend\t12\t316\t-1\t333\t273\t-55",
+        "steering\tbend\t12\t316\t1\t333\t-246\t28",
+        "steering\tbend\t96\t45\t-1\t333\t1636\t-3273",
+        "steering\tbend\t96\t45\t1\t333\t-1419\t3055",
+        "steering\tbend\t96\t61\t-1\t333\t2182\t-2400",
+        "steering\tbend\t96\t61\t1\t333\t-1964\t2182",
+        "steering\tbend\t96\t121\t-1\t333\t2182\t-1310",
+        "steering\tbend\t96\t121\t1\t333\t-1964\t1091",
+        "steering\tbend\t96\t316\t-1\t333\t2183\t-436",
+        "steering\tbend\t96\t316\t1\t333\t-1964\t218",
+        "PASS grip"
+      ],
+      "grip_classic": [
+        "steering\tbend\t12\t45\t-1\t293\t180\t-360",
+        "steering\tbend\t12\t45\t1\t293\t-156\t336",
+        "steering\tbend\t12\t61\t-1\t293\t240\t-264",
+        "steering\tbend\t12\t61\t1\t293\t-216\t240",
+        "steering\tbend\t12\t121\t-1\t293\t240\t-144",
+        "steering\tbend\t12\t121\t1\t293\t-216\t120",
+        "steering\tbend\t12\t316\t-1\t293\t240\t-48",
+        "steering\tbend\t12\t316\t1\t293\t-216\t24",
+        "steering\tbend\t96\t45\t-1\t293\t1440\t-2880",
+        "steering\tbend\t96\t45\t1\t293\t-1248\t2688",
+        "steering\tbend\t96\t61\t-1\t293\t1920\t-2112",
+        "steering\tbend\t96\t61\t1\t293\t-1728\t1920",
+        "steering\tbend\t96\t121\t-1\t293\t1920\t-1152",
+        "steering\tbend\t96\t121\t1\t293\t-1728\t960",
+        "steering\tbend\t96\t316\t-1\t293\t1920\t-384",
+        "steering\tbend\t96\t316\t1\t293\t-1728\t192",
+        "PASS grip_classic"
+      ],
+      "straight": [
+        "steering\tneutral\t774\tnegative samples\t164\t52\t69\t36",
+        "PASS straight"
+      ],
+      "straight_classic": [
+        "steering\tneutral\t802\tnegative samples\t182\t55\t78\t40",
+        "PASS straight_classic"
+      ]
+    },
+    "timing": [
+      {
+        "mode": "original",
+        "scenario": "drive",
+        "missed_slots": 0,
+        "sent": 3909,
+        "received": 3909,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 76000.8
+      },
+      {
+        "mode": "classic",
+        "scenario": "drive",
+        "missed_slots": 0,
+        "sent": 3951,
+        "received": 3951,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 75749.8
+      },
+      {
+        "mode": "unlimited",
+        "scenario": "drive",
+        "missed_slots": 1,
+        "sent": 3920,
+        "received": 3920,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 79795.6
+      },
+      {
+        "mode": "original",
+        "scenario": "tour",
+        "missed_slots": 9,
+        "sent": 10947,
+        "received": 10947,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 189023.6
+      },
+      {
+        "mode": "classic",
+        "scenario": "tour",
+        "missed_slots": 9,
+        "sent": 10659,
+        "received": 10659,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 117604.8
+      },
+      {
+        "mode": "unlimited",
+        "scenario": "tour",
+        "missed_slots": 27,
+        "sent": 32991,
+        "received": 32991,
+        "late_main": 0,
+        "late_sub": 0,
+        "queue_wait_us": 220210.0
+      }
+    ],
+    "game_cases_passed": 36,
+    "traffic_cases_passed": 8,
+    "curves_cases_passed": 2,
+    "billboard_cases_passed": 2
+  },
+  "trial": {
+    "source": "62c7c547893892ca22f9b0aa8d9e77ee7b0a4970f70e5c80193c883e5a78f3da",
+    "archive": "d52ccee3fb36e5bd6d03dc7f12385281a0334b3dbf35efd9d30671759000be8c",
+    "speed": {
+      "top_kmh": 346,
+      "classic_kmh": 293,
+      "final_drive": 1320,
+      "extra_grip": 53,
+      "score_words": 22
+    },
+    "checks": [
+      "47BA",
+      "963D",
+      "7754",
+      "8CB3",
+      "620A",
+      "75C3",
+      "6AEB",
+      "10FB"
+    ],
+    "mame": "smoke passed",
+    "top_speed": [
+      "steering\tmaximum\t346\tratio\t1320\tawards\t16",
+      "PASS top_speed"
+    ],
+    "menu": [
+      "PASS menu\t100 still frames, 5 / 15 lit stops, radio"
+    ],
+    "max_error_units": {
+      "steering": 0.7815699658703071,
+      "outward_force": 0.7542662116040956
+    },
+    "lateral_cases": {
+      "grip": [
+        "steering\tbend\t12\t45\t-1\t346\t213\t-425",
+        "steering\tbend\t12\t45\t1\t346\t-185\t397",
+        "steering\tbend\t12\t61\t-1\t346\t284\t-311",
+        "steering\tbend\t12\t61\t1\t346\t-255\t283",
+        "steering\tbend\t12\t121\t-1\t346\t283\t-170",
+        "steering\tbend\t12\t121\t1\t346\t-255\t142",
+        "steering\tbend\t12\t316\t-1\t346\t283\t-57",
+        "steering\tbend\t12\t316\t1\t346\t-255\t29",
+        "steering\tbend\t96\t45\t-1\t346\t1700\t-3401",
+        "steering\tbend\t96\t45\t1\t346\t-1474\t3174",
+        "steering\tbend\t96\t61\t-1\t346\t2268\t-2494",
+        "steering\tbend\t96\t61\t1\t346\t-2041\t2267",
+        "steering\tbend\t96\t121\t-1\t346\t2268\t-1360",
+        "steering\tbend\t96\t121\t1\t346\t-2040\t1134",
+        "steering\tbend\t96\t316\t-1\t346\t2267\t-454",
+        "steering\tbend\t96\t316\t1\t346\t-2040\t227",
+        "PASS grip"
+      ],
+      "grip_classic": [
+        "steering\tbend\t12\t45\t-1\t293\t180\t-360",
+        "steering\tbend\t12\t45\t1\t293\t-156\t336",
+        "steering\tbend\t12\t61\t-1\t293\t240\t-264",
+        "steering\tbend\t12\t61\t1\t293\t-216\t240",
+        "steering\tbend\t12\t121\t-1\t293\t240\t-144",
+        "steering\tbend\t12\t121\t1\t293\t-216\t120",
+        "steering\tbend\t12\t316\t-1\t293\t240\t-48",
+        "steering\tbend\t12\t316\t1\t293\t-216\t24",
+        "steering\tbend\t96\t45\t-1\t293\t1440\t-2880",
+        "steering\tbend\t96\t45\t1\t293\t-1248\t2688",
+        "steering\tbend\t96\t61\t-1\t293\t1920\t-2112",
+        "steering\tbend\t96\t61\t1\t293\t-1728\t1920",
+        "steering\tbend\t96\t121\t-1\t293\t1920\t-1152",
+        "steering\tbend\t96\t121\t1\t293\t-1728\t960",
+        "steering\tbend\t96\t316\t-1\t293\t1920\t-384",
+        "steering\tbend\t96\t316\t1\t293\t-1728\t192",
+        "PASS grip_classic"
+      ],
+      "straight": [
+        "steering\tneutral\t767\tnegative samples\t163\t52\t67\t35",
+        "PASS straight"
+      ],
+      "straight_classic": [
+        "steering\tneutral\t802\tnegative samples\t182\t55\t78\t40",
+        "PASS straight_classic"
+      ]
+    }
+  }
+}

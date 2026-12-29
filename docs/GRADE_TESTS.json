@@ -4,7 +4,7 @@
     {
       "scenario": "grade",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "grade\t1\t60\t710\t576\t18",
         "profile\t1\t0\t0\t0\t576\t18",
@@ -74,7 +74,7 @@
         "profile\t13\t144\t5\t0\t576\t18",
         "grade\t14\t35\t14280\t576\t18",
         "profile\t14\t12\t0\t111\t576\t18",
-        "profile\t14\t123\t4\t0\t576\t18",
+        "profile\t14\t121\t4\t0\t576\t18",
         "grade\t15\t50\t14922\t576\t18",
         "profile\t15\t12\t0\t2\t576\t18",
         "grade totals\t3\t3\ttrue\ttrue",

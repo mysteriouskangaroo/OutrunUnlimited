@@ -18,7 +18,7 @@ def verified_package():
     for tree in ("originals", "outrun-unlimited"):
         require(package(tree) == builds[tree], "rebuild or retest " + tree)
     for report, count in (("game-tests.json", 36), ("extended-tests.json", 8),
-                          ("traffic-tests.json", 5)):
+                          ("traffic-tests.json", 8)):
         data = json.loads((OUT.parent / report).read_text())
         require(data["status"] == "passed" and len(data["cases"]) == count, report)
         require(all(row["archive"] == builds[row["tree"]]["archive"]

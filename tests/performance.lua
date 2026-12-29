@@ -1,7 +1,7 @@
 -- Stock-clock tests. All deadlines are emulated, independent of host speed.
-local mode,scenario=...
+local mode,scenario,top,driveRatio=...
 local unlimited=mode=="unlimited"
-local limit=unlimited and 333 or 293
+local limit=unlimited and top or 293
 local m=manager.machine
 local cpu,sub,z=m.devices[":maincpu"],m.devices[":subcpu"],m.devices[":soundcpu"]
 local mem,sm=cpu.spaces.program,sub.spaces.program
@@ -285,7 +285,7 @@ local function tour(t)
  w(0x260050,s==0 and -width or (s>=8 or left) and width or -width)
  w(0x260068,limit) w(0x26079c,limit)
  if s==0 and (age<=160 or waiting) then
-  w(0x260786,31) w(0x260780,unlimited and 0x55c or 0x66c)
+  w(0x260786,31) w(0x260780,unlimited and driveRatio or 0x66c)
   mem:write_u32(0x260782,(unlimited and 241 or 252)*65536)
  end
  w(0x60b58,0) w(0x60860,0x60)

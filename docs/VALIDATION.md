@@ -1,5 +1,142 @@
 # OutRun Unlimited verification
 
+## Build-time speed calibration
+
+The [speed report](SPEED.json) records the current 333 km/h build and
+an isolated 346 km/h trial. Only the value in
+`src/outrun-unlimited/asm/top-speed.txt` changes between settings.
+The build reads it before either CPU is assembled, generates speed.inc
+for both passes and records the settings in verification.json. The tests
+use the same setting and independently measure the applied speed and
+lateral movement. Fixed traffic comparisons retain the reviewed speed
+windows.
+
+The original gear conversion at 6904 multiplies 239 whole revs by
+6800 and discards eight low bits before swapping words and shifting
+right four. The numerator for the divide at 6924 is therefore
+`floor(239 * 6800 / 256) * 4096`. For a requested integer speed V,
+divide that numerator by `ceil(V * 512 / 9)` and round down. This
+selects the largest gear divisor that reaches V at 239 whole revs.
+Skipping the initial truncation would select 1321 at 346 km/h, one
+too high. The build checks both 238 and 239 revs.
+
+For each lateral component, the build encodes V minus 293 in MOVEQ at
+3F1D8. At the limit, PerDistance uses that number as the numerator of
+the extra grip fraction over 293. Below the limit, it uses the actual
+excess speed, with the same signed carry. The positive signed byte
+allows 1 through 127 extra km/h. The drive setting, cap compare, cap
+store, grip immediate and menu digits are checked in the assembled image.
+
+At BE4E the scoring code uses the integer speed divided by 16. The 21
+words at BF3E end just before executable code at BF68. Above 335 the LEA
+at BE58 points to a longer table at 3F400. The build checks every reachable
+entry against the original awards, repeating the last BCD word 1250
+above index 20. The top-speed test holds the starting road position,
+suppresses traffic hits, uses pedal and gear inputs, and checks the
+live final drive and 16 writes at BE64 at full speed.
+
+Both packages reached the requested speed and passed the menu, scoring,
+16 paired bend and two centered-wheel tests in MAME. The 346 km/h trial
+used divisor 0528 and an extra 53/293 of each lateral step at full speed.
+Maximum accumulated error was under 0.782 units for steering and 0.755
+for outward force. The Classic observations matched across both builds.
+The six timing cases on the default package matched the preceding
+handling build for skipped sound service slots and byte counts. Neither
+CPU missed an update.
+
+Source-only builds also checked 294, 335, 336 and 420 km/h. These
+cover both encoding limits and the change in scoring tables. Only the
+333 and 346 settings received emulator checks in this comparison. The
+full gameplay and timing suites target 333. The faster trial is isolated
+from the regular local package and the installed MAME archive.
+
+## Handling, Free Play signs and traffic recovery
+
+The [previous report](FREEPLAY_TRAFFIC.json) covers the source builds,
+the local package, four handling cases, two curve comparisons, both
+sign tests, eight traffic cases, six timing scenarios and the 36 default
+gameplay cases. Older reports retain their original build identifiers.
+
+The [steering checks](#ranking-exit-and-steering) compare Classic at
+293 km/h with Unlimited at 333 km/h. For 16 short and long bend pairs,
+the greatest accumulated differences from the distance-scaled target
+were 0.884 lateral units for steering and 0.731 for outward force
+(rounded up). With a centered wheel, all 774 Unlimited and 802 Classic
+samples on the tested Stage 1 straights were free of unintended drift.
+
+Three right-side signs on the opening beach road share one new five-size
+sprite. The route table at E49C selects road 3C for slot zero. Following
+the pointers at E528 and the scenery field at offset 20 gives the list
+at 1DE3E. Only the event at 1DEB6 uses pattern 81 across the 15 playable
+roads. The change at 3BD04 preserves the offset, handler and neighboring
+objects. Sprite 06 was an unused duplicate of 09. It now points to 3F840,
+with the same collision bounds as 09 and a separate palette at index 6C.
+Sprite 09 and all other billboard placements remain intact.
+
+The 120 by 80 face occupies 5EC40-5FEFF. The smaller faces occupy
+3E748-3EE27, following the right-side beach sign. The 6,560 bytes fit
+in blank space on the same four graphics chips. Independent extraction
+confirmed that the two WHERES BEACH images match the prior build and
+that the remaining graphics bytes outside the four spans are unchanged.
+The Free Play test drives the normal scenery stream, positions the car
+on the right, suppresses traffic contacts and checks the three signs,
+five zoom descriptors, colors and collision bounds.
+
+The graphics region still contains about 19 KiB of aligned FF runs
+of at least 256 bytes, spread over four banks. The largest such run is
+4,980 bytes. Any future sign needs its own check for sprite references,
+bank boundaries, descriptors and palette use.
+
+### Timing on the previous handling package
+
+The six timing cases matched the reviewed input response and registered
+no late CPU updates. All 66,377 transmitted bytes reached the sound CPU
+in order, with a peak delivery time of 12.20 microseconds. The Unlimited
+drive missed one service opportunity at frame 77, up from zero in the
+reviewed drive. A second trace showed the two writes were 8.133 ms
+apart with the command queue empty and the car at 27 km/h. The drive
+peak was 8.528 ms. None of the 3,920 transmitted bytes were lost.
+
+The Unlimited tour missed 27 opportunities, down from 28. Command wait
+peaked at 220.2 ms during the Stage 9 fork, up from 123.1 ms. Two 8A
+commands entered the queue in update 6505, bringing it to five entries.
+The second left at 6518. Both runs passed the existing limits. These
+checks cover register writes and queue timing with host audio disabled.
+
+## Coin sound and mode selection
+
+The [coin sound report](COIN_SOUND.json) records the preceding build.
+The menu audio scenarios check both the opening coin and a second coin
+against the FM chip writes. The earlier build played only two of the 14
+channel 7 key-ons before reset. In both mode tests each coin now produces
+14 key-ons spanning 25 video frames. Host audio was disabled.
+
+In that coin sound build the IRQ4 window grew by 4.6 microseconds at its peak in both modes.
+The timing runs recorded the same input response as the reviewed build,
+no late updates and no additional missed sound slots.
+
+## WHERES BEACH signs
+
+The [billboard report](BILLBOARDS.json) records the preceding graphics build.
+The source-only rebuild matched both CPU images for each tree. The MAME
+smoke test, six timing checks, 36 gameplay cases and dedicated sign test
+passed. The sign test stages patterns 17 and 33 together, checks their
+original offsets and collision bounds, then adjusts depth and spacing to
+capture both faces. It checks all five sizes per side and the live palette.
+This is a scripted rendering check. The installed ZIP and earlier extended
+test results below describe the earlier traffic revision.
+
+All addresses are hexadecimal. The build scans 230 scenery patterns and
+two fixed object lists. Left-side patterns 17 and 18 use sprite 23.
+Right-side pattern 33 uses sprite 2A with a new size table at 3F800-3F831.
+Both use palette 50. The two faces occupy 60000-61747 and 3D000-3E747
+in the logical sprite region. An independent comparison of the repacked
+graphics against the supplied archive found no changes outside those ranges.
+The source art is in src/outrun-unlimited/asm/wheres.pixels. The three most
+distant sizes simplify the text to strokes.
+
+## Reference reports
+
 The [original report](INITIAL_VALIDATION.json), [variation report](VARIATION_BUILD.json)
 and [scenario observations](GAME_TESTS.json) identify the tested source and
 packages. Local builds write fresh reports under the tree's build directory.
@@ -14,23 +151,23 @@ fill and stack/reset pairs. Variation assembly has fixed hook locations,
 word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
-3D800-3FFFF contains FF fill. Helpers and text use 3D800-3EFA7 inclusive,
-6,056 bytes. All four main devices change. None of the sub devices change.
+3D800-3FFFF contains FF fill. Helpers and text use 3D800-3F207 inclusive,
+6,664 bytes. All four main devices change. None of the sub devices change.
 The sound program in epr-10187.88 uses its existing 32 KiB socket.
 Source-only builds assemble and verify a 24-byte Z80 overlay. Local
 packaging checks the original handlers and free space before applying
 the overlay to a temporary copy. The immutable source stays untouched.
 
-The final service table in main is 6766 008E 185D 695D 620A 75C3 6AEB 10FB.
+The current service table in main is 2E2D E810 FAA1 4C24 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
-all merged-set members, directories and non-program contents. MAME's stock
-file identity warnings are expected for the five changed program chips.
+the merged archive layout and every unrelated file. MAME reports identity
+warnings for the five changed program chips and four sprite chips.
 The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 97, with one sub path anchor each plus
+has 27 main anchors, the variation 117, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -68,12 +205,24 @@ A stale brake flag can keep posting 8B while traffic samples remain active.
 MenuSound clears 260774, marks the skid stopped at 26077C and zeros the
 engine and traffic packet at 60900-60907. It pauses IRQ2 delivery via
 6090A and calls the original 5748 routine once. This toggles bit 0 of
-140005 through the port shadow and clears the sound queue. The opening
-coin chime can be cut short. Credit accounting still runs normally.
+140005 through the port shadow and clears the sound queue. In the prior
+build this reset interrupted the recently started coin effect.
+
+IRQ4 calls PollCoinSound at 7D22. The native switch handler at 6DE0
+increments 607C2 at 6E78 once per physical coin before applying pricing.
+The counter follows the palette save area and clears at cold boot.
+After both slots have been processed, a partial payment still sounds
+immediately. Service credits and free play do not increment the counter.
+When a credit will open the menu, the counter survives the sound reset.
+The title page normally finishes its countdown, so its coins sound
+immediately except during the last 15 ticks. IRQ4 resumes at BD3E
+and returns to the regular service input poll at 7D2A.
 
 After five existing blank ticks MenuReady enables delivery and queues
 A4 once. Sending it immediately after reset can lose the cue during Z80
-initialization. The jump at B3A6 skips the old radio sound commands and
+initialization. Once the menu is visible and 6090A is enabled, IRQ4
+queues one 84 per pending coin through 56C6. IRQ2 delivers it through
+the ordinary packet stream. The jump at B3A6 skips the old radio sound commands and
 keeps the surf playing. B410 ends the surf and 843C restores engine volume
 during game startup.
 
@@ -173,7 +322,7 @@ Rounding the accumulated loss gives 2.53 per tick, 15% above 2.2.
 The native 6458 comparison still bounds the loss by the engine deficit.
 Braking retains its original limit of eight. Classic retains two and eight.
 
-The Unlimited final drive uses 055C hex and the 16.16 speed ceiling is
+The default Unlimited final drive uses 055C hex and the 16.16 speed ceiling is
 014D0000 hex. At 239 whole revs the conversion gives 333 km/h. Matching
 the ratio to the cap avoids a surplus of revs that would delay grass
 deceleration at full throttle.
@@ -206,8 +355,67 @@ of at least 180 km/h and G completed gates, the gap between attempts in
 updates is 36 - G + floor(max(333 - V, 0) / 4). A divided fork adds
 eight updates while only one arm is visible. Below 180 the counter
 resets. A blocked spawn consumes its opportunity. The additional live
-ceiling is 3 + floor((V - 160) / 32). Slowing down leaves cars already
-in play alone. The routines need no additional persistent RAM.
+ceiling is 3 + floor((V - 160) / 32). Ordinary braking leaves existing
+cars in play.
+
+### Recovery after contact
+
+A collision can reduce the player's speed below that of existing traffic.
+The depth update at 4F0C uses relative speed, so distant cars can linger
+near depth one. The old timer could allocate a second car beside one of
+these as the player accelerated. In the stage 2 two-hit replay the car
+in slot 84 and a fresh car in slot 83 both occupied depth one by frame
+600. Three cars reached depth 64 or closer together at frame 1,052.
+
+The call at 5188 preserves the speed store to 26079C. TrafficHit at
+3EFA8 restarts a 180-update countdown in byte 6073F after a live
+Unlimited traffic impact. ResetTraffic clears it on mode confirmation.
+RecoverTraffic at 3EFD8 keeps clearing the spawn interval below 230 km/h.
+While slow with at least three cars, it can release the farthest car if
+it is receding at depth one or two. This uses the same state changes
+as the no-points exit at 5202. The routine reads the first entry in the
+depth-sorted list at 60940 and checks the traffic handler before release.
+
+At or above 230 km/h, the first 45 updates block all new cars. Through
+update 120, at most one existing car can be present before adding a
+second. Through update 180, at most two can be present. A car at depth
+eight or less blocks another arrival during either refill period. The
+normal speed, checkpoint and DIP limits still apply. Falling below 230
+pauses the countdown. A second impact restarts it. These limits control
+new allocations and leave nearby cars moving normally.
+
+Two MAME cases seed the first split and hold a line in stage 2. They
+adjust only the lateral collision comparison to select one or two hits.
+Traffic and acceleration run under game control after the checkpoint.
+Both runs reach 141 km/h after contact. At most two cars are at depth
+64 or closer from the first hit through two seconds after recovery.
+In the two-hit run, the first new car after the second hit arrives at
+frame 826 instead of 576, and full pacing resumes at frame 961.
+These cases also require subsequent spawns and speed above 300 km/h.
+
+### Spacing cars already in play
+
+After a rear impact, faster traffic can pull away from the player and
+catch up to slower cars, even with no new arrivals. During recovery only,
+3EFD8 calls SpaceTraffic at 3F0CC. It walks the previous depth-sorted
+list at 60940 in groups of three, starting with the group nearest the
+player. When the nearest depth is at most twice the farthest, the car
+farthest ahead gets a minimum speed of the nearest car's speed plus
+8 km/h, capped at the usual maximum cruise speed of 231. The rule
+only raises speed. The normal speed adjustment at 50BC eases the car
+back to its cruise target. The spacing pass leaves positions, lane
+targets and the existing spawn timer alone.
+
+The three-car replay seeds depths 476, 355 and 255 in adjacent lanes,
+then triggers a single rear impact and lets the game control the cars.
+The smallest nearest-to-farthest depth ratio while all three were at
+depth 32 or greater rose from 1.31 to 1.81. The test rejects ratios at
+or below 1.5 in that replay. It cannot guarantee an open lane in every
+situation. An earlier experiment also applied the rule before a hit and
+reduced the opening drive's five-car coverage to 234 frames. Limiting
+it to recovery restored 254 frames with the original 250-frame minimum.
+
+### Forks and lane changes
 
 A hidden car previously skipped movement at 4E58 while staying allocated.
 Meanwhile the display list counted fewer cars, so the controller could
@@ -232,7 +440,7 @@ clearance checks. Actual lane changes depend on spacing and speed.
 StockLane at 3EF1E inlines the original signed speed correction of up
 to two units per update for Classic and demos.
 
-The [traffic checks](TRAFFIC_TESTS.json) run 520 lane and 155 spawn cases
+The [previous traffic checks](FREEPLAY_TRAFFIC.json) ran 520 lane and 155 spawn cases
 per mode. Three additional runs seed a steering line, speed and timer,
 suppress traffic hits and skip the middle of each road. The game controls
 the traffic records, checkpoints and all 14 forks. The two fixed speeds
@@ -267,7 +475,7 @@ independent of the next asset slot. At 88FC the road rejoins, the
 coordinate system changes and phase 8 resumes normal handling. The
 five scripted endings also start with road control 5 at 8A04, after
 which 8A4E takes the game out of live play. Those paths are excluded.
-The speed register, grip, collision coordinates and steering are unchanged.
+The inside-line calculation leaves speed, grip, collision coordinates and steering alone.
 
 The previous distance calculation counted the separation between roads
 as part of the line through a turn. With the road center at 770, the
@@ -442,13 +650,35 @@ Credits are still polled. Menu entry gives the road generator five ticks
 to leave the screen before revealing the blue page. Verify the two extra
 port writes and raster timing on a board.
 
-C280 receives the signed steering displacement after the original speed
-and curve adjustments. Live Unlimited with both wheels on pavement adds
-one sixth of that displacement. Signed remainders carry in 6060A.
-The carry clears on a zero command, off-road contact, mode confirmation
-or stock steering. Road curvature, road width and collision movement
-remain separate. The steering test reads D0 on entry and at the actual
-position write, with wheel input and seeded speed, position and contact.
+The two road profile samples read at BF6E sometimes differ slightly even
+on straight roads. The arithmetic shift at BF92 rounded -7 to -1 and
++7 to zero. At speed the former caused a two-unit pull to the right.
+BendForce at 3F150 treats -63 through -1 as zero only on live straight
+roads (60B12 equals 1, state 12) in both modes. Larger changes and bend
+entries still reach the original shift. The centered-wheel test uses the
+real road generator and clears collisions. It resets the driving line
+each frame and samples lateral contributions before road width adjustment.
+It observed 164 small negative samples in Unlimited and 182 in Classic,
+including stretches at positions 279-349, 683-789 and 1064-1119.
+
+With both wheels on pavement, live Unlimited uses Classic steering
+through 293 km/h. Above that, CornerSpeed at 3F11E limits the speed
+operand at C244 to 293 for the tight-turn penalty. BendForce computes
+the Classic outward step at 293, preserving integer truncation before
+doubling. C280 supplies the filtered steering step to ApplySteering.
+Each step gains its signed product with (speed - 293) divided by 293.
+PerDistance at 3F1D6 carries the signed remainders separately in 6060A
+(steering) and 607C4 (outward force). Each clears on its zero or stock
+path. Neither calculation changes the speed register or road progress.
+
+The steering test compares D0 on entry and at the position write.
+The paired grip test supplies controlled profile samples, steering and
+speeds. After eight settling updates it totals both displacements over
+12 or 96 updates on radii 45, 61, 121 and 316 in both directions.
+It compares each Unlimited total with the Classic total times the
+configured speed divided by 293.
+This tests the response per distance under steady inputs. At full speed
+there is still about 12% less time to react in Unlimited.
 
 ## Unlimited course replay
 
@@ -553,14 +783,14 @@ display still reaches zero and the original exit sentinel is preserved.
 The gameplay countdown and checkpoint awards, including Unlimited's
 saturation at 99, retain their previous behavior.
 
-## Local MAME 0.256 results
+## Earlier MAME 0.256 results
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
 selection. The local suite covers 36 gameplay cases and six timing runs.
 The [extended cases](EXTENDED_TESTS.json) compare complete fork bends
 and long-play radio behavior. One grade case and two curve comparisons
-plus five [traffic cases](TRAFFIC_TESTS.json) bring the total to 58
+plus seven [traffic cases](TRAFFIC_TESTS.json) bring the total to 60
 emulator scenarios.
 
 | Case | Observation and limits |
@@ -568,7 +798,7 @@ emulator scenarios.
 | Live HUD, both modes | Checked SCORE, 99,999,999, the two clear cells and RACE for 416 frames per mode. Sampled all 45 mark pixels for all 16 seeded counts in Unlimited. Checked Classic route tiles, two live gates and the final Unlimited count in separate scenarios. |
 | Scenery | Compared all decoded foreground and background rows in seven pages per stage with the active tile RAM. Observed both page selectors in all 14 forks from each side, plus four Classic forks. Also reviewed screenshots after each Unlimited transition with the split scrolling normally and the middle of each leg skipped. |
 | Mode menu | Compared 100 consecutive frames to a reference before steering. Verified the 293 and 333 speed labels, counted five and fifteen bright stops, switched the arrows and confirmed entry to the radio. |
-| Menu sound, both choices | Inserted a coin with the brake flag set and active PCM voices, including a run with 8A and 96 added to the sound queue. Checked for stray voices every visible menu frame, both surf channels after startup, one A4 through radio, and restored engine volume and active PCM during driving. These checks read registers with host audio disabled. |
+| Menu sound, both choices | Inserted a coin with the brake flag set and active PCM voices, including a run with 8A and 96 added to the sound queue. Checked one 84 and 14 channel 7 key-ons per coin, the credit count, no stray PCM voices on visible menu frames, both surf channels after startup, one A4 through radio, and restored engine volume and active PCM during driving. These checks read registers with host audio disabled. |
 | Attract, two runs | Seeded distinct leading scores. Observed Classic, Unlimited, title, Classic and Unlimited. Checked the heading and all eight top-score digits. Inserted a coin on each type of page in separate runs, chose the opposite mode and compared both full tables. |
 | Title | The attract test checks nine colored text cells during the title and their removal on return to driving. Inspected the oval placement in MAME. |
 | Course, four runs | Checked the Classic car and original map dispatcher. Unlimited stopped at stage 9 with 56% of the course covered and stage 6 with 39% during a fork. The final-stage fixture reached the trophy at 100% after 210 ticks. Checked car coordinates, poses, trail cells, unconnected space and entry to ranking. |
@@ -580,7 +810,7 @@ emulator scenarios.
 | Stage marks | Inserted a partial score, then seeded all counts from 0 to 15. Checked all three pixels of every mark, including seven simultaneous four-stroke badges. Verified both headings in attract, a completed Unlimited record and the Classic route bytes. |
 | Fork speed, two runs | Checked both arms in both modes. At 278 km/h and radius 61, the road increment at 26006C matched the signed integer calculation including the extra quarter on positive gains. The inside line advanced farther on both bends. Also checked a negative X sample on an ordinary curve. |
 | Finish, three runs | Seeded the last road, frame totals, previous gate and countdown. Traced each bonus award through the actual packed-decimal score addition, separately from driving points. Classic paid 399 tenths and saved 3:31.80. Unlimited paid 391 and saved 10:52.90. These matched the frozen RACE clocks. The zero case paid nothing. FINAL LAP lasted 1,042, 1,026 and 244 frames respectively. |
-| Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:12.33 and 0:15.88, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.08 and 0:15.81 on successive entries in row 1. |
+| Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:12.33 and 0:15.88, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.08 and 0:15.98 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
 | Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
 | Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 333 to 282. On pavement they gained 10 and 12 respectively over 30 frames at full throttle with no further drop. |
@@ -607,7 +837,7 @@ cabinet output safety at the original clocks. Hardware clearance remains open.
 
 ## Local MAME installation
 
-The 333 km/h build passed the MAME smoke check as a ZIP. All 163 entries
+The traffic recovery build passed the MAME smoke check as a ZIP. All 163 entries
 matched the tested package. The installed `outrun.zip` passed the CRC check
 and matched the smoke-tested ZIP byte for byte. Its SHA-256 is
-`0d6b9c16f16ccfe05062ed1a28b68c24b32150d2d8a0e362960598cbfd6bc357`.
+`d34def232a2060d9ba31f1da2b489dafca86710a3e0f4881a8383d3bf740db73`.

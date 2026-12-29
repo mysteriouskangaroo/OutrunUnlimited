@@ -4,7 +4,7 @@
     {
       "scenario": "traffic_260",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "traffic\troad\t1\tmean\t2.40\tpeak\t3",
         "traffic\troad\t2\tmean\t3.62\tpeak\t4",
@@ -28,7 +28,7 @@
     {
       "scenario": "traffic_333",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "traffic\troad\t1\tmean\t2.42\tpeak\t3",
         "traffic\troad\t2\tmean\t2.20\tpeak\t3",
@@ -52,7 +52,7 @@
     {
       "scenario": "traffic_245",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "traffic\troad\t1\tmean\t2.24\tpeak\t3",
         "traffic\troad\t2\tmean\t3.90\tpeak\t4",
@@ -76,7 +76,7 @@
     {
       "scenario": "traffic_rules",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "traffic\ttraffic_rules\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
         "PASS traffic_rules"
@@ -85,10 +85,28 @@
     {
       "scenario": "traffic_rules_classic",
       "tree": "outrun-unlimited",
-      "archive": "efc464dd17e54476cac8859da773f43389b1fac61a4c5f47018b653737165371",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
       "observations": [
         "traffic\ttraffic_rules_classic\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
         "PASS traffic_rules_classic"
+      ]
+    },
+    {
+      "scenario": "traffic_hit1",
+      "tree": "outrun-unlimited",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
+      "observations": [
+        "traffic\ttraffic_hit1\thits\t1\tlowest hit speed\t141\tpeak close\t2\tfirst refill\t460\trecovery ended\t617\tnormal spawns\t11",
+        "PASS traffic_hit1"
+      ]
+    },
+    {
+      "scenario": "traffic_hit2",
+      "tree": "outrun-unlimited",
+      "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97",
+      "observations": [
+        "traffic\ttraffic_hit2\thits\t2\tlowest hit speed\t141\tpeak close\t2\tfirst refill\t826\trecovery ended\t961\tnormal spawns\t6",
+        "PASS traffic_hit2"
       ]
     }
   ]

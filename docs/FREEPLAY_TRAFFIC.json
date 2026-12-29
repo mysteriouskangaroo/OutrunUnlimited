@@ -1,0 +1,653 @@
+{
+  "verification": {
+    "status": "passed",
+    "tree": "outrun-unlimited",
+    "source": "150af54a4b641647a17a720556fad055315f25e9845637034d37b7f3f7e4a622",
+    "checks": [
+      "2E2D",
+      "E810",
+      "74D7",
+      "5B78",
+      "620A",
+      "75C3",
+      "6AEB",
+      "10FB"
+    ],
+    "chips": {
+      "epr-10380b.133": "9b0b9a13b3e51b1e1283a5ba9f46b41140f65f7e1a4c22372199e9c6622ae6bd",
+      "epr-10382b.118": "7a95618883ce5b6e937fcd6f0b1eeabd0ddb74322808037e786c42dac53ca2ac",
+      "epr-10381b.132": "13b36735c6040e14385317beb0ef40a28cc1f03be95ef486851c8fde031f1d50",
+      "epr-10383b.117": "8edc2e5e3f09f468d4c24c122832f096f1a897b700eb338626bb3485d9210354",
+      "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
+      "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
+      "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
+      "epr-10330a.57": "b0be5c0e86c17bf033586eab22d3df261cede2a1370aca92ed12fc71e13411b6"
+    },
+    "bytes_per_chip": 65536,
+    "vectors": "passed",
+    "mame": "smoke passed",
+    "deployment": "held for hardware and gameplay review",
+    "replay_overlay": "bb6435db0956646c1285c88591cdba0ff4f14d4ef3f88ac59ea04c3f1a58540c",
+    "billboards": [
+      "0b28727e069cbb3bc48c41c69a50fd73c78d876259d8328674038380103e7731",
+      "417faee744343ac2749937db72ade4633ece7fce744c772cfb9660ccdd93acbb",
+      "862e5120ee7ee59591a4a6df2217eec66037d4046d9423d1718c9f7c0f9cb96a",
+      "f5d0ce5a748db5de57d0a8018db4fb6ccd6636aac1bbf53bb74264abae6c63b9"
+    ],
+    "graphics": {
+      "mpr-10371.9": "8dccdac67c5c4abce9c137f8abad26d9b47fef251786c26493e1a3d08b81ad20",
+      "mpr-10373.10": "48f763ddb986772247399c3dc35f141334cf079d762117c8624bc81fee262c56",
+      "mpr-10375.11": "8c7dfbda2e3efb98de17585afe01e634e3c37f12414146a8203581a50f2cb02f",
+      "mpr-10377.12": "d8935b526998269d458012b5807a29d0759c65f6fe1ac2ea3114cab4e0494946"
+    },
+    "sound": {
+      "name": "epr-10187.88",
+      "size": 32768,
+      "sha256": "56765eb7be6a0e2c5b51f7cbe08c2342b686487a80d67132910240c4721961cd"
+    },
+    "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c"
+  },
+  "billboard_test": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "billboards",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "PASS billboards - both shoulders, five zoom levels each, palette and collision extents"
+        ]
+      },
+      {
+        "scenario": "freeplay",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "PASS freeplay - three right-side boards on the first road, all sizes, palette and collision bounds"
+        ]
+      }
+    ]
+  },
+  "mame": "0.256W (unknown)",
+  "builds": {
+    "originals": {
+      "archive": "b87d186541f83109332ae40ed3516e1f21490cbf947425e0e983810ea6b3c27e",
+      "source": "9a6cdf5ce2579694d1a7f6ea12cddf1bf72a87aad05f3d027f32d7abc56667ea"
+    },
+    "outrun-unlimited": {
+      "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+      "source": "150af54a4b641647a17a720556fad055315f25e9845637034d37b7f3f7e4a622"
+    }
+  },
+  "checks": {
+    "source_only_cpu_matches_both_trees": true,
+    "graphics_unchanged_outside_sign_ranges": true,
+    "timing_cases_passed": 6,
+    "game_cases_passed": 36,
+    "unmodified_coast_art": true
+  },
+  "menu_audio": [
+    {
+      "scenario": "menu_audio",
+      "tree": "outrun-unlimited",
+      "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+      "observations": [
+        "audio\tmenu_audio\tbefore coin\t8\t1\t63",
+        "audio\tmenu_audio\tcoin\t1\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio\tcoin\t2\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio\tdriving\t12\t63\t0\t8",
+        "PASS menu_audio"
+      ]
+    },
+    {
+      "scenario": "menu_audio_classic",
+      "tree": "outrun-unlimited",
+      "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+      "observations": [
+        "audio\tmenu_audio_classic\tbefore coin\t6\t1\t63",
+        "audio\tmenu_audio_classic\tcoin\t1\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio_classic\tcoin\t2\t14\tkey-ons\t25\tframes",
+        "audio\tmenu_audio_classic\tmenu frames\t282\tocean starts\t1",
+        "audio\tmenu_audio_classic\tdriving\t12\t63\t0\t11",
+        "PASS menu_audio_classic"
+      ]
+    }
+  ],
+  "timing": [
+    {
+      "mode": "original",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3909,
+        "received": 3909,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31280.4,
+        "sub_peak_us": 30723.4,
+        "irq4_window_peak_us": 413.8,
+        "command_wait_peak_us": 76000.8,
+        "audio_gap_peak_us": 8526.6,
+        "delivery_peak_us": 12.15
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3909,
+        "received": 3909,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31280.4,
+        "sub_peak_us": 30723.4,
+        "irq4_window_peak_us": 413.8,
+        "command_wait_peak_us": 76000.8,
+        "audio_gap_peak_us": 8526.6,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "classic",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3951,
+        "received": 3951,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31581.4,
+        "sub_peak_us": 30733.0,
+        "irq4_window_peak_us": 625.0,
+        "command_wait_peak_us": 75749.8,
+        "audio_gap_peak_us": 8526.6,
+        "delivery_peak_us": 12.15
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3951,
+        "received": 3951,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31574.4,
+        "sub_peak_us": 30733.0,
+        "irq4_window_peak_us": 620.4,
+        "command_wait_peak_us": 75758.2,
+        "audio_gap_peak_us": 8523.6,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "unlimited",
+      "scenario": "drive",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 1,
+        "sent": 3920,
+        "received": 3920,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31710.4,
+        "sub_peak_us": 30700.6,
+        "irq4_window_peak_us": 634.2,
+        "command_wait_peak_us": 79795.6,
+        "audio_gap_peak_us": 8527.6,
+        "delivery_peak_us": 12.15
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 0,
+        "sent": 3939,
+        "received": 3939,
+        "queue": 2,
+        "queued": 19,
+        "main_peak_us": 31704.4,
+        "sub_peak_us": 30741.0,
+        "irq4_window_peak_us": 629.6,
+        "command_wait_peak_us": 75735.6,
+        "audio_gap_peak_us": 8526.0,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "original",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10947,
+        "received": 10947,
+        "queue": 4,
+        "queued": 142,
+        "main_peak_us": 28923.8,
+        "sub_peak_us": 30681.2,
+        "irq4_window_peak_us": 11533.6,
+        "command_wait_peak_us": 189023.6,
+        "audio_gap_peak_us": 16651.0,
+        "delivery_peak_us": 12.15
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10947,
+        "received": 10947,
+        "queue": 4,
+        "queued": 142,
+        "main_peak_us": 28923.8,
+        "sub_peak_us": 30681.2,
+        "irq4_window_peak_us": 11533.6,
+        "command_wait_peak_us": 189023.6,
+        "audio_gap_peak_us": 16651.0,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "classic",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10659,
+        "received": 10659,
+        "queue": 3,
+        "queued": 73,
+        "main_peak_us": 29234.8,
+        "sub_peak_us": 30654.8,
+        "irq4_window_peak_us": 11727.6,
+        "command_wait_peak_us": 117604.8,
+        "audio_gap_peak_us": 16650.4,
+        "delivery_peak_us": 12.15
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 9,
+        "sent": 10659,
+        "received": 10659,
+        "queue": 3,
+        "queued": 73,
+        "main_peak_us": 29229.2,
+        "sub_peak_us": 30655.2,
+        "irq4_window_peak_us": 11723.0,
+        "command_wait_peak_us": 117611.4,
+        "audio_gap_peak_us": 16650.4,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    },
+    {
+      "mode": "unlimited",
+      "scenario": "tour",
+      "current": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 27,
+        "sent": 32991,
+        "received": 32991,
+        "queue": 5,
+        "queued": 658,
+        "main_peak_us": 29076.8,
+        "sub_peak_us": 30721.8,
+        "irq4_window_peak_us": 11762.2,
+        "command_wait_peak_us": 220213.2,
+        "audio_gap_peak_us": 16653.6,
+        "delivery_peak_us": 12.2
+      },
+      "reviewed": {
+        "main_late": 0,
+        "sub_late": 0,
+        "missed_slots": 28,
+        "sent": 32990,
+        "received": 32990,
+        "queue": 3,
+        "queued": 661,
+        "main_peak_us": 29070.8,
+        "sub_peak_us": 30655.4,
+        "irq4_window_peak_us": 11757.6,
+        "command_wait_peak_us": 123095.8,
+        "audio_gap_peak_us": 16651.6,
+        "delivery_peak_us": 12.15
+      },
+      "same_inputs": true
+    }
+  ],
+  "traffic": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "traffic_260",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\troad\t1\tmean\t2.40\tpeak\t3",
+          "traffic\troad\t2\tmean\t3.62\tpeak\t4",
+          "traffic\troad\t3\tmean\t3.60\tpeak\t4",
+          "traffic\troad\t4\tmean\t3.73\tpeak\t5",
+          "traffic\troad\t5\tmean\t4.22\tpeak\t5",
+          "traffic\troad\t6\tmean\t4.12\tpeak\t5",
+          "traffic\troad\t7\tmean\t4.27\tpeak\t6",
+          "traffic\troad\t8\tmean\t4.44\tpeak\t5",
+          "traffic\troad\t9\tmean\t5.22\tpeak\t6",
+          "traffic\troad\t10\tmean\t3.70\tpeak\t4",
+          "traffic\troad\t11\tmean\t5.55\tpeak\t6",
+          "traffic\troad\t12\tmean\t4.74\tpeak\t6",
+          "traffic\troad\t13\tmean\t5.22\tpeak\t6",
+          "traffic\troad\t14\tmean\t5.48\tpeak\t6",
+          "traffic\troad\t15\tmean\t4.90\tpeak\t6",
+          "traffic\tfinal five\t41\t4450\tmerges\t14\tlargest jump\t1\tvoluntary\t7\tlate\t0",
+          "PASS traffic_260"
+        ]
+      },
+      {
+        "scenario": "traffic_333",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\troad\t1\tmean\t2.42\tpeak\t3",
+          "traffic\troad\t2\tmean\t2.20\tpeak\t3",
+          "traffic\troad\t3\tmean\t3.24\tpeak\t4",
+          "traffic\troad\t4\tmean\t3.29\tpeak\t4",
+          "traffic\troad\t5\tmean\t2.88\tpeak\t3",
+          "traffic\troad\t6\tmean\t3.52\tpeak\t4",
+          "traffic\troad\t7\tmean\t3.49\tpeak\t5",
+          "traffic\troad\t8\tmean\t3.32\tpeak\t4",
+          "traffic\troad\t9\tmean\t3.78\tpeak\t4",
+          "traffic\troad\t10\tmean\t3.76\tpeak\t4",
+          "traffic\troad\t11\tmean\t4.50\tpeak\t6",
+          "traffic\troad\t12\tmean\t4.50\tpeak\t6",
+          "traffic\troad\t13\tmean\t4.69\tpeak\t6",
+          "traffic\troad\t14\tmean\t4.93\tpeak\t6",
+          "traffic\troad\t15\tmean\t5.00\tpeak\t7",
+          "traffic\tfinal five\t96\t4450\tmerges\t14\tlargest jump\t1\tvoluntary\t33\tlate\t0",
+          "PASS traffic_333"
+        ]
+      },
+      {
+        "scenario": "traffic_245",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\troad\t1\tmean\t2.24\tpeak\t3",
+          "traffic\troad\t2\tmean\t3.90\tpeak\t4",
+          "traffic\troad\t3\tmean\t3.03\tpeak\t4",
+          "traffic\troad\t4\tmean\t4.21\tpeak\t5",
+          "traffic\troad\t5\tmean\t3.00\tpeak\t3",
+          "traffic\troad\t6\tmean\t2.40\tpeak\t3",
+          "traffic\troad\t7\tmean\t4.43\tpeak\t6",
+          "traffic\troad\t8\tmean\t4.17\tpeak\t5",
+          "traffic\troad\t9\tmean\t3.37\tpeak\t4",
+          "traffic\troad\t10\tmean\t4.00\tpeak\t4",
+          "traffic\troad\t11\tmean\t4.35\tpeak\t6",
+          "traffic\troad\t12\tmean\t4.67\tpeak\t6",
+          "traffic\troad\t13\tmean\t4.78\tpeak\t7",
+          "traffic\troad\t14\tmean\t4.50\tpeak\t6",
+          "traffic\troad\t15\tmean\t5.14\tpeak\t7",
+          "traffic\tfinal five\t50\t4100\tmerges\t14\tlargest jump\t1\tvoluntary\t10\tlate\t0",
+          "PASS traffic_245"
+        ]
+      },
+      {
+        "scenario": "traffic_rules",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\ttraffic_rules\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
+          "PASS traffic_rules"
+        ]
+      },
+      {
+        "scenario": "traffic_rules_classic",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\ttraffic_rules_classic\tlane cases\t520\tincluding cruise samples\t480\tspawn cases\t155",
+          "PASS traffic_rules_classic"
+        ]
+      },
+      {
+        "scenario": "traffic_hit1",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\ttraffic_hit1\thits\t1\tlowest hit speed\t141\tpeak close\t2\tfirst refill\t460\trecovery ended\t617\tnormal spawns\t11",
+          "PASS traffic_hit1"
+        ]
+      },
+      {
+        "scenario": "traffic_hit2",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\ttraffic_hit2\thits\t2\tlowest hit speed\t141\tpeak close\t2\tfirst refill\t826\trecovery ended\t961\tnormal spawns\t6",
+          "PASS traffic_hit2"
+        ]
+      },
+      {
+        "scenario": "traffic_trio",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "traffic\ttraffic_trio\tobserved\t48\tminimum ratio\t1.8132780082988",
+          "PASS traffic_trio"
+        ]
+      }
+    ]
+  },
+  "freeplay": {
+    "road_lists_checked": 15,
+    "pattern_81_uses": [
+      [
+        1,
+        "0x1deb6"
+      ]
+    ],
+    "sprite_bytes": 6560,
+    "sprite_offsets_hex": [
+      "5EC40-5FEFF",
+      "3E748-3EE27"
+    ],
+    "potential_blank_runs_over_255_bytes": [
+      [
+        "0x1fa30",
+        1488
+      ],
+      [
+        "0x3ee28",
+        4568
+      ],
+      [
+        "0x5ff00",
+        256
+      ],
+      [
+        "0x7ec8c",
+        4980
+      ],
+      [
+        "0x9f854",
+        1964
+      ],
+      [
+        "0xbf224",
+        3548
+      ],
+      [
+        "0xdf81c",
+        2020
+      ],
+      [
+        "0xffde0",
+        544
+      ]
+    ],
+    "aligned_blank_bytes": 19368
+  },
+  "diagnostic": {
+    "drive": [
+      "detail\t74\t8516.0\t22188\t26\t0\t0",
+      "detail\t74\t4068.0\t22188\t26\t0\t0",
+      "detail\t74\t4067.5999999996\t22188\t26\t0\t0",
+      "detail\t75\t8516.4000000022\t22188\t27\t0\t0",
+      "detail\t75\t4067.5999999978\t22168\t27\t0\t0",
+      "detail\t75\t4067.4000000004\t22188\t27\t0\t0",
+      "detail\t76\t8517.5999999996\t22188\t27\t0\t0",
+      "detail\t76\t8133.4000000004\t22188\t27\t0\t0",
+      "detail\t77\t8517.0000000019\t22188\t28\t0\t0",
+      "detail\t77\t4067.9999999981\t22188\t28\t0\t0",
+      "detail\t77\t4068.5999999996\t22188\t28\t0\t0",
+      "detail\t78\t8522.4000000004\t22188\t28\t0\t0",
+      "detail\t78\t4065.6000000015\t22168\t28\t0\t0",
+      "detail\t78\t4062.4000000004\t22188\t28\t0\t0",
+      "detail\t79\t8516.5999999996\t22188\t29\t0\t0",
+      "detail\t79\t4067.3999999985\t22188\t29\t0\t0",
+      "detail\t79\t4067.0\t22188\t29\t0\t0"
+    ],
+    "tour": [
+      "consumer\t6491\t395552\t144\t103404.40000001",
+      "consumer\t6493\t395553\t144\t78212.399999991",
+      "producer\t6495\t395555\t139\t22306\tfork\t1",
+      "producer\t6495\t395556\t144\t22306\tfork\t2",
+      "consumer\t6496\t395554\t139\t127138.8",
+      "producer\t6497\t395557\t138\t22306\tfork\t2",
+      "producer\t6499\t395558\t139\t22306\tfork\t3",
+      "consumer\t6499\t395555\t139\t68194.200000003",
+      "producer\t6501\t395559\t139\t22306\tfork\t3",
+      "consumer\t6502\t395556\t144\t111811.0",
+      "producer\t6503\t395560\t144\t22306\tfork\t3",
+      "consumer\t6504\t395557\t138\t128846.19999999",
+      "producer\t6505\t395561\t138\t22306\tfork\t3",
+      "producer\t6505\t395562\t138\t22306\tfork\t4",
+      "consumer\t6507\t395558\t139\t141062.80000001",
+      "producer\t6509\t395563\t144\t22306\tfork\t4",
+      "consumer\t6510\t395559\t139\t154063.59999999",
+      "consumer\t6512\t395560\t144\t159571.2",
+      "producer\t6513\t395564\t144\t22306\tfork\t3",
+      "producer\t6515\t395565\t128\t22306\tfork\t4",
+      "consumer\t6515\t395561\t138\t174789.19999999",
+      "consumer\t6518\t395562\t138\t220213.2",
+      "producer\t6519\t395566\t144\t22306\tfork\t3",
+      "consumer\t6520\t395563\t144\t192888.40000001"
+    ]
+  },
+  "prior_trio_check": {
+    "archive": "1396927156d5b519cae294533744b08afc69af11a717625906a0ea5016aad284",
+    "observation": "traffic\ttraffic_trio\tobserved\t58\tminimum ratio\t1.3139534883721"
+  },
+  "curves-tests": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "curve_lines",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "bend\tcurve_lines\tsections\t154\tradii\t77\tshortest\t19",
+          "bend\tcurve_lines\tpavement checks\t440",
+          "bend\tcurve_lines\tinside ties at 40\t1",
+          "PASS curve_lines\t2010\tmatched ordinary and fork steps"
+        ]
+      },
+      {
+        "scenario": "curve_lines_classic",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "bend\tcurve_lines_classic\tsections\t154\tradii\t77\tshortest\t19",
+          "bend\tcurve_lines_classic\tpavement checks\t440",
+          "bend\tcurve_lines_classic\tinside ties at 40\t1",
+          "PASS curve_lines_classic\t2010\tmatched ordinary and fork steps"
+        ]
+      }
+    ]
+  },
+  "grip-tests": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "grip",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "steering\tbend\t12\t45\t-1\t333\t205\t-409",
+          "steering\tbend\t12\t45\t1\t333\t-177\t382",
+          "steering\tbend\t12\t61\t-1\t333\t272\t-300",
+          "steering\tbend\t12\t61\t1\t333\t-245\t273",
+          "steering\tbend\t12\t121\t-1\t333\t273\t-163",
+          "steering\tbend\t12\t121\t1\t333\t-246\t136",
+          "steering\tbend\t12\t316\t-1\t333\t273\t-55",
+          "steering\tbend\t12\t316\t1\t333\t-246\t28",
+          "steering\tbend\t96\t45\t-1\t333\t1636\t-3273",
+          "steering\tbend\t96\t45\t1\t333\t-1419\t3055",
+          "steering\tbend\t96\t61\t-1\t333\t2182\t-2400",
+          "steering\tbend\t96\t61\t1\t333\t-1964\t2182",
+          "steering\tbend\t96\t121\t-1\t333\t2182\t-1310",
+          "steering\tbend\t96\t121\t1\t333\t-1964\t1091",
+          "steering\tbend\t96\t316\t-1\t333\t2183\t-436",
+          "steering\tbend\t96\t316\t1\t333\t-1964\t218",
+          "PASS grip"
+        ]
+      },
+      {
+        "scenario": "grip_classic",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "steering\tbend\t12\t45\t-1\t293\t180\t-360",
+          "steering\tbend\t12\t45\t1\t293\t-156\t336",
+          "steering\tbend\t12\t61\t-1\t293\t240\t-264",
+          "steering\tbend\t12\t61\t1\t293\t-216\t240",
+          "steering\tbend\t12\t121\t-1\t293\t240\t-144",
+          "steering\tbend\t12\t121\t1\t293\t-216\t120",
+          "steering\tbend\t12\t316\t-1\t293\t240\t-48",
+          "steering\tbend\t12\t316\t1\t293\t-216\t24",
+          "steering\tbend\t96\t45\t-1\t293\t1440\t-2880",
+          "steering\tbend\t96\t45\t1\t293\t-1248\t2688",
+          "steering\tbend\t96\t61\t-1\t293\t1920\t-2112",
+          "steering\tbend\t96\t61\t1\t293\t-1728\t1920",
+          "steering\tbend\t96\t121\t-1\t293\t1920\t-1152",
+          "steering\tbend\t96\t121\t1\t293\t-1728\t960",
+          "steering\tbend\t96\t316\t-1\t293\t1920\t-384",
+          "steering\tbend\t96\t316\t1\t293\t-1728\t192",
+          "PASS grip_classic"
+        ]
+      },
+      {
+        "scenario": "straight",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "steering\tneutral\t774\tnegative samples\t164\t52\t69\t36",
+          "PASS straight"
+        ]
+      },
+      {
+        "scenario": "straight_classic",
+        "tree": "outrun-unlimited",
+        "archive": "a8469dd190027fb8bdd77874a14d09dc68ec530054d6313a7ee0f13c7ae61d3c",
+        "observations": [
+          "steering\tneutral\t802\tnegative samples\t182\t55\t78\t40",
+          "PASS straight_classic"
+        ]
+      }
+    ],
+    "max_error_units": [
+      0.8839590443686007,
+      0.7303754266211604
+    ]
+  }
+}

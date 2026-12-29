@@ -1,3 +1,4 @@
+local top,driveRatio=dofile("../speed.lua")
 local m=manager.machine
 local cpu=m.devices[":maincpu"]
 local mem=cpu.spaces.program
@@ -70,8 +71,8 @@ emu.register_frame_done(function()
  end
  if not long and age>=(n==2 and 320 or 100) and s==0 then w(0x260006,0x79d) end
  w(0x260050,s==0 and -width or (s>=8 or n%2==0) and width or -width)
- w(0x260068,333) w(0x26079c,333)
- w(0x260786,31) w(0x260780,0x55c)
+ w(0x260068,top) w(0x26079c,top)
+ w(0x260786,31) w(0x260780,driveRatio)
  mem:write_u32(0x260782,241*65536)
  w(0x60b58,0) w(0x60860,0x60)
  for i=r(0xf20a),r(0xf20a)+r(0xf20c)-1 do

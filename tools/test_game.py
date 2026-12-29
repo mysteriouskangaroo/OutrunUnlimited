@@ -24,6 +24,42 @@ def test_case(item):
 if __name__=='__main__':
     original='originals'
     mod='outrun-unlimited'
+    if sys.argv[1:] == ['--grip']:
+        report = Path('src', mod, 'build', 'grip-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        cases = [(mod,'grip',56), (mod,'grip_classic',56),
+                 (mod,'straight',95), (mod,'straight_classic',95),
+                 (mod,'top_speed',52)]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(test_case,cases))
+        require(len({r['archive'] for r in results}) == 1, 'archive changed during grip tests')
+        def bend_rows(case):
+            return [list(map(int, row.split()[2:])) for row in case['observations']
+                    if row.startswith('steering\tbend\t')]
+        speed = json.loads((report.parent/'verification.json').read_text())['speed']
+        top,base = speed['top_kmh'],speed['classic_kmh']
+        fast,stock = map(bend_rows,results[:2])
+        require(len(fast)==len(stock)==16, 'short and long bend samples')
+        peak = [0,0]
+        for u,c in zip(fast,stock,strict=True):
+            require(u[:3]==c[:3] and u[3]==top and c[3]==base, 'bend test settings')
+            # Each signed displacement carries its own fractional remainder.
+            for i in range(2):
+                error=abs(base*u[4+i]-top*c[4+i])
+                require(error<base, f'grip mismatch {u} versus {c}')
+                peak[i]=max(peak[i],error)
+        report.write_text(json.dumps({'status':'passed','cases':results,
+            'speed':speed,'max_error_units':[x/base for x in peak]},indent=2)+'\n')
+        print('Passed 16 bend pairs, both Stage 1 neutral steering runs and top-speed scoring')
+        sys.exit(0)
+    if sys.argv[1:] == ['--billboards']:
+        import billboards
+        report = Path('src', mod, 'build', 'billboard-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        billboards.validate_placements((report.parent/'main.bin').read_bytes())
+        results = [test_case((mod, 'billboards', 22)), test_case((mod, 'freeplay', 48))]
+        report.write_text(json.dumps({'status':'passed', 'cases':results},indent=2)+'\n')
+        sys.exit(0)
     if sys.argv[1:] in (['--grade'], ['--curves']):
         kind=sys.argv[1][2:]
         report=Path('src/outrun-unlimited/build',kind+'-tests.json')
@@ -39,7 +75,8 @@ if __name__=='__main__':
         report=Path('src/outrun-unlimited/build/traffic-tests.json')
         report.write_text('{"status":"incomplete"}')
         cases=[(mod,'traffic_'+v,420) for v in ('260','333','245')]
-        cases.extend([(mod,'traffic_rules',43),(mod,'traffic_rules_classic',43)])
+        cases.extend([(mod,'traffic_rules',43),(mod,'traffic_rules_classic',43),
+                      (mod,'traffic_hit1',65),(mod,'traffic_hit2',65),(mod,'traffic_trio',25)])
         with ThreadPoolExecutor(max_workers=3) as pool:
             results=list(pool.map(test_case,cases))
         require(len({r['archive'] for r in results})==1,"archive changed between cases")
@@ -71,7 +108,7 @@ if __name__=='__main__':
         report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
         print('Passed five complete bend comparisons and three full-length radio cases')
         sys.exit(0)
-    require(len(sys.argv)==1,"usage: python tools/test_game.py [--extended | --grade | --curves | --traffic]")
+    require(len(sys.argv)==1,"usage: python tools/test_game.py [--extended | --grade | --curves | --traffic | --billboards | --grip]")
     scenarios=[(mod,'radio',18),(mod,'hud',26),(mod,'hud_classic',26),
                (mod,'grass',36),(mod,'grass_classic',36),
                (mod,'menu_audio',21),(mod,'menu_audio_classic',21),

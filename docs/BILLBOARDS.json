@@ -1,0 +1,78 @@
+{
+  "verification": {
+    "status": "passed",
+    "tree": "outrun-unlimited",
+    "source": "73283e478e06262682314a040622902bb459b80b16d3f0e619783e374c8a88db",
+    "checks": [
+      "02F5",
+      "B90E",
+      "1073",
+      "DDA6",
+      "620A",
+      "75C3",
+      "6AEB",
+      "10FB"
+    ],
+    "chips": {
+      "epr-10380b.133": "e29341df4c5492ddfb5d7259b02a849a86f612d62e7686669bb1a85eb749f172",
+      "epr-10382b.118": "5b7c59bf94c73eb979c6d55098339c2ea37e55c5c39983519bc3f392102703fa",
+      "epr-10381b.132": "95f34932e4a7fcce5b6676b204af7f7898ccd5b966ff04842baa024d504ff622",
+      "epr-10383b.117": "474f272ae517495e8b25de3f2adc6b228ea5ababdbe55574446b6b0a44a32d6c",
+      "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
+      "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
+      "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
+      "epr-10330a.57": "b0be5c0e86c17bf033586eab22d3df261cede2a1370aca92ed12fc71e13411b6"
+    },
+    "bytes_per_chip": 65536,
+    "vectors": "passed",
+    "mame": "smoke passed",
+    "deployment": "held for hardware and gameplay review",
+    "replay_overlay": "bb6435db0956646c1285c88591cdba0ff4f14d4ef3f88ac59ea04c3f1a58540c",
+    "billboards": [
+      "0b28727e069cbb3bc48c41c69a50fd73c78d876259d8328674038380103e7731",
+      "417faee744343ac2749937db72ade4633ece7fce744c772cfb9660ccdd93acbb"
+    ],
+    "graphics": {
+      "mpr-10371.9": "9b76fce3e9445a7de88a65f7ef86bc7ba800bbd60087eca13a313497e922989c",
+      "mpr-10373.10": "2476277a7e7a290ca8bb8426b6f39fc29d42d5b6dab2f06fe0b0e8dc9ab7e1a0",
+      "mpr-10375.11": "e1b1ad63734513c47f4bc6d0424fa59a2ea27fa3d2fb1c6d36f93fb9905eb402",
+      "mpr-10377.12": "d2bbd1e1cad78506f497775103802dc2aef92ff78442945ae3eb5a450b0eac83"
+    },
+    "sound": {
+      "name": "epr-10187.88",
+      "size": 32768,
+      "sha256": "56765eb7be6a0e2c5b51f7cbe08c2342b686487a80d67132910240c4721961cd"
+    },
+    "archive": "8e9e88ec9f4a0a2aa50c4cee5ba632e2f016710d6e55843b719341f34f2af1d9"
+  },
+  "billboard_test": {
+    "status": "passed",
+    "cases": [
+      {
+        "scenario": "billboards",
+        "tree": "outrun-unlimited",
+        "archive": "8e9e88ec9f4a0a2aa50c4cee5ba632e2f016710d6e55843b719341f34f2af1d9",
+        "observations": [
+          "PASS billboards - both shoulders, five zoom levels each, palette and collision extents"
+        ]
+      }
+    ]
+  },
+  "mame": "0.256W (unknown)",
+  "builds": {
+    "originals": {
+      "archive": "b87d186541f83109332ae40ed3516e1f21490cbf947425e0e983810ea6b3c27e",
+      "source": "9a6cdf5ce2579694d1a7f6ea12cddf1bf72a87aad05f3d027f32d7abc56667ea"
+    },
+    "outrun-unlimited": {
+      "archive": "8e9e88ec9f4a0a2aa50c4cee5ba632e2f016710d6e55843b719341f34f2af1d9",
+      "source": "73283e478e06262682314a040622902bb459b80b16d3f0e619783e374c8a88db"
+    }
+  },
+  "checks": {
+    "source_only_cpu_matches_both_trees": true,
+    "graphics_unchanged_outside_sign_ranges": true,
+    "timing_cases_passed": 6,
+    "game_cases_passed": 36
+  }
+}

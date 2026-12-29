@@ -1,34 +1,43 @@
 # OutRun Unlimited
 
 A source-built extension for the unencrypted Out Run Rev B arcade board.
-The local MAME candidate changes the four main CPU EPROMs and the 32 KiB
-sound program EPROM (`epr-10187.88`). All five fit their existing sockets.
-The sub CPU, music data, PCM samples, road and graphics are unchanged.
+The local MAME candidate changes four main CPU chips, the 32 KiB sound
+program and four sprite chips. All retain their original capacities.
+The sub CPU, music data, PCM samples and road data are unchanged.
+
+Classic and Unlimited share the **WHERES BEACH** roadside signs. The
+arrows point toward the road and the lettering reads left to right on
+both shoulders. Stage 1 has three **Free Play Bar Arcade** boards on the
+right along the beach. Both designs use existing roadside locations and
+retain the original collision bounds.
 
 ## Play
 
 Double-click `Start-Mame.bat` in the project root or run it from Command Prompt.
 In PowerShell, run `.\Start-Mame.ps1`. Both launch the verified local package
 and leave the installed MAME archive alone. MAME
-will report five changed program checksums against the original set.
+will report five program and four sprite checksum differences from the original set.
 
 Insert a coin. Steer left for **Classic** or right for **Unlimited**.
 The static blue screen shows an example five-stage route under Classic
 and all 15 stops under Unlimited. The arrows mark your choice. Press Start
 once to choose the mode, then steer and press Start again on the original
-music screen. The driving sounds stop when the menu opens. Ocean waves
-play through mode selection and continue onto the music screen.
+music screen. The menu stops the driving sounds before playing the
+opening coin chime. The waves continue from mode selection through the
+music screen. Further coins sound as usual.
 
 | Mode | Stages | Measured top speed | Ranking |
 | --- | --- | --- | --- |
 | Classic | Five stages with the original branching | 293 km/h | Classic scores |
 | Unlimited | All 15, top to bottom within each row | 333 km/h | Unlimited scores |
 
-The **better grip** setting in Unlimited increases steering response by
-16.7% over Classic at every speed on pavement. This gives about 9.8%
-more steering response than the previous Unlimited setting. The original
-steering adjustments for speed and curvature still apply. Without
-braking, Unlimited loses speed on grass 26.5% faster than Classic.
+On pavement, Unlimited uses Classic steering through 293 km/h. Above that
+speed, it keeps the tight-turn penalty at the Classic maximum and scales
+both steering and outward drift with distance traveled. At 333 km/h
+the car covers 13.65% more road per update, leaving about 12% less time
+to take the same bend. Both modes ignore tiny road offsets that used to
+pull the car right on straights. Without braking, Unlimited loses speed
+on grass 26.5% faster than Classic.
 
 Classic and Unlimited both reward an inside line with **25% more of the
 original cornering bonus**. A line that earned 4.6% more distance per
@@ -39,9 +48,12 @@ larger advantage. The gain stops increasing at the last position with
 both tires on pavement. Cutting across the grass still costs speed.
 
 Unlimited adds traffic more often as you pick up speed and clear gates.
-Slowing down gives you room to recover. Cars taking the other road at a
-fork leave the race instead of reappearing together at the merge. Later in
-the race, cars can change lanes more often while still in the distance.
+After a bump, new cars hold back until you reach 230 km/h. Traffic then
+returns gradually over six seconds at speed. During recovery, the lead
+car in a tight group of three can pull ahead to open a gap. Another hit
+restarts recovery. Cars taking the other road at a fork leave the race
+instead of reappearing together at the merge. Later in the race, cars can change
+lanes more often while still in the distance.
 They can finish a move already in progress close to you. Classic retains
 the original traffic rules.
 
@@ -91,6 +103,25 @@ your progress toward the trophy across all 15 stages. Each stage counts
 equally, and only a completed run shows 100%. Classic keeps the
 original branching course map.
 
+## Changing Unlimited top speed
+
+Edit the single number in [top-speed.txt](src/outrun-unlimited/asm/top-speed.txt)
+and run `./build.ps1 -SkipDeployment`. The default is **333 km/h**.
+The build calculates the final drive, speed limit, menu label and full-speed
+grip before assembly. Classic stays at 293 km/h. For a 346 km/h playtest,
+for example, both steering and outward drift use 346/293 at full speed.
+The game blends back to Classic handling as speed falls to 293.
+
+The build accepts whole speeds from 294 through 420 km/h. These are the
+encoding limits. Each new setting still needs testing. Above 335, the
+original top scoring band continues through the new maximum. Traffic
+pacing retains its existing 333 km/h reference.
+
+Run `python tools/test_game.py --grip` to check the new speed, scoring,
+short and long turns and centered steering, then `./Start-Mame.ps1` to
+drive the local package. The regular test suite below checks timing,
+including sound service and controller response.
+
 ## Rebuild and check
 
 The current workstation is set up. For a fresh Windows checkout, use Python
@@ -103,10 +134,15 @@ contains the program reconstruction. Do not rerun bootstrap over it.
 ./build.ps1 -Tree originals
 ./build.ps1 -SkipDeployment
 python tools/test_game.py
+python tools/test_game.py --billboards
 ./Start-Mame.ps1
 ```
 
-The local test command runs six [timing checks](docs/PERFORMANCE.md)
+The separate `--billboards` test stages both WHERES BEACH signs, then
+drives past the three Free Play signs on Stage 1. It checks all five
+zoom levels. See the [sign, traffic and handling checks](docs/FREEPLAY_TRAFFIC.json).
+
+The default test command runs six [timing checks](docs/PERFORMANCE.md)
 and 36 gameplay cases. To repeat the timing checks alone, run
 `python tools/test_performance.py`. Keep both verified build archives
 available. Inspect the [reference results](docs/PERFORMANCE.json) for
@@ -118,10 +154,14 @@ real game time with host sound output disabled. Run
 transitions, including the height change near the end of stage 2.
 `python tools/test_game.py --curves` compares 4,020 road increments
 across both modes, including all 154 curved sections, both fork bends
-and 880 checks around the pavement edge. Run
+and 880 checks around the pavement edge.
+`python tools/test_game.py --grip` compares short and long turns at both
+top speeds, checks scoring after a full-throttle launch and tests for
+drift on Stage 1 with the wheel centered. Run
 `python tools/test_game.py --traffic` for the lane and spawn rules in
-both modes, plus three Unlimited runs through all 14 forks. The installer
-requires a passing traffic report for the current archive.
+both modes, three Unlimited runs through all 14 forks, two Stage 2
+collision replays and a three-car spacing test after a rear impact.
+The installer requires a passing traffic report for the current archive.
 
 To install after testing, run
 `python tools/install_mame.py "C:\games\mame\MAME 0.158 ROMs"`.

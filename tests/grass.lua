@@ -14,6 +14,7 @@ local gas=m.ioport.ports[":ADC.1"].fields["P1 Pedal 1"]
 local gear=port.fields["Gear Shift"]
 local brake=m.ioport.ports[":ADC.2"].fields["P1 Pedal 2"]
 local f,entry,exitSpeed,last=0,0,0,0
+local ticks,loss,carry=0,0,0
 local case=classic and "grass_classic" or "grass"
 -- Start frame, duration, lateral offset, expected wheel contact, pedal.
 local runs={{940,12,-270,3,"low"},{1650,40,-270,3,"high"},
@@ -67,7 +68,7 @@ emu.register_frame_done(function()
      print("grass",pedal,"entry",entry,"exit",exitSpeed,"revs",r(0x260782))
      assert(exitSpeed<entry and speed<=last,"no speed refund")
      if pedal=="high" then
-      assert(exitSpeed==entry-(classic and 40 or 51),"sustained drag")
+      assert(exitSpeed==entry-(classic and 40 or 61),"sustained drag")
       if not classic then assert(entry==top) end
      end
     elseif pedal=="coast" or pedal=="brake" then
@@ -90,5 +91,28 @@ emu.register_frame_done(function()
  end
  w(0x260050,x)
  last=speed
- if f==1940 then print("PASS "..case) m:exit() end
+ if f==1940 then
+  if classic then print("PASS "..case) m:exit() return end
+  brake:set_value(0)
+ end
+ -- Keep the engine deficit large for 56 more updates. Exercise both
+ -- the ordinary fourth unit (tick 14) and signed byte wrap (tick 28).
+ -- The preceding runs drive and recover without this speed fixture.
+ if f>=1980 then
+  local frac=mem:read_i8(0x60739)
+  if frac~=carry then
+   assert(contact==3 and (speed==top-3 or speed==top-4),"grass step")
+   ticks=ticks+1
+   loss=loss+top-speed
+   assert(loss==math.floor((759*ticks+125)/250),"grass loss "..ticks)
+   assert(frac==759*ticks-250*loss,"grass fraction "..ticks)
+   carry=frac
+   if ticks==56 then
+    print("grass","sustained ticks",ticks,"loss",loss,"carry",carry)
+    print("PASS "..case) m:exit() return
+   end
+  end
+  w(0x260050,-width-270)
+  w(0x260068,top) w(0x26079c,top)
+ end
 end)

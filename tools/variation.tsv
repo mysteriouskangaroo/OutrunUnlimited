@@ -12,7 +12,7 @@ main 3dade ReturnToPavement Invert 6904 through 692A with the current ratio. Mat
 main 3db16 CheckFinish After ordinal 14, dispatch to ending index 0 from slot 32.
 main 3db4e SelectDestination Preserve the side flag but override the asset preview slot.
 main 3dbec AdvanceStage Use bounded rows, reload the path on same-row moves and publish a legal map prefix.
-main 3dca0 AddTime Clamp a carry past 99 on long runs.
+main 3dca0 AddTime Route both game modes to the packed three-digit checkpoint addition.
 main 3dcb6 TableHeading Identify the active mode on the ranking screen.
 main 3dcee CurvePosition Mirror only negative X on split phases 1 to 7 before the normal signed curve distance calculation.
 main 3dd16 CaptureSplit Latch the completed ordinal and frame stamp only when the checkpoint object posts 60B62.
@@ -22,8 +22,8 @@ main 3dd92 ShowRecordTime Format native unsigned cumulative frames with the same
 main 3ddb2 DrawClock Convert unsigned ticks into elapsed hundredths with the exact video ratio of 104800/62937 and write text digits.
 main 3de08 InitClocks Set up stacked LAP and RACE clocks in the original two-row HUD before GO.
 main 3de42 FinishClocks Freeze the last lap and countdown before reload. Mark all 15 gates complete only for an Unlimited finish.
-main 3dec6 BonusFraction Use the saved countdown digit with Rev B whole seconds. Resume the original BCD conversion at 9AF6.
-main 3ded4 AwardTenth Pay 100000 per positive tenth and keep the zero frame without paying it.
+main 3dec6 BonusFraction Combine the saved phase with all three BCD seconds digits at FinishSeconds.
+main 3ded4 AwardTenth Enter the bounded bonus tally. Keep the zero frame without paying it.
 main 3dee8 ClearFinalLap Remove the final split with the bonus panel. Preserve both HUD times through the ending.
 main 3df0a MenuSound Clear the frozen brake latch and motor packet. Stop IRQ2 delivery during the stock sound CPU restart.
 main 3df30 RadioReady Leave the ocean playing and consume the mode confirmation before radio input.
@@ -53,7 +53,7 @@ main 3e938 RestoreBadgeColors Return three text pens and two sprite pens when th
 main 3e970 DrawBadges Share the route tile pens and dash palette between the live stage indicator and score rows.
 main 3ea28 DrivingBadge At 110CFA count completed gates through the finish. Keep HUD priority on cells without overlay strokes.
 main 3ea96 DrawBadge Draw one badge from 0 to 15 in A4. Place partial marks in the display list at A1 with D4 and D6 as origin.
-main 3ebe6 GrassDrag Average 2.53 per unbraked Unlimited grass tick. Signed carry at 60739 clears with the contact word on pavement.
+main 3ebe6 GrassDrag Average 3.036 per unbraked Unlimited grass tick. Signed carry in units of 1/250 at 60739 clears with the contact word on pavement.
 main 3ec3a ArmRadio Set the frame deadline for the selected song. Account for the two preceding startup commands.
 main 3ec7a RaceRadio After object processing, enqueue the matching replay cue on a free FIFO while state 12 remains active.
 main 3ecc8 ForkLine Mirror the right branch. For both bends subtract the road center offset before 6AE0 applies the direction.
@@ -83,8 +83,16 @@ main 3f09c CheckMenuSound Wait for the menu to open, the five blank ticks to exp
 main 3f0b4 SendCoinSound Enqueue one native 84 per physical coin through 56C6. BD3E returns to the normal service poll.
 main 3f0cc SpaceTraffic Only during Unlimited collision recovery, use the previous far-to-near list at 60940. Return condition flags for the 230 km/h recovery gate.
 main 3f11e CornerSpeed At C244 clamp only the speed used for the tight-bend penalty to 293 in live Unlimited on pavement. Preserve flags for C24A.
-main 3f150 BendForce Suppress sub-unit road profile noise on live straights before ASR. Scale the Classic lateral force on paved bends above 293, using carry 607C4.
-main 3f1d6 PerDistance Use the precomputed upper gain at the speed cap or actual excess speed below it. Carry the signed remainder after division by 293. A0 selects steering or outward force.
+main 3f150 BendForce Suppress sub-unit road profile noise on live straights before ASR. On paved Unlimited bends above 293, scale the Classic outward force by actual speed over 293 with signed carry 607C4.
+main 3f1d6 PerDistance Use the precomputed upper gain at the speed cap or actual excess speed below it. Divide both products by 293. A0 selects steering carry 6060A or outward force carry 607C4.
 main 3f0e8 NextTrio Compare the first and third cars in overlapping groups, nearest group first. Give the leader a speed advantage when their depth ratio falls to two.
 main 07a6a PublishTraffic Store D5 at 60B30. The pointers filled by 79CC and 79EE feed the next Unlimited spacing pass and the native sound mixer.
-main 03d20 ChooseSceneryPalette Copy the pattern palette to the object. Only entry 3BD04 in pattern 81 uses 6C with the dedicated Free Play artwork at 3F840.
+main 03d20 ChooseSceneryPalette Copy the pattern palette to the object. Stage 1 patterns 81 and 72 select palette 6C with the Free Play artwork at 3F840. Other roads retain the original sprite 09 and palette 34.
+main 3f440 FerrariAngle Only attract state 1 uses the prior angle in 3A(A5) to reject small reversals around 18 and 30. Preserve grade and raw wheel input.
+main 3f48e StartSeconds Invalidate the IRQ4 display cache at 607C6. Expand the DIP-selected initial seconds to a word at 60860.
+main 3f4a4 CheckpointSeconds Propagate BCD carry to hundreds and publish the whole saturated value with one word write.
+main 3f4ca TickSeconds Borrow into hundreds on x00. Preserve the full zero-second interval and the flags used at B578.
+main 3f4e8 ShowSeconds Redraw both rows of the three digits at 1100BC only if 60860 changed. Clear only leading zeroes.
+main 3f548 FinishSeconds Build 0 to 9999 binary tenths from 60860 and 60612 and resume at 9B1E.
+main 3f576 PaySeconds Use stock awards below 60 seconds. Post a single 10 million BCD award per 100 tenths above the threshold.
+main 3f5a8 DrawBonusSeconds Format up to 999.9 seconds at 110642. Clear the high digit on the way down to 99.9.

@@ -173,7 +173,7 @@ NativeLimit:
  ; Track contact at the powertrain tick, including one wheel on dirt.
  ; The first paved tick has the new ratio in D1, revs in D2, pedal in D0.
 WasOffRoad equ $60738         ; high byte of the contact word after the score table
-GrassFraction equ $60739         ; low byte, signed hundredths of unbraked grass loss
+GrassFraction equ $60739         ; low byte, signed 1/250ths of unbraked grass loss
 ShiftFrame:
     tst.w $60b1a
     beq.s OnPavement
@@ -395,13 +395,8 @@ NativeNumber:
     move.w Row,d0
     rts
 AddTime:
-    abcd -(a1),-(a0)
-    bcc.s SetTraffic
-    tst.w Mode
-    beq.s SetTraffic
-    move.b #$99,(a0)
-SetTraffic:
-    jmp $846e.l
+    jmp CheckpointSeconds
+    dcb.b $3dcb6-*,$ff
 TableHeading:
     lea ClassicHeading(pc),a0
     tst.w Mode
@@ -589,22 +584,13 @@ SaveFraction:
     movem.l (sp)+,d0-d2/a0
     rts
 
- ; $9ab8. D0 holds the remaining BCD seconds read at $9aaa. Bypass the
- ; sum of five unrelated lap phases. Rejoin the original conversion and
- ; display with exactly one decimal digit in the low byte.
+ ; Keep the existing entry points fixed as the countdown grows.
 BonusFraction:
-    lsl.w #8,d0
-    or.w BonusDigit,d0
-    jmp $9af6.l
-
- ; $9a2c. The loop draws zero before subtracting to its -1 sentinel.
- ; Keep the zero frame and pay only positive tenths, 100,000 each.
+    jmp FinishSeconds
+    dcb.b $3ded4-*,$ff
 AwardTenth:
-    tst.w $60bda
-    beq.s DrawRemaining
-    jsr $9a8a.l
-DrawRemaining:
-    jmp $9b7c.l
+    jmp PaySeconds
+    dcb.b $3dee8-*,$ff
 
  ; $9a64 also runs on subsequent ticks. Clear the caption once with
  ; the bonus text. Both upper-right clocks remain frozen until the map.
@@ -1560,8 +1546,8 @@ DashOffsets:
     dc.b -3,9,-1,9,1,9,3,9, -4,12,-2,12,0,12,2,12,4,12
 
  ; $6448..$6458 limits deceleration toward the engine speed in D2.
- ; Unlimited loses 2.53 per full unbraked tick (2.2 x 1.15). Carry signed
- ; hundredths in [-50,49] to round the accumulated loss to the nearest unit.
+ ; Unlimited loses 2.53 x 1.20 = 3 + 9/250 per unbraked tick.
+ ; Carry the nearest-unit rounding error in [-125,124].
  ; Only count ticks where the motor calls for at least the normal loss.
  ; Never force a larger loss than the deficit D4. Leave braking at 8.
 GrassDrag:
@@ -1569,7 +1555,7 @@ GrassDrag:
     tst.l $260778
     beq.s CheckGrass
     asl.w #2,d5
-    jmp $6458.l
+    bra.s DragDone
 CheckGrass:
     tst.w Mode
     beq.s DragDone
@@ -1577,12 +1563,15 @@ CheckGrass:
     beq.s DragDone
     cmpi.w #12,GameState
     bne.s DragDone
+    addq.w #1,d5
     cmp.w d5,d4
     blt.s DragDone
-    addi.b #53,GrassFraction
-    cmpi.b #50,GrassFraction
+    addi.b #9,GrassFraction
+    bvs.s ExtraGrassLoss     ; 128..133 wrapped the signed byte
+    cmpi.b #125,GrassFraction
     blt.s DragDone
-    subi.b #100,GrassFraction
+ExtraGrassLoss:
+    subi.b #250,GrassFraction
     addq.w #1,d5
 DragDone:
     jmp $6458.l
@@ -2137,7 +2126,7 @@ NoBend:
  ; unchanged direction, accumulated error stays under one lateral unit.
 PerDistance:
     move.l d1,-(sp)
-    ; The build supplies the full-speed gain as 1 + GripExtra/ClassicMax.
+    ; Use the same excess speed for the wheel and the road profile.
     ; Ease down to stock with actual speed when braking or accelerating.
     moveq #GripExtra,d1
     cmpi.w #UnlimitedMax,$260068
@@ -2151,6 +2140,8 @@ GripReady:
     ext.l d2
     add.l d2,d1
     move.l (sp)+,d2
+    ; Both components must scale by V/293. The separate carries
+    ; preserve the balance of the 293 km/h turn over equal distance.
     divs.w #ClassicMax,d1
     add.w d1,d0
     swap d1

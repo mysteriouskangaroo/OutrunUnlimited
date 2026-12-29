@@ -18,16 +18,27 @@ def test_case(item):
     run_mame(out,case,seconds)
     require(digest(package.read_bytes())==info['archive'],'package changed during test')
     log=(work/'log.txt').read_text()
-    rows=[line for line in log.splitlines() if re.match(r'^(grade|level|profile|raised|hud|scenery|grass|audio|track|end|bend|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
+    rows=[line for line in log.splitlines() if re.match(r'^(board|zoom|result|grade|level|profile|raised|hud|scenery|grass|audio|track|end|bend|clock|finish|steering|course|attract|traffic|PASS|10|140|150|240|270|340)\s',line)]
     return {'scenario':case,'tree':tree,'archive':info['archive'],'observations':rows}
 
 if __name__=='__main__':
     original='originals'
     mod='outrun-unlimited'
+    if sys.argv[1:] == ['--countdown']:
+        report = Path('src', mod, 'build', 'countdown-tests.json')
+        report.write_text('{"status":"incomplete"}')
+        cases = [(mod,name+suffix,limit) for name,limit in
+                 [('countdown',18), ('finish_wide',50)] for suffix in ('', '_classic')]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(test_case, cases))
+        require(len({r['archive'] for r in results}) == 1, 'archive changed during countdown tests')
+        report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
+        print('Passed countdown and three-digit bonus tests in both modes')
+        sys.exit(0)
     if sys.argv[1:] == ['--grip']:
         report = Path('src', mod, 'build', 'grip-tests.json')
         report.write_text('{"status":"incomplete"}')
-        cases = [(mod,'grip',56), (mod,'grip_classic',56),
+        cases = [(mod,'grip',68), (mod,'grip_classic',56),
                  (mod,'straight',95), (mod,'straight_classic',95),
                  (mod,'top_speed',52)]
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -39,25 +50,43 @@ if __name__=='__main__':
         speed = json.loads((report.parent/'verification.json').read_text())['speed']
         top,base = speed['top_kmh'],speed['classic_kmh']
         fast,stock = map(bend_rows,results[:2])
-        require(len(fast)==len(stock)==16, 'short and long bend samples')
+        require(len(stock)==16 and len(fast)==28, 'short, long and intermediate samples')
+        refs = {tuple(c[:3]): c for c in stock}
+        require(len(refs)==16 and all(c[3]==base for c in stock), 'Classic bend samples')
+        speeds = [base, base+1, base+(top-base)//4, base+(top-base)//2,
+                  base+3*(top-base)//4, base]
         peak = [0,0]
-        for u,c in zip(fast,stock,strict=True):
-            require(u[:3]==c[:3] and u[3]==top and c[3]==base, 'bend test settings')
-            # Each signed displacement carries its own fractional remainder.
+        for index,u in enumerate(fast):
+            c = refs[tuple(u[:3])]
+            v = top if index < 16 else speeds[(index-16)//2]
+            require(u[3]==v and (u[:3]==stock[index][:3] if index<16
+                    else u[:3]==[12,61,(-1,1)[index%2]]), 'bend test settings')
+            # Check both components against the same 293 km/h reference.
             for i in range(2):
-                error=abs(base*u[4+i]-top*c[4+i])
-                require(error<base, f'grip mismatch {u} versus {c}')
-                peak[i]=max(peak[i],error)
+                start,end = u[6+i],u[8+i]
+                require(max(abs(start),abs(end)) < base, 'lateral carry overflow')
+                require(not any(c[6:]) and (v>base or not any(u[6:])), 'stock carry')
+                # Reversing the wheel can carry a fraction of the previous
+                # turn into the next. Every unit must balance exactly.
+                delta = base*u[4+i] - v*c[4+i]
+                require(delta + end == start, f'grip mismatch {u} versus {c}')
+                if index<16:
+                    require(abs(delta) < base, 'full-speed rounding')
+                peak[i] = max(peak[i], abs(delta)/base)
+            # Matching the relative grip also preserves which way the car
+            # moves at full lock, including bends that require braking.
+            if abs(c[4]+c[5]) > 2:
+                require((u[4]+u[5])*(c[4]+c[5]) > 0, 'turn balance changed')
         report.write_text(json.dumps({'status':'passed','cases':results,
-            'speed':speed,'max_error_units':[x/base for x in peak]},indent=2)+'\n')
-        print('Passed 16 bend pairs, both Stage 1 neutral steering runs and top-speed scoring')
+            'speed':speed,'max_error_units':peak},indent=2)+'\n')
+        print('Passed 16 bend pairs, 12 intermediate samples, straight runs and top-speed scoring')
         sys.exit(0)
     if sys.argv[1:] == ['--billboards']:
         import billboards
         report = Path('src', mod, 'build', 'billboard-tests.json')
         report.write_text('{"status":"incomplete"}')
         billboards.validate_placements((report.parent/'main.bin').read_bytes())
-        results = [test_case((mod, 'billboards', 22)), test_case((mod, 'freeplay', 48))]
+        results = [test_case((mod, 'billboards', 22)), test_case((mod, 'freeplay', 90))]
         report.write_text(json.dumps({'status':'passed', 'cases':results},indent=2)+'\n')
         sys.exit(0)
     if sys.argv[1:] in (['--grade'], ['--curves']):
@@ -108,7 +137,7 @@ if __name__=='__main__':
         report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
         print('Passed five complete bend comparisons and three full-length radio cases')
         sys.exit(0)
-    require(len(sys.argv)==1,"usage: python tools/test_game.py [--extended | --grade | --curves | --traffic | --billboards | --grip]")
+    require(len(sys.argv)==1,"usage: python tools/test_game.py [--extended | --grade | --curves | --traffic | --billboards | --grip | --countdown]")
     scenarios=[(mod,'radio',18),(mod,'hud',26),(mod,'hud_classic',26),
                (mod,'grass',36),(mod,'grass_classic',36),
                (mod,'menu_audio',21),(mod,'menu_audio_classic',21),

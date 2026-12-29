@@ -17,18 +17,18 @@ Only local emulation measures a candidate.
 WolfMAME 0.256W ran with isolated settings and the verified source-built
 packages. The probe clock is emulated time. Host video and sound output
 were disabled. All six cases met the two-frame **33.303 ms** update budget.
-The tightest measured margin was **1.599 ms** on the Unlimited main CPU.
+The tightest measured margin was **1.595 ms** on the Unlimited main CPU.
 Neither CPU recorded a late update. Every measured road and sprite exchange
 kept its normal two-frame cadence.
 
 | Run | Video frames | Main peak ms | Sub peak ms | Skipped sound slots | Longest FIFO wait ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Original drive | 1,303 | 31.280 | 30.723 | 0 | 76.0 |
-| Classic drive | 1,317 | 31.574 | 30.733 | 0 | 75.8 |
-| Unlimited drive | 1,313 | 31.704 | 30.741 | 0 | 75.7 |
+| Classic drive | 1,317 | 31.579 | 30.733 | 0 | 75.8 |
+| Unlimited drive | 1,313 | 31.709 | 30.741 | 0 | 75.7 |
 | Original tour | 3,652 | 28.924 | 30.681 | 9 | 189.0 |
-| Classic tour | 3,556 | 29.229 | 30.655 | 9 | 117.6 |
-| Unlimited tour | 11,006 | 29.071 | 30.655 | 28 | 123.1 |
+| Classic tour | 3,556 | 29.236 | 30.655 | 9 | 117.6 |
+| Unlimited tour | 11,006 | 29.076 | 30.722 | 27 | 220.2 |
 
 ### Input and load
 
@@ -65,7 +65,8 @@ recorded work and allows up to 240 extra frames before the split.
 The test pins the car to one line, so repeated hits can sustain a skid
 and suppress throttle. During these extra frames only, it clears 60B18
 and 60BDE along with the usual tour setup. The separate drive test
-still requires unaided crash recovery. This run needed no extra frames. Each stage needs at least ten
+still requires unaided crash recovery. This run needed no extra frames.
+Each stage needs at least ten
 full-speed road updates outside a split at the speed used by the multiply
 at 6AF4 or 3ED64, observed at 6AFA. All five original and Classic legs reached
 293 km/h. All 15 Unlimited legs reached 333 km/h. The harness verifies the
@@ -86,7 +87,7 @@ Require timely handoffs, no duplicate publication or orphan swap, and no
 gaps. One boundary sample may straddle the recording window.
 
 The main IRQ4 interval covers 7CBE through 7D78, excluding entry and return.
-Its worst observed tour value was 11.758 ms. The checks require the sampled
+Its worst observed tour value was 11.754 ms. The checks require the sampled
 interrupt and publication-to-swap interval each to fit inside one frame.
 For both CPU spans a peak over the reference by more than 1 ms or a mean
 increase over 5% fails. The IRQ4 peak also has the 1 ms growth limit.
@@ -101,14 +102,14 @@ or idle byte in one of every eight slots and parameters in the rest.
 The test checks FIFO writes at 060920-06093F against dequeue at 567C,
 then compares every latch byte at FFFF07 with the Z80 port read.
 
-All **66,395** transmitted bytes reached the Z80 in order. The longest
-latch-to-read delay was 12.15 us. All 933 queued commands drained.
-All three drives ran without a skipped sound service slot. The longest
-interval across the drives was 8.527 ms. The Unlimited tour skipped 27 opportunities
-during forks and one on stage 8 at frame 5,530. The previous build
-skipped 27 in total. A second trace at frame 5,530 measured a 12.585 ms
-interval between writes with one listed car, 40 recovery updates left
-and no crash flag. The longest interval in this tour was 16.652 ms.
+All **66,396** transmitted bytes reached the Z80 in order. The longest
+latch-to-read delay was 12.20 us. All 930 queued commands drained.
+All three drives missed zero sound service slots. The longest interval
+across drives was 8.527 ms. An early three-digit HUD build missed one
+extra slot on the Classic tour. Drawing only changed seconds restored
+the previous Classic tour count without changing the thresholds.
+The Unlimited tour missed 27 opportunities, all during forks. This
+matches the previous count. Its longest interval was 16.652 ms.
 The reviewed ceilings remain zero drive skips for
 Original and Classic, one for Unlimited, and 9, 9 and 28 tour skips
 respectively. These limits predate this tuning. The test reports
@@ -117,14 +118,13 @@ allowed interval is one video frame plus 50 us of scheduling tolerance.
 Any wrong or lost byte, FIFO overwrite, outstanding command or delivery
 over the 50 us budget fails.
 
-The longest queue wait was 189.0 ms in the original tour. Unlimited
-peaked at three entries with a worst wait of 123.1 ms. All tours stayed
-under the 18-frame limit. Drives have a
-five-frame limit. These bounds preserve the measured workload for review.
-The forced Unlimited tour queued 661 commands compared with 950 in
-the preceding build. Clearing crash state on the same line can generate
-many repeat impacts. Both runs peaked at three queued commands. This
-test measures the link under load, not normal-play collision frequency.
+The longest queue wait was 220.2 ms on the forced Unlimited tour,
+down from 290.4 ms with the lighter drift. The peak queue fell from
+seven to five entries. All tours stayed under the 18-frame limit.
+Drives have a five-frame limit. The forced tour queued 658 commands,
+down from 897. This fixture repeatedly sets the position and clears
+the crash state. The separate drive test allows normal crash recovery
+and peaked at 75.7 ms in Unlimited.
 Repeat this section in normal play with audio enabled before attributing
 any audible delay to the ROM or the host. The checks cannot establish
 sound fidelity, host frame pacing, exhaustive gameplay or board safety.

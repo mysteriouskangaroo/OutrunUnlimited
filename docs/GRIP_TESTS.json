@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "grip",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "steering\tbend\t12\t45\t-1\t333\t205\t-409\t125\t-224\t0\t-267",
+        "steering\tbend\t12\t45\t1\t333\t-177\t382\t-203\t196\t-290\t158",
+        "steering\tbend\t12\t61\t-1\t333\t272\t-300\t5\t-143\t229\t-155",
+        "steering\tbend\t12\t61\t1\t333\t-245\t273\t-111\t92\t-254\t23",
+        "steering\tbend\t12\t121\t-1\t333\t273\t-163\t177\t-8\t108\t-201",
+        "steering\tbend\t12\t121\t1\t333\t-246\t136\t-191\t69\t-41\t181",
+        "steering\tbend\t12\t316\t-1\t333\t273\t-55\t97\t-220\t28\t-89",
+        "steering\tbend\t12\t316\t1\t333\t-246\t28\t-191\t258\t-41\t46",
+        "steering\tbend\t96\t45\t-1\t333\t1636\t-3273\t97\t-178\t269\t-229",
+        "steering\tbend\t96\t45\t1\t333\t-1419\t3055\t-203\t234\t-20\t223",
+        "steering\tbend\t96\t61\t-1\t333\t2182\t-2400\t5\t-78\t39\t-174",
+        "steering\tbend\t96\t61\t1\t333\t-1964\t2182\t-111\t73\t-83\t107",
+        "steering\tbend\t96\t121\t-1\t333\t2182\t-1310\t55\t-217\t89\t-3",
+        "steering\tbend\t96\t121\t1\t333\t-1964\t1091\t-191\t267\t-163\t284",
+        "steering\tbend\t96\t316\t-1\t333\t2183\t-436\t268\t-117\t9\t-241",
+        "steering\tbend\t96\t316\t1\t333\t-1964\t218\t-191\t106\t-163\t168",
+        "steering\tbend\t12\t61\t-1\t293\t240\t-264\t0\t0\t0\t0",
+        "steering\tbend\t12\t61\t1\t293\t-216\t240\t0\t0\t0\t0",
+        "steering\tbend\t12\t61\t-1\t294\t241\t-265\t110\t-176\t57\t-147",
+        "steering\tbend\t12\t61\t1\t294\t-217\t240\t-98\t13\t-21\t253",
+        "steering\tbend\t12\t61\t-1\t303\t248\t-273\t221\t-42\t277\t-45",
+        "steering\tbend\t12\t61\t1\t303\t-223\t248\t-101\t90\t-210\t146",
+        "steering\tbend\t12\t61\t-1\t313\t256\t-282\t149\t-151\t261\t-157",
+        "steering\tbend\t12\t61\t1\t313\t-231\t256\t-202\t113\t-127\t225",
+        "steering\tbend\t12\t61\t-1\t323\t264\t-291\t77\t-74\t245\t-83",
+        "steering\tbend\t12\t61\t1\t323\t-238\t264\t-10\t29\t-44\t197",
+        "steering\tbend\t12\t61\t-1\t293\t240\t-264\t0\t0\t0\t0",
+        "steering\tbend\t12\t61\t1\t293\t-216\t240\t0\t0\t0\t0",
+        "PASS grip"
+      ]
+    },
+    {
+      "scenario": "grip_classic",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "steering\tbend\t12\t45\t-1\t293\t180\t-360\t0\t0\t0\t0",
+        "steering\tbend\t12\t45\t1\t293\t-156\t336\t0\t0\t0\t0",
+        "steering\tbend\t12\t61\t-1\t293\t240\t-264\t0\t0\t0\t0",
+        "steering\tbend\t12\t61\t1\t293\t-216\t240\t0\t0\t0\t0",
+        "steering\tbend\t12\t121\t-1\t293\t240\t-144\t0\t0\t0\t0",
+        "steering\tbend\t12\t121\t1\t293\t-216\t120\t0\t0\t0\t0",
+        "steering\tbend\t12\t316\t-1\t293\t240\t-48\t0\t0\t0\t0",
+        "steering\tbend\t12\t316\t1\t293\t-216\t24\t0\t0\t0\t0",
+        "steering\tbend\t96\t45\t-1\t293\t1440\t-2880\t0\t0\t0\t0",
+        "steering\tbend\t96\t45\t1\t293\t-1248\t2688\t0\t0\t0\t0",
+        "steering\tbend\t96\t61\t-1\t293\t1920\t-2112\t0\t0\t0\t0",
+        "steering\tbend\t96\t61\t1\t293\t-1728\t1920\t0\t0\t0\t0",
+        "steering\tbend\t96\t121\t-1\t293\t1920\t-1152\t0\t0\t0\t0",
+        "steering\tbend\t96\t121\t1\t293\t-1728\t960\t0\t0\t0\t0",
+        "steering\tbend\t96\t316\t-1\t293\t1920\t-384\t0\t0\t0\t0",
+        "steering\tbend\t96\t316\t1\t293\t-1728\t192\t0\t0\t0\t0",
+        "PASS grip_classic"
+      ]
+    },
+    {
+      "scenario": "straight",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "steering\tneutral\t774\tnegative samples\t164\t52\t69\t36",
+        "PASS straight"
+      ]
+    },
+    {
+      "scenario": "straight_classic",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "steering\tneutral\t802\tnegative samples\t182\t55\t78\t40",
+        "PASS straight_classic"
+      ]
+    },
+    {
+      "scenario": "top_speed",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "steering\tmaximum\t333\tratio\t1372\tawards\t16",
+        "PASS top_speed"
+      ]
+    }
+  ],
+  "speed": {
+    "top_kmh": 333,
+    "classic_kmh": 293,
+    "final_drive": 1372,
+    "extra_grip": 40,
+    "score_words": 21
+  },
+  "max_error_units": [
+    0.8839590443686007,
+    0.8191126279863481
+  ]
+}

@@ -131,7 +131,7 @@ def prepare_speed(src, out):
         f"ScoreWords equ {settings['score_words']}\n")
     (out/'speed.lua').write_text(f"return {cap}, {settings['final_drive']}\n")
     print(f"Unlimited {cap} km/h, drive 0x{settings['final_drive']:04X}, "
-          f"full-speed paved steering and drift {cap}/{base}")
+          f"paved steering and drift {cap}/{base}")
     return settings
 
 
@@ -142,6 +142,8 @@ def verify_speed(main, original, settings):
         require(main[offset:offset+4] == struct.pack('>I', cap << 16), 'speed limit')
     require(main[0x3e238:0x3e240] == f'{cap} KMH '.encode(), 'speed label')
     require(main[0x3f1d8:0x3f1da] == bytes([0x72, cap-293]), 'full-speed grip')
+    require(main[0x3f1fa:0x3f1fe] == struct.pack('>HH', 0x83fc, settings['classic_kmh']),
+            'shared steering and drift scale')
     table = 0xbf3e if cap < 336 else 0x3f400
     require(main[0xbe58:0xbe5e] == struct.pack('>HI', 0x41f9, table), 'speed score pointer')
     for i in range(cap//16+1):
@@ -177,19 +179,20 @@ def build(tree,local):
         original=bytes(int(x,16) for x in re.findall(r'\$([a-f0-9]{2})(?=,| ;)',reference))
         require(digest(original)==baseline['main'],'canonical source mismatch')
         verify_speed(main,original,speed)
-        spans=[(0xf80,16),(0x344e,8),(0x4812,8),(0x4b58,6),(0x4e54,8),(0x4e80,8),(0x5188,6),
-               (0x637a,6),(0x6388,10),(0x63a0,18),(0x6448,16),(0x6936,16),
+        import billboards
+        spans=[(0xf80,16),*((pos,32) for pos in billboards.START_PAIRS),(0x344e,8),(0x4812,8),(0x4b58,6),(0x4e54,8),(0x4e80,8),(0x5188,6),
+               (0x631e,6),(0x637a,6),(0x6388,10),(0x63a0,18),(0x6448,16),(0x6936,16),
                (0x6acc,6),(0x6ce8,6),(0x6d06,6),(0x6d14,6),(0x6e78,8),(0x7398,6),(0x7948,6),(0x7980,6),(0x7b76,10),(0x7d22,8),
-               (0x8174,6),(0x817e,6),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
-               (0x8ff6,6),(0x903a,6),(0x97e4,6),(0x9a2c,8),(0x9a64,6),(0x9ab8,10),
+               (0x8174,6),(0x817e,6),(0x8234,6),(0x8718,12),(0x8848,44),(0x8884,20),(0x89c2,20),
+               (0x8ff6,6),(0x903a,6),(0x97e4,6),(0x9a2c,8),(0x9a64,6),(0x9ab8,10),(0x9b7c,8),(0x9e80,8),
                (0xb20e,8),(0xb21c,6),(0xb266,8),(0xb2ca,6),(0xb304,6),(0xb31e,6),
-               (0xb342,8),(0xb3a6,22),(0xb420,6),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xb8a6,10),(0xbc3e,4),(0xbc4c,4),
+               (0xb342,8),(0xb3a6,22),(0xb420,6),(0xb44a,8),(0xb4a8,20),(0xb586,10),(0xb700,8),(0xb74e,6),(0xb8a6,10),(0xbc3e,4),(0xbc4c,4),(0xbc5a,4),(0xbc66,4),
                (0xbe58,6),(0xbf92,20),(0xc244,6),(0xc280,6),(0xcfd5,1),(0xd010,6),
                (0xd0d8,6),(0xd12c,40),(0xd2f4,6),(0xd9c6,8),(0xda5e,8),(0xda8e,8),
                (0xdb40,6),(0xdb8e,6),(0xdc3e,6),
                (0x11eea,4),(0x11f7a,4),(0x12142,4),(0x121d2,4),(0x158da,28),(0x15c5a,28),
-               (0x39668,8),(0x3bd04,8),(0x3d800,0x2800)]
-        import billboards
+               (0x38544,2),(0x39668,8),*((pos,8) for pos in billboards.BEACH_BOARDS),
+               (0x3bd04,8),(0x3d800,0x2800)]
         signs = billboards.encode(src/'wheres.pixels',main)
         billboards.validate_placements(main)
         # No new instructions in the object renderer. Duplicate only the
@@ -204,15 +207,33 @@ def build(tree,local):
             0x158da: bytes.fromhex('2201 2421 0751 6a71 0dc4 1cca 2206 121b 324f 5446 168f 32af 59ff 7dff'),
             0x39668: bytes.fromhex('0217 0000 002a 0050'),
         }
+        for pos in billboards.BEACH_BOARDS:
+            require(original[pos:pos+8] == bytes.fromhex('0017 0000 0009 0034'), 'blue sign')
+            sign_data[pos] = original[pos:pos+5] + bytes.fromhex('06 00 6c')
         cursor=0
         for start,size in spans:
             require(start>=cursor and main[cursor:start]==original[cursor:start],hex(start))
             cursor=start+size
             if 0xf80<start<0x3d800:
+                if start == 0x38544:
+                    require(original[start:cursor]==original[0x385b6:0x385b8]==b'\x0c\x81'
+                            and main[start:cursor]==original[cursor:cursor+2]==b'\x0c\x80',
+                            'music backdrop sky')
+                    continue
+                if start in billboards.START_PAIRS:
+                    # validate_placements checked all fields of the new pair.
+                    for side in (0,16):
+                        pos=start+side
+                        require(original[pos+4:pos+6]==b'\x00\x3c' and
+                                original[pos+12:pos+16]==main[pos+12:pos+16], 'grid palm')
+                    continue
                 if start == 0xbe58:  # exact LEA checked in verify_speed
                     continue
                 if start in sign_data:
                     require(main[start:cursor]==sign_data[start], 'billboard data '+hex(start))
+                    continue
+                if start == 0x631e:
+                    require(main[start:cursor]==bytes.fromhex('4a79 00060860'), 'zero seconds')
                     continue
                 if start == 0x6e78:
                     require(main[start:cursor]==bytes.fromhex('5239 000607c2 4e71'), 'coin counter')
@@ -220,13 +241,14 @@ def build(tree,local):
                 if start == 0xcfd5:
                     require(original[start] == 0x1f and main[start] == 0x20, 'record palette')
                     continue
-                if start in (0x7398,0xbc3e,0xbc4c):
+                if start in (0x7398,0xbc3e,0xbc4c,0xbc5a,0xbc66):
                     # Keep the existing instruction and blit records. Only the
                     # text destination moves one cell left on each row.
                     field=cursor-4
-                    expected={0x7398:0x11014e,0xbc3e:0x1100c4,0xbc4c:0x110144}[start]
+                    expected={0x7398:0x11014e,0xbc3e:0x1100c4,0xbc4c:0x110144,
+                              0xbc5a:0x1100b2,0xbc66:0x110132}[start]
                     require(main[start:field]==original[start:field] and
-                            struct.unpack_from('>I',main,field)[0]==expected,'score position')
+                            struct.unpack_from('>I',main,field)[0]==expected,'HUD position')
                     continue
                 op,target=struct.unpack_from('>HI',main,start)
                 if start in (0x6ce8,0x6d06,0x6d14):

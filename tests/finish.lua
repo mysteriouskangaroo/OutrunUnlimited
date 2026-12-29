@@ -1,11 +1,12 @@
 -- Enter the last road with seeded frame totals, checkpoint and countdown.
 -- Leave the goal, tally, map and saved record to the game's own handlers.
 local case=(...) or "finish"
-local classic=case=="finish_classic"
+local wide=case=="finish_wide" or case=="finish_wide_classic"
+local classic=case=="finish_classic" or case=="finish_wide_classic"
 local zero=case=="finish_zero"
 local ticks=classic and 12720 or 39210
 local lap=classic and 3878 or 2806
-local due=zero and 0 or classic and 399 or 391
+local due=wide and (classic and 1009 or 9999) or zero and 0 or classic and 399 or 391
 local m=manager.machine
 local mem=m.devices[":maincpu"].spaces.program
 local port=m.ioport.ports[":SERVICE"]
@@ -25,7 +26,7 @@ local function digits(a,n,base)
  return seen
 end
 local function bcd(v) return tonumber(string.format("%x",v)) end
-local paid,before,issued,added=0
+local paid,before,issued,added,batch=0
 local f,shown,cleared,rank=0
 emu.register_frame_done(function()
  f=f+1
@@ -43,21 +44,22 @@ emu.register_frame_done(function()
   w(0x60b3a,lap-2+(ticks-lap)%4)
   if not classic then w(0x60606,14) end
   w(0x260002,4) w(0x260038,32) w(0x260006,0x79d)
-  w(0x60860,zero and 0 or 0x39)
-  w(0x60864,zero and 1 or classic and 28 or 4)
+  w(0x60860,wide and (classic and 0x100 or 0x999) or zero and 0 or 0x39)
+  w(0x60864,wide and 28 or zero and 1 or classic and 28 or 4)
   -- Match the native award call to its completed BCD addition. Driving
   -- still adds points during the ending, so a raw score delta is ambiguous.
   issued=mem:install_write_tap(0x60880,0x60881,"bonus_issue",function(_,v)
    if cpu.state.CURPC.value==0x9a90 then
-    assert(v==0x10 and not before and r(0x60bda)==due-paid and due>paid)
+    batch=due-paid>=600 and 100 or 1
+    assert(v==(batch==100 and 0x1000 or 0x10) and not before and r(0x60bda)==due-paid and due>paid)
     before=bcd(mem:read_u32(0x60884))
    end
   end)
   added=mem:install_read_tap(0x60884,0x60885,"bonus_added",function(_,v)
    if before and cpu.state.CURPC.value==0x7368 then
     local after=bcd(v*65536+r(0x60886))
-    assert(after==before+100000,"incorrect award")
-    paid=paid+1 before=nil
+    assert(after==math.min(99999999,before+100000*batch),"incorrect award")
+    paid=paid+batch before=nil
    end
   end)
  end
@@ -72,6 +74,11 @@ emu.register_frame_done(function()
    shown=f
    assert(r(0x60bda)==due,"wrong initial bonus "..r(0x60bda))
    assert(r(0x11064a)==0x8c80+2*(due%10))
+   if wide then
+    assert(r(0x110642)==(classic and 0x8c82 or 0x8c92))
+    assert(r(0x110644)==(classic and 0x8c80 or 0x8c92))
+    assert(r(0x110646)==r(0x110644))
+   end
    print("finish",case,"tenths",due,"lap",lap,"race",ticks)
   end
   if r(0x1103c6)==0x8446 then
@@ -91,7 +98,14 @@ emu.register_frame_done(function()
   if r(0x60bd6)==2 then
    assert(paid==due and not before,"paid "..paid.." expected "..due)
   end
-  if zero and cleared then
+  if wide and paid>0 and due-paid<900 and not cleared then
+   assert(r(0x110642)==0x8420 and r(0x1106c2)==0x8420,"stale hundreds")
+  end
+  if (zero or wide) and cleared then
+   if wide then
+    assert(paid==due and mem:read_u32(0x60884)==0x99999999,"bonus saturation")
+    assert(cleared-shown<=1640,"late tally")
+   end
    print("finish",case,"paid",paid,"caption frames",cleared-shown)
    print("PASS "..case) m:exit()
   end

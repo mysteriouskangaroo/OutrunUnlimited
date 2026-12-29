@@ -82,7 +82,24 @@ emu.register_frame_done(function()
   if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
  end
  if f==410 then wheel:set_value(128) end
- if f==355 then watch() end
+ if f==355 then
+  -- Page F begins at column 24. Compare the actual 8x8 sky pixels
+  -- to the next cell and retain the real wheel rim two rows below.
+  assert(r(0x6080c)==7 and r(0x10f730)==0xc80 and r(0x10f830)==0xc81)
+  local pixels=m.screens[":screen"]:pixels()
+  local wheelVisible=false
+  for y=112,119 do
+   local i=4*320*y+1
+   local j=i+4*320*16
+   local sky=pixels:sub(i,i+31)
+   assert(sky==pixels:sub(i+32,i+63),"wheel fragment in music sky")
+   if sky~=pixels:sub(j,j+31) then wheelVisible=true end
+  end
+  assert(wheelVisible,"missing steering wheel")
+  print("audio",case,"sky and wheel checked",slot)
+  m.video:snapshot()
+  watch()
+ end
  if f==520 then assert((snd:read_u8(0xf808)&1)==1,"missing starting engine") end
  if f<750 then return end
  assert((snd:read_u8(0xf808)&1)==0,"starting-line rev mode during race at "..f)

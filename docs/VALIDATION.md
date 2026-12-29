@@ -2,7 +2,7 @@
 
 ## Build-time speed calibration
 
-The [speed report](SPEED.json) records the current 333 km/h build and
+The [speed report](SPEED.json) records the earlier 333 km/h calibration and
 an isolated 346 km/h trial. Only the value in
 `src/outrun-unlimited/asm/top-speed.txt` changes between settings.
 The build reads it before either CPU is assembled, generates speed.inc
@@ -22,8 +22,9 @@ too high. The build checks both 238 and 239 revs.
 
 For each lateral component, the build encodes V minus 293 in MOVEQ at
 3F1D8. At the limit, PerDistance uses that number as the numerator of
-the extra grip fraction over 293. Below the limit, it uses the actual
-excess speed, with the same signed carry. The positive signed byte
+both additional steering and outward movement, each divided by 293.
+Below the limit, it uses the actual excess speed with separate signed
+remainders. The positive signed byte
 allows 1 through 127 extra km/h. The drive setting, cap compare, cap
 store, grip immediate and menu digits are checked in the assembled image.
 
@@ -50,7 +51,37 @@ cover both encoding limits and the change in scoring tables. Only the
 full gameplay and timing suites target 333. The faster trial is isolated
 from the regular local package and the installed MAME archive.
 
-## Handling, Free Play signs and traffic recovery
+Source-only checks of the revised drift code also passed at 294, 335,
+336, 346 and 420 km/h. The 333 km/h build is the one tested in MAME
+with this change. The countdown build repeats those source-only
+checks and verifies every byte from 3F440 through 3FFFF against the
+333 km/h build. Even the largest score table ends before the new code.
+
+## Stage 1 boards and Unlimited grip
+
+The [sign tests](BILLBOARD_TESTS.json) cover the existing three early
+Free Play signs and all seven later Diving School locations on the right.
+The stage 1 scenery event at 1DF06 selects pattern 72. All seven blue
+records in that pattern now use sprite 06 and palette 6C. The last
+record appeared at road position 1267, one unit before the next event.
+A faster pass in the previous build saw only the first six. The build scans all 15 road
+lists for references to patterns 72 and 81, checks the original record
+bytes and restricts the changes to the two artwork fields. Both modes
+use the same list. Patterns 14, 4E and 67 retain sprite 09. The graphics
+chip contents and collision bounds match the previous Free Play build.
+
+The [handling tests](GRIP_TESTS.json) compare both lateral movements
+against Classic on the same controlled road profiles. On the long
+radius-61 sample at 333 km/h, the two full-lock steering totals have
+magnitudes 2,182 and 1,964. Outward drift now totals 2,400 and 2,182,
+up from 2,148 and 1,953. This gives the same relative outward push
+as at 293 km/h, where 1,920 and 1,728 steering units oppose 2,112
+and 1,920 drift units. The test checks both signed components against
+the 293 km/h values and verifies the net direction at full lock.
+These are fixed-profile tests
+with the position held constant. Wheel feel needs a driving session.
+
+## Previous handling, Free Play signs and traffic recovery
 
 The [previous report](FREEPLAY_TRAFFIC.json) covers the source builds,
 the local package, four handling cases, two curve comparisons, both
@@ -152,13 +183,14 @@ word padding and an end-of-image bound. The verifier checks all unchanged
 bytes against canonical source, guards allowed offsets and checks jump
 targets, padding and the three credit pointers. The original main tail
 3D800-3FFFF contains FF fill. Helpers and text use 3D800-3F207 inclusive,
-6,664 bytes. All four main devices change. None of the sub devices change.
+6,664 bytes. The demo angle and countdown code adds 456 bytes at
+3F440-3F607, beyond the optional speed table. All four main devices change. None of the sub devices change.
 The sound program in epr-10187.88 uses its existing 32 KiB socket.
 Source-only builds assemble and verify a 24-byte Z80 overlay. Local
 packaging checks the original handlers and free space before applying
 the overlay to a temporary copy. The immutable source stays untouched.
 
-The current service table in main is 2E2D E810 FAA1 4C24 620A 75C3 6AEB 10FB.
+The current service table in main is 5A41 CAF0 545C 7105 620A 75C3 6AEB 10FB.
 The last four words are unchanged. The two-pass build and independent
 source-only run produced the same program bytes. Local packaging preserved
 the merged archive layout and every unrelated file. MAME reports identity
@@ -167,7 +199,7 @@ The board's own code still computes and compares its service values.
 
 Both Ghidra projects were imported from source-built images and annotated
 through tools/SeedOutRun.java and tools/AnnotateOutRun.java. The original
-has 27 main anchors, the variation 117, with one sub path anchor each plus
+has 27 main anchors, the variation 125, with one sub path anchor each plus
 reset and interrupt entries. Ghidra's MC68020 language is a disassembly
 superset. Confirm instructions using the 68000 assembler and tools/trace.py.
 For example, run `python tools/trace.py 6288-63de` or
@@ -315,10 +347,20 @@ keep falling for many ticks while the engine catches up.
 ShiftFrame at the 63A0 hook remembers whether any wheel was off the road
 in byte 60738, immediately after the inactive scores. Mode confirmation
 clears the contact word. The first fully paved tick clears both bytes.
-In live Unlimited the 6448 hook carries signed hundredths of speed
-loss in 60739. Each eligible unbraked grass tick adds 53. At 50 or
-above, subtract 100 and allow three units of loss instead of two.
-Rounding the accumulated loss gives 2.53 per tick, 15% above 2.2.
+In live Unlimited, the 6448 hook now permits 3.036 km/h of loss per
+unbraked grass update, exactly 1.20 times the previous 2.53. The
+integer limit starts at three. When the engine deficit is at least
+three, add nine to the signed remainder at 60739 in units of 1/250.
+At 125 or above, subtract 250 and allow four units of loss. BVS
+also catches sums of 128 through 133 that wrap the signed byte.
+The carry stays in the range -125 through 124.
+
+The MAME high-gear case lost 61 km/h over 40 video frames, up from 51.
+A second case held the speed input high to sustain an engine deficit
+for 56 updates. It checked every integer drop and signed remainder,
+including both rounding branches. The cumulative loss was 170 units
+with four parts in 250 left over. This latter case reseeds speed and
+does not measure a natural coast.
 The native 6458 comparison still bounds the loss by the engine deficit.
 Braking retains its original limit of eight. Classic retains two and eight.
 
@@ -666,7 +708,10 @@ through 293 km/h. Above that, CornerSpeed at 3F11E limits the speed
 operand at C244 to 293 for the tight-turn penalty. BendForce computes
 the Classic outward step at 293, preserving integer truncation before
 doubling. C280 supplies the filtered steering step to ApplySteering.
-Each step gains its signed product with (speed - 293) divided by 293.
+For both components, multiply the signed step by (speed - 293), add
+the saved remainder, divide by 293 at 3F1FA and add the quotient
+to the base step. The previous build divided the extra outward force
+by 2344, which made it too easy to hold a turn as speed rose.
 PerDistance at 3F1D6 carries the signed remainders separately in 6060A
 (steering) and 607C4 (outward force). Each clears on its zero or stock
 path. Neither calculation changes the speed register or road progress.
@@ -675,8 +720,10 @@ The steering test compares D0 on entry and at the position write.
 The paired grip test supplies controlled profile samples, steering and
 speeds. After eight settling updates it totals both displacements over
 12 or 96 updates on radii 45, 61, 121 and 316 in both directions.
-It compares each Unlimited total with the Classic total times the
-configured speed divided by 293.
+It checks 16 full-speed pairs plus 12 samples at the threshold and
+intermediate speeds. The test reads both signed remainders before and
+after each window and requires exact agreement with the two products.
+That includes fractional motion left from the previous steering direction.
 This tests the response per distance under steady inputs. At full speed
 there is still about 12% less time to react in Unlimited.
 
@@ -776,22 +823,78 @@ For the normal reload of 30, phases 0 through 2 pay zero tenths, 3 through
 the phase divided by the reload and caps the digit at nine. A zero reload
 gives zero tenths. A separate MAME probe re-entered state 13 with all
 31 normal phases at 39 seconds and verified each resulting tally.
-The original BCD seconds join that digit at 9AB8.
-9AF6 still builds the tally at 60BDA. The award loop at 9A2C used to pay
-even on the last zero frame. Now only positive tenths call 9A8A. The
-display still reaches zero and the original exit sentinel is preserved.
-The gameplay countdown and checkpoint awards, including Unlimited's
-saturation at 99, retain their previous behavior.
+At 9AB8, FinishSeconds converts three BCD digits and the saved fraction
+to 0 through 9999 binary tenths in 60BDA, bypassing 9AF6. The enlarged
+bonus panel starts at 110642. The game clears both halves of the hundreds
+digit when the balance drops below 100 seconds. Only positive tenths pay.
 
-## Earlier MAME 0.256 results
+The end animation can switch to the map while a long tally is running.
+In the first 999.9-second trial, batching only above 99.9 seconds left
+37 tenths unpaid. At 600 tenths or above, PaySeconds now posts 10,000,000
+points through 9A90 and subtracts 99 before 9A34 removes the last tenth
+of the batch. Smaller balances use 9A8A. At most 94 batches and 599
+single awards precede the zero frame. Stock 7340 caps the packed score
+at 99,999,999. The new [countdown checks](COUNTDOWN_TESTS.json) match
+each posted amount to its addition, including saturation.
+
+## Music screen sky
+
+The radio background loader at E150 expands the map at 383F2 into
+40 columns and 28 rows starting at 10F030. In Rev B the first cell of
+row 14 uses wheel tile 0C81 in the sky. The variation selects 0C80
+at 38544 to match the following three cells. Row 16 keeps 0C81 at
+385B6. Against the preceding build only byte 38545 and the two bytes
+of the service check at F84 changed. Code and graphic chips are unchanged.
+
+The short radio test and the three full radio selections check page F
+and compare all 64 sky pixels at x0 through x7, y112 through y119 with
+the adjacent sky. The same tests require the wheel rim to remain visible
+16 pixels below.
+
+## Countdown, demo steering and grid signs
+
+Both modes use 60860 as a three-digit packed BCD word. StartSeconds clears
+the high byte on entry. At 8FF6 the gate award carries into the hundreds,
+caps at 999 and commits a single word for IRQ4. B74E borrows across 100
+without changing the phase or the time spent at zero. At 631E the
+throttle check now considers all digits. Menus retain their short timers.
+
+The TIME heading moved one tile left to 1100B2 and 110132. Digits
+occupy x48 through x71 with one blank cell on each side. SCORE still
+begins at x80. The IRQ4 routine caches the last rendered value in
+607C6, a free word following BendFraction, invalidated on race setup.
+Redrawing unchanged tiles every frame added a missed sound service slot
+late in the Classic timing tour. Caching restored the nine-slot result.
+The [countdown cases](COUNTDOWN_TESTS.json) post two simulated gates
+and check both rows with an eight-digit score. They exercise 99 to 164,
+998 to 999, 100 to 99 with live throttle, 10 to 9, zero and timeout.
+
+During frames 629 through 716 of the first attract drive the wheel
+alternates between -62 and -69. The original display switches between
+F240 at x -1 and F25E at x +3. At 9E80 the demo now holds the previous
+angle inside the bands 16 through 19 and 28 through 31. The previous
+angle comes from the Ferrari object's grade and angle index at offset
+3A. Grade and steering direction still update normally. Player control
+retains the original thresholds of 18 and 30. The attract tests require
+all 44 steering changes and one stable Ferrari pose in that interval.
+
+The playable grid loader at 3B56 reads 68 fixed records from 2B70.
+Three palm pairs at 2BB0, 2BF0 and 2C30 now select Free Play sprite 06
+at depths 12, 36 and 89. Both sides use palette 6C without a horizontal
+flip. The lateral offsets are -336 and +336. The count, handler 4048,
+starting lights and separate scenery list at 2FB0 are unchanged. The
+build checks every substituted record. The HUD scenarios check the six
+objects before launch in both modes.
+
+## MAME 0.256 results
 
 Both archives passed attract, credit, Start, radio, driving, reset-vector
 and display checks. The variation waits for a new Start press after mode
 selection. The local suite covers 36 gameplay cases and six timing runs.
 The [extended cases](EXTENDED_TESTS.json) compare complete fork bends
 and long-play radio behavior. One grade case and two curve comparisons
-plus seven [traffic cases](TRAFFIC_TESTS.json) bring the total to 60
-emulator scenarios.
+plus eight [traffic cases](TRAFFIC_TESTS.json), five handling cases
+and two billboard cases bring the total to 68 emulator scenarios.
 
 | Case | Observation and limits |
 | --- | --- |
@@ -813,8 +916,8 @@ emulator scenarios.
 | Stage clock, two runs | Seeded positions before the forks, held speed and lane, and let both CPUs run through the checkpoint objects. Compared both HUD clocks between gates against MAME's screen period. Verified frozen banners at 6 and 68 frames after the second gate. Classic showed 1:12.33 and 0:15.88, including a live rollover from 0:59.99 to 1:00.01. Unlimited showed 0:14.08 and 0:15.98 on successive entries in row 1. |
 | Scores | Inserted two distinct packed scores through game state 19, verified a 39,210-tick record displayed as 10:52.90 and compared every byte of both 20-entry arrays across swaps. The test seeds game states and scores. |
 | Traffic | At fixed depth 64, speed 200, the observed depth increments were 190,464 at 293 and 272,384 at 333. This is a 43% increase for that encounter. The test holds an actor at the same depth. |
-| Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 333 to 282. On pavement they gained 10 and 12 respectively over 30 frames at full throttle with no further drop. |
-| Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally, 261 in Classic and 253 in Unlimited. |
+| Grass exit, both modes | Held the road position and moved the car across the actual wheel thresholds. Tested low and high gear, one wheel out with a pending shift, coasting and braking. Over 40 frames on grass Classic fell from 289 to 249 and Unlimited from 333 to 272. On pavement they gained 10 and 13 respectively over 30 frames at full throttle with no further drop. |
+| Handling, three runs | Compared the source-built original with Classic and Unlimited. With the high-low-high launch sequence, measured speed at frame offset 140 was 70, 52 and 47 respectively. A seeded re-engagement advanced the ratio index to 16 instead of holding 12. On dirt with repeated shifts, speed after 30 frames was 294 originally, 261 in Classic and 245 in Unlimited. At 100 frames Unlimited had fallen from 291 to 139. |
 
 The route tests hold the car in its lane and keep traffic at a distance
 during the first acceleration. They advance road position through splits
@@ -837,7 +940,7 @@ cabinet output safety at the original clocks. Hardware clearance remains open.
 
 ## Local MAME installation
 
-The traffic recovery build passed the MAME smoke check as a ZIP. All 163 entries
+The music backdrop build passed the MAME smoke check as a ZIP. All 163 entries
 matched the tested package. The installed `outrun.zip` passed the CRC check
 and matched the smoke-tested ZIP byte for byte. Its SHA-256 is
-`d34def232a2060d9ba31f1da2b489dafca86710a3e0f4881a8383d3bf740db73`.
+`7f844a57ad549bbb8b9562e991ef533b91155af5995764e2c671d47c1103e0f7`.

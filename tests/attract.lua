@@ -9,6 +9,7 @@ local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
 local f,old,age,page=0,-1,0,0
 local credited,title=nil,false
 local records={}
+local changes,previous=0
 local function r(a) return mem:read_u16(a) end
 local function tabledata(a)
  local bytes={}
@@ -29,6 +30,20 @@ emu.register_frame_done(function()
   records[1]=tabledata(0x60620)
  end
  local state,mode=r(0x6080c),r(0x60600)
+ -- The demo wheel oscillates between -62 and -69 after the first
+ -- bend. Check the real car slot without writing steering or position.
+ if f>=629 and f<=716 then
+  local car=0x61800+64*92
+  local steer=mem:read_i16(0x2600ce)
+  assert(state==1 and (steer==-62 or steer==-69))
+  if previous and steer~=previous then changes=changes+1 end
+  previous=steer
+  assert(mem:read_u32(car+24)==0xf240 and mem:read_i16(car+12)==-1 and r(car+14)==221,"demo wobble")
+  if f==716 then
+   assert(changes==44)
+   print("attract","Ferrari steady through steering changes",changes)
+  end
+ end
  local now=state*2+mode
  if now~=old then
   if not credited and (old==6 or old==7) then

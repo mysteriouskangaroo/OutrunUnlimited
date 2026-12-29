@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "countdown",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "hud\tcountdown\t760\t164",
+        "hud\tcountdown\t770\t999",
+        "hud\tcountdown\t782\t100",
+        "hud\tcountdown\t800\t99",
+        "hud\tcountdown\t810\t9",
+        "hud\tcountdown\t820\t0",
+        "PASS countdown"
+      ]
+    },
+    {
+      "scenario": "countdown_classic",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "hud\tcountdown_classic\t760\t164",
+        "hud\tcountdown_classic\t770\t999",
+        "hud\tcountdown_classic\t782\t100",
+        "hud\tcountdown_classic\t800\t99",
+        "hud\tcountdown_classic\t810\t9",
+        "hud\tcountdown_classic\t820\t0",
+        "PASS countdown_classic"
+      ]
+    },
+    {
+      "scenario": "finish_wide",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "finish\tfinish_wide\ttenths\t9999\tlap\t2806\trace\t39210",
+        "finish\tfinish_wide\tpaid\t9999\tcaption frames\t1630",
+        "PASS finish_wide"
+      ]
+    },
+    {
+      "scenario": "finish_wide_classic",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "finish\tfinish_wide_classic\ttenths\t1009\tlap\t3878\trace\t12720",
+        "finish\tfinish_wide_classic\tpaid\t1009\tcaption frames\t1272",
+        "PASS finish_wide_classic"
+      ]
+    }
+  ]
+}

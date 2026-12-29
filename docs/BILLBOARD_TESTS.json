@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "billboards",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "PASS billboards - both shoulders, five zoom levels each, palette and collision extents"
+      ]
+    },
+    {
+      "scenario": "freeplay",
+      "tree": "outrun-unlimited",
+      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "observations": [
+        "board\t2192\t730\t1\t350\t400256",
+        "zoom\t1\t5\t2208\t2",
+        "board\t2212\t745\t1\t65388\t399872",
+        "zoom\t1\t4\t2220\t2",
+        "board\t2228\t757\t1\t65388\t400384",
+        "zoom\t1\t3\t2228\t2",
+        "zoom\t1\t2\t2234\t2",
+        "zoom\t1\t1\t2242\t2",
+        "board\t2882\t1200\t1\t65382\t400640",
+        "board\t2894\t1208\t1\t52\t400704",
+        "zoom\t2\t5\t2898\t2",
+        "board\t2910\t1219\t1\t52\t399744",
+        "zoom\t2\t4\t2910\t2",
+        "zoom\t2\t3\t2918\t2",
+        "zoom\t2\t2\t2924\t2",
+        "board\t2926\t1229\t1\t65385\t400448",
+        "zoom\t2\t1\t2932\t2",
+        "board\t2940\t1238\t1\t65378\t400256",
+        "board\t2962\t1254\t1\t65387\t399808",
+        "board\t2978\t1267\t1\t65396\t400128",
+        "result\t3\t7\t30",
+        "PASS freeplay - 3 early and 7 later signs, all sizes, palette and collision bounds"
+      ]
+    }
+  ]
+}

@@ -56,9 +56,12 @@ emu.register_frame_done(function()
  if t==0 then assert(r(0x6080c)==12 and r(0x26078c)==1) end
  if t==10 then assert(r(0x260786)==(mod and 16 or 12)) end
  if t==150 then assert(r(0x260786)==(mod and 16 or 12)) end
- if t==270 then assert(r(0x260068)==(unlimited and 253 or mod and 261 or 294)) end
+ -- Every other frame consumes a drag update despite repeated shifts.
+ -- Round the cumulative 20% increase over 2.53 just once.
+ local expected=291-math.floor((t-240)/2*2.53*1.20+0.5)
+ if t==270 then assert(r(0x260068)==(unlimited and expected or mod and 261 or 294)) end
  if t==340 then
-  assert(r(0x60b1a)==3 and r(0x260068)==(unlimited and 164 or mod and 191 or 232))
+  assert(r(0x60b1a)==3 and r(0x260068)==(unlimited and expected or mod and 191 or 232))
   print(unlimited and "PASS unlimited" or "PASS handling") m:exit()
  end
 end)

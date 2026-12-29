@@ -7,9 +7,9 @@ The sub CPU, music data, PCM samples and road data are unchanged.
 
 Classic and Unlimited share the **WHERES BEACH** roadside signs. The
 arrows point toward the road and the lettering reads left to right on
-both shoulders. Stage 1 has three **Free Play Bar Arcade** boards on the
-right along the beach. Both designs use existing roadside locations and
-retain the original collision bounds.
+both shoulders. Three pairs of **Free Play Bar Arcade** signs line the
+Stage 1 grid and opening straight. The later beach signs remain on the
+right, including the former Diving School locations.
 
 ## Play
 
@@ -31,13 +31,15 @@ music screen. Further coins sound as usual.
 | Classic | Five stages with the original branching | 293 km/h | Classic scores |
 | Unlimited | All 15, top to bottom within each row | 333 km/h | Unlimited scores |
 
-On pavement, Unlimited uses Classic steering through 293 km/h. Above that
-speed, it keeps the tight-turn penalty at the Classic maximum and scales
-both steering and outward drift with distance traveled. At 333 km/h
-the car covers 13.65% more road per update, leaving about 12% less time
-to take the same bend. Both modes ignore tiny road offsets that used to
+On pavement, Unlimited uses Classic steering through 293 km/h. Above that,
+the game scales steering and outward drift together with speed. At 333 km/h
+both grow by 13.65% per update, preserving the 293 km/h balance over the
+same distance. You have about 12% less time to react. Tight turns can
+still require braking.
+Both modes ignore tiny road offsets that used to
 pull the car right on straights. Without braking, Unlimited loses speed
-on grass 26.5% faster than Classic.
+on grass 51.8% faster than Classic, a 20% increase over the previous
+Unlimited setting. The extra slowdown stops on the first paved update.
 
 Classic and Unlimited both reward an inside line with **25% more of the
 original cornering bonus**. A line that earned 4.6% more distance per
@@ -83,8 +85,11 @@ above the bonus tally for at least four seconds. Both clocks remain frozen
 through the ending. Finishing records use the same frame conversion as RACE.
 
 The bonus pays 100,000 points per remaining tenth. With 39.1 seconds left,
-the bonus is 39,100,000 points. Countdown speed and checkpoint awards are
-unchanged.
+the bonus is 39,100,000 points. Both modes bank up to **999 seconds**
+at checkpoints. The clock rate and the time earned at each gate are
+unchanged. The finish tally counts in ten-second batches while at least
+60 seconds remain, then returns to tenths. The score still tops out at
+99,999,999.
 
 The tables hold 20 scores each for the powered session. Reset restores
 the defaults, as on the original. Attract mode shows Classic scores first,
@@ -109,7 +114,7 @@ Edit the single number in [top-speed.txt](src/outrun-unlimited/asm/top-speed.txt
 and run `./build.ps1 -SkipDeployment`. The default is **333 km/h**.
 The build calculates the final drive, speed limit, menu label and full-speed
 grip before assembly. Classic stays at 293 km/h. For a 346 km/h playtest,
-for example, both steering and outward drift use 346/293 at full speed.
+both steering and outward drift use 346/293 at full speed.
 The game blends back to Classic handling as speed falls to 293.
 
 The build accepts whole speeds from 294 through 420 km/h. These are the
@@ -134,13 +139,19 @@ contains the program reconstruction. Do not rerun bootstrap over it.
 ./build.ps1 -Tree originals
 ./build.ps1 -SkipDeployment
 python tools/test_game.py
+python tools/test_game.py --countdown
 python tools/test_game.py --billboards
 ./Start-Mame.ps1
 ```
 
+The HUD cases check the three starting pairs in both modes. The
+`--countdown` cases exercise checkpoint carry, saturation, timer
+spacing, expiration and the three-digit finish bonus in each mode.
+
 The separate `--billboards` test stages both WHERES BEACH signs, then
-drives past the three Free Play signs on Stage 1. It checks all five
-zoom levels. See the [sign, traffic and handling checks](docs/FREEPLAY_TRAFFIC.json).
+drives past both groups of Free Play signs on Stage 1. It checks all five
+zoom levels in each group and rejects any remaining blue Diving School
+boards. See the [sign checks](docs/BILLBOARD_TESTS.json).
 
 The default test command runs six [timing checks](docs/PERFORMANCE.md)
 and 36 gameplay cases. To repeat the timing checks alone, run
@@ -156,8 +167,8 @@ transitions, including the height change near the end of stage 2.
 across both modes, including all 154 curved sections, both fork bends
 and 880 checks around the pavement edge.
 `python tools/test_game.py --grip` compares short and long turns at both
-top speeds, checks scoring after a full-throttle launch and tests for
-drift on Stage 1 with the wheel centered. Run
+top speeds, verifies drift at intermediate speeds, checks scoring after
+a full-throttle launch and tests for drift on Stage 1 with the wheel centered. Run
 `python tools/test_game.py --traffic` for the lane and spawn rules in
 both modes, three Unlimited runs through all 14 forks, two Stage 2
 collision replays and a three-car spacing test after a rear impact.

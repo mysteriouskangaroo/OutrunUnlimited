@@ -41,6 +41,21 @@ emu.register_frame_done(function()
  end
  if f==460 then gas:set_value(255) end
 
+ -- The grid has three matched pairs in the fixed scenery. Both faces
+ -- use the same unmirrored art. Confirm the actual game allocated them.
+ if f==700 then
+  for i,depth in ipairs({12,36,89}) do
+   for side=0,1 do
+    local a=0x61800+64*(3+4*i+side)
+    assert(mem:read_u8(a)&0x81==0x80 and mem:read_u8(a+10)==0x6c)
+    assert(r(a+42)==0x18 and mem:read_u32(a+24)==0x3f840)
+    assert(mem:read_i16(a+34)==(side==0 and -336 or 336) and r(a+36)==depth)
+   end
+  end
+  print("board",case,"three Free Play pairs on the starting straight")
+  m.video:snapshot()
+ end
+ if f==810 or f==868 then m.video:snapshot() end
  if f==750 then mem:write_u32(0x60884,0x99999999) end
  if f>=750 and f<1262 then
   local n=(f-750)//32

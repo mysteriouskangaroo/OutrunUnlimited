@@ -14,6 +14,7 @@ local port=m.ioport.ports[":SERVICE"]
 local coin,start=port.fields["Coin 1"],port.fields["1 Player Start"]
 local wheel=m.ioport.ports[":ADC.0"].fields["Paddle"]
 local f,taps,rows,index,tick=0,{},{},1,0
+local steerIn,driftIn
 local drift,steer,turn,delta=0,0,nil,nil
 for _,n in ipairs({12,96}) do
  for _,radius in ipairs({45,61,121,316}) do
@@ -21,6 +22,15 @@ for _,n in ipairs({12,96}) do
    -- Road sample is the signed separation of two profile entries.
    local sample=dir*math.floor(34000/radius)
    rows[#rows+1]={n=n,r=radius,dir=dir,sample=sample,v=classic and 293 or top}
+  end
+ end
+end
+-- Exercise the threshold, fractional progress and braking back down.
+-- Repeat the 12-tick radius 61 pair at each intermediate speed.
+if not classic then
+ for _,v in ipairs({293,294,293+(top-293)//4,293+(top-293)//2,293+3*(top-293)//4,293}) do
+  for _,dir in ipairs({-1,1}) do
+   rows[#rows+1]={n=12,r=61,dir=dir,sample=dir*math.floor(34000/61),v=v}
   end
  end
 end
@@ -50,6 +60,11 @@ local function watch()
   if pc()==0xc2a8 then
    assert(turn and delta and r(0x60b1a)==0,"missing steering or bend displacement")
    tick=tick+1
+   -- A quick reversal can leave a fraction from the opposite direction.
+   -- Observe both sides of the measurement window without clearing either.
+   if tick==8 then
+    steerIn,driftIn=mem:read_i16(0x6060a),mem:read_i16(0x607c4)
+   end
    if tick>8 then
     drift=drift+turn
     steer=steer+delta
@@ -68,7 +83,8 @@ emu.register_frame_done(function()
  if f<750 then return end
  if f==750 then watch() assert(r(0x60600)==(classic and 0 or 1)) end
  if q and tick==q.n+8 then
-  print("steering","bend",q.n,q.r,q.dir,q.v,steer,drift)
+  print("steering","bend",q.n,q.r,q.dir,q.v,steer,drift,steerIn,driftIn,
+        mem:read_i16(0x6060a),mem:read_i16(0x607c4))
   assert(steer*q.dir<0 and drift*q.dir>0,"steering direction")
   index=index+1 tick,drift,steer=0,0,0
  end

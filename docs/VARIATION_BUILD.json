@@ -1,22 +1,22 @@
 {
   "status": "passed",
   "tree": "outrun-unlimited",
-  "source": "b945c5679d78aec315b3fb09138e98e4ac02848e4a60a95faddd8bb2afe27c57",
+  "source": "786b611782628697b3cfa5d5cb4e026a78bf48ffebc9fbb8b995731b35d6a31e",
   "checks": [
-    "A095",
-    "9140",
-    "7096",
-    "6ABE",
+    "5A41",
+    "CAF0",
+    "545C",
+    "7105",
     "620A",
     "75C3",
     "6AEB",
     "10FB"
   ],
   "chips": {
-    "epr-10380b.133": "177589f46d4368515a9191dd31fb69455549e35991d49ea5c2456758a3e85698",
-    "epr-10382b.118": "ffd70a809a736d6fefce2aa168214840cc6e6d7cf870b11d7e9a6243f0577081",
-    "epr-10381b.132": "fcc7cd981f1adc715a4f37808eb5856045ad9e8cc419e3fd5ebc0196bd4f6003",
-    "epr-10383b.117": "2784e33d08a1a0cc0bca643368e76634e01f3ff2bf05b350aeb06cddd10d7557",
+    "epr-10380b.133": "cce7d6c42c887757cce91f014d49cab751aaada0526f8fe3b992006605a72e81",
+    "epr-10382b.118": "067925bfe8a43f23521db8ef4a1fd7050a00b1ad2035392b6089a5fe98922782",
+    "epr-10381b.132": "986ee6763e6a319d2f379a3f94e500dba785a9ac3acd99e580f73d60ce00d7d6",
+    "epr-10383b.117": "09a279bdb904712f105a1a8724981392cfdc03df805fabc9cfd54d26f155a8a9",
     "epr-10327a.76": "f50672376026758c47c4fcd59529bb4e3e5ba3911fa61127d75bab6859918bc2",
     "epr-10329a.58": "d8ef3670fec29bae76075bb3a9cd4814d542f95ed599bb9a6c1bb71083bbd8c7",
     "epr-10328a.75": "ef48d2831e133beaa35ed2252df47d5f1b7ca383a9e73f131081d91ec7e7a626",
@@ -26,11 +26,30 @@
   "vectors": "passed",
   "mame": "smoke passed",
   "deployment": "held for hardware and gameplay review",
+  "speed": {
+    "top_kmh": 333,
+    "classic_kmh": 293,
+    "final_drive": 1372,
+    "extra_grip": 40,
+    "score_words": 21
+  },
   "replay_overlay": "bb6435db0956646c1285c88591cdba0ff4f14d4ef3f88ac59ea04c3f1a58540c",
+  "billboards": [
+    "0b28727e069cbb3bc48c41c69a50fd73c78d876259d8328674038380103e7731",
+    "417faee744343ac2749937db72ade4633ece7fce744c772cfb9660ccdd93acbb",
+    "862e5120ee7ee59591a4a6df2217eec66037d4046d9423d1718c9f7c0f9cb96a",
+    "f5d0ce5a748db5de57d0a8018db4fb6ccd6636aac1bbf53bb74264abae6c63b9"
+  ],
+  "graphics": {
+    "mpr-10371.9": "8dccdac67c5c4abce9c137f8abad26d9b47fef251786c26493e1a3d08b81ad20",
+    "mpr-10373.10": "48f763ddb986772247399c3dc35f141334cf079d762117c8624bc81fee262c56",
+    "mpr-10375.11": "8c7dfbda2e3efb98de17585afe01e634e3c37f12414146a8203581a50f2cb02f",
+    "mpr-10377.12": "d8935b526998269d458012b5807a29d0759c65f6fe1ac2ea3114cab4e0494946"
+  },
   "sound": {
     "name": "epr-10187.88",
     "size": 32768,
     "sha256": "56765eb7be6a0e2c5b51f7cbe08c2342b686487a80d67132910240c4721961cd"
   },
-  "archive": "21732df14df4cb1344ed71bf998ea7c95e17363437595eb3a6688417c691bd97"
+  "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971"
 }

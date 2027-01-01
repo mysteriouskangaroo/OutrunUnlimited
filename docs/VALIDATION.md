@@ -972,7 +972,7 @@ cabinet output safety at the original clocks. Hardware clearance remains open.
 
 ## Local MAME installation
 
-The previous music backdrop build passed the MAME smoke check as a ZIP. All 163 entries
-matched the tested package. The installed `outrun.zip` passed the CRC check
-and matched the smoke-tested ZIP byte for byte. Its SHA-256 is
-`7f844a57ad549bbb8b9562e991ef533b91155af5995764e2c671d47c1103e0f7`.
+The nine-digit build passed the MAME smoke check as a ZIP. All 163 entries
+matched the tested package. The installed ZIP passed the CRC check and
+matched the smoke-tested ZIP byte for byte. Its SHA-256 is
+`7d4ccdc3b051497535790f33c9e728842188eba0a07fa43c1ac422ba1092de80`.

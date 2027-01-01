@@ -178,8 +178,8 @@ The installer requires a passing traffic report for the current archive.
 
 To install after testing, run
 `python tools/install_mame.py "C:\games\mame\MAME 0.158 ROMs"`.
-This checks the ZIP in MAME, saves the previous ZIP in `build/`, replaces
-`outrun.zip` and verifies the installed copy.
+This checks the ZIP in MAME, replaces `outrun.zip` without a backup and
+verifies the installed copy.
 
 For a new arcade game, run
 `python skills/arcade-project-setup/scripts/setup.py --install` once to

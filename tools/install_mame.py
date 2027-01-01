@@ -55,37 +55,22 @@ def install(folder):
     target = folder / "outrun.zip"
     require(folder.is_dir() and not target.is_symlink(), target)
     require(not (folder / "outrun.7z").exists(), "conflicting outrun.7z in destination")
-    prior = target.read_bytes() if target.exists() else None
+    prior = digest(target.read_bytes()) if target.exists() else None
     version = verified_package()
     with tempfile.TemporaryDirectory(dir=OUT.parent) as temp:
         data = prepare(Path(temp), version)
     require(verified_package() == version, "build changed during ZIP check")
-    if prior is not None:
-        backup = Path("build", "outrun-before-" + digest(prior)[:12] + ".zip")
-        if not backup.exists():
-            with backup.open("xb") as stream:
-                stream.write(prior)
-        require(backup.read_bytes() == prior, "backup mismatch")
-        print("Backup", backup.resolve(), flush=True)
     # Stage on the same volume. The running game can only see complete ZIPs.
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         candidate = Path(temp) / "outrun.zip"
         candidate.write_bytes(data)
         require(candidate.read_bytes() == data, "copy mismatch")
-        require((target.read_bytes() if target.exists() else None) == prior,
+        require((digest(target.read_bytes()) if target.exists() else None) == prior,
                 "destination changed during verification")
         os.replace(candidate, target)
-        try:
-            require(target.read_bytes() == data, "installed bytes differ")
-            with zipfile.ZipFile(target) as archive:
-                require(archive.testzip() is None, "installed ZIP integrity")
-        except Exception:
-            if prior is not None:
-                candidate.write_bytes(prior)
-                os.replace(candidate, target)
-            else:
-                os.replace(target, candidate)
-            raise
+    require(target.read_bytes() == data, "installed bytes differ")
+    with zipfile.ZipFile(target) as archive:
+        require(archive.testzip() is None, "installed ZIP integrity")
     print("Verified installation", target, digest(data))
 
 

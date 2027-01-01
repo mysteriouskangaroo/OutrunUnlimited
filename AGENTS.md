@@ -32,8 +32,8 @@ This repository targets the unencrypted Out Run Rev B parent in MAME 0.256.
   work in annotation scripts first.
 - When the user requests a MAME install, always overwrite
   `C:\games\mame\MAME 0.158 ROMs\outrun.zip` with a verified ZIP of the
-  tested build. Preserve a recoverable backup outside the ROM directory,
-  check the ZIP in MAME and verify the installed copy. Keep the local
+  tested build. Overwrite without creating a backup. Check the ZIP in
+  MAME and verify the installed copy. Keep the local
   build and immutable input 7z files out of the MAME ROM directory.
 - Separate emulator coverage from gameplay and hardware clearance. Review
   timing, stack, board revision, EPROM configuration and cabinet outputs

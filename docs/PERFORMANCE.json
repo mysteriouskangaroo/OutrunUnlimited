@@ -5,8 +5,8 @@
       "source": "9a6cdf5ce2579694d1a7f6ea12cddf1bf72a87aad05f3d027f32d7abc56667ea"
     },
     "outrun-unlimited": {
-      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
-      "source": "786b611782628697b3cfa5d5cb4e026a78bf48ffebc9fbb8b995731b35d6a31e"
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
+      "source": "5abcb4ac3eaacce82fd6cd24501e7240f2f7ca1012fcd816c9fc1811f6375762"
     }
   },
   "cases": [
@@ -291,22 +291,22 @@
       "stages": [],
       "times_us": {
         "audio_gap": {
-          "max": 8526.6,
+          "max": 8527.6,
           "mean": 5549.77,
           "samples": 3950,
-          "worst_frame": 14
+          "worst_frame": 70
         },
         "command_wait": {
           "max": 75758.8,
-          "mean": 31125.41,
+          "mean": 31124.21,
           "samples": 19,
           "worst_frame": 355
         },
         "delivery": {
           "max": 12.15,
-          "mean": 8.05,
+          "mean": 8.03,
           "samples": 3951,
-          "worst_frame": 369
+          "worst_frame": 942
         },
         "irq4_window": {
           "max": 617.0,
@@ -315,26 +315,26 @@
           "worst_frame": 773
         },
         "main": {
-          "max": 31578.8,
-          "mean": 18434.15,
+          "max": 31593.0,
+          "mean": 18437.36,
           "samples": 658,
           "worst_frame": 2
         },
         "main_crash": {
           "max": 17466.8,
-          "mean": 17417.11,
+          "mean": 17417.03,
           "samples": 105,
           "worst_frame": 946
         },
         "main_traffic": {
-          "max": 31578.8,
-          "mean": 18627.26,
+          "max": 31593.0,
+          "mean": 18631.09,
           "samples": 553,
           "worst_frame": 2
         },
         "publish_to_swap": {
           "max": 15766.8,
-          "mean": 14315.36,
+          "mean": 14312.26,
           "samples": 659,
           "worst_frame": 378
         },
@@ -465,22 +465,22 @@
       "stages": [],
       "times_us": {
         "audio_gap": {
-          "max": 8527.0,
+          "max": 8525.6,
           "mean": 5549.77,
           "samples": 3938,
-          "worst_frame": 10
+          "worst_frame": 52
         },
         "command_wait": {
-          "max": 75738.2,
-          "mean": 24380.01,
+          "max": 75737.2,
+          "mean": 24378.39,
           "samples": 19,
           "worst_frame": 355
         },
         "delivery": {
           "max": 12.15,
-          "mean": 8.05,
+          "mean": 8.02,
           "samples": 3939,
-          "worst_frame": 283
+          "worst_frame": 765
         },
         "irq4_window": {
           "max": 626.2,
@@ -489,26 +489,26 @@
           "worst_frame": 597
         },
         "main": {
-          "max": 31708.8,
-          "mean": 18455.42,
+          "max": 31722.4,
+          "mean": 18458.08,
           "samples": 656,
           "worst_frame": 2
         },
         "main_crash": {
-          "max": 17477.2,
-          "mean": 17421.56,
+          "max": 17479.2,
+          "mean": 17421.55,
           "samples": 105,
           "worst_frame": 950
         },
         "main_traffic": {
-          "max": 31708.8,
-          "mean": 18652.44,
+          "max": 31722.4,
+          "mean": 18655.6,
           "samples": 551,
           "worst_frame": 2
         },
         "publish_to_swap": {
           "max": 15752.6,
-          "mean": 14283.1,
+          "mean": 14280.41,
           "samples": 657,
           "worst_frame": 378
         },
@@ -891,14 +891,14 @@
       ],
       "times_us": {
         "audio_gap": {
-          "max": 16650.4,
+          "max": 16652.4,
           "mean": 5554.93,
           "samples": 10658,
           "worst_frame": 1205
         },
         "command_wait": {
-          "max": 117612.4,
-          "mean": 37298.59,
+          "max": 117589.0,
+          "mean": 37289.32,
           "samples": 73,
           "worst_frame": 8
         },
@@ -906,7 +906,7 @@
           "max": 12.15,
           "mean": 8.03,
           "samples": 10659,
-          "worst_frame": 1284
+          "worst_frame": 883
         },
         "irq4_window": {
           "max": 11719.6,
@@ -915,50 +915,50 @@
           "worst_frame": 1205
         },
         "main": {
-          "max": 29235.8,
-          "mean": 17949.71,
+          "max": 29269.2,
+          "mean": 17953.21,
           "samples": 1777,
           "worst_frame": 2
         },
         "main_fork": {
-          "max": 21626.0,
-          "mean": 17394.61,
+          "max": 21636.2,
+          "mean": 17396.84,
           "samples": 1253,
           "worst_frame": 1064
         },
         "main_stage1": {
-          "max": 29235.8,
-          "mean": 17453.47,
+          "max": 29269.2,
+          "mean": 17454.75,
           "samples": 104,
           "worst_frame": 2
         },
         "main_stage2": {
-          "max": 23336.8,
-          "mean": 20287.06,
+          "max": 23347.4,
+          "mean": 20296.05,
           "samples": 105,
           "worst_frame": 932
         },
         "main_stage3": {
-          "max": 21913.4,
-          "mean": 19871.62,
+          "max": 21923.4,
+          "mean": 19880.49,
           "samples": 105,
           "worst_frame": 1852
         },
         "main_stage4": {
-          "max": 19510.4,
-          "mean": 17668.09,
+          "max": 19522.6,
+          "mean": 17671.58,
           "samples": 105,
           "worst_frame": 2662
         },
         "main_stage5": {
-          "max": 23613.6,
-          "mean": 21087.72,
+          "max": 23625.2,
+          "mean": 21097.66,
           "samples": 105,
           "worst_frame": 3466
         },
         "publish_to_swap": {
           "max": 15890.6,
-          "mean": 14609.53,
+          "mean": 14606.0,
           "samples": 1778,
           "worst_frame": 672
         },
@@ -1315,16 +1315,16 @@
           "worst_frame": 2623
         },
         "command_wait": {
-          "max": 220216.0,
-          "mean": 32757.24,
+          "max": 220205.6,
+          "mean": 32746.81,
           "samples": 658,
           "worst_frame": 6518
         },
         "delivery": {
           "max": 12.2,
-          "mean": 8.03,
+          "mean": 8.02,
           "samples": 32991,
-          "worst_frame": 2333
+          "worst_frame": 1121
         },
         "irq4_window": {
           "max": 11754.2,
@@ -1333,116 +1333,116 @@
           "worst_frame": 2623
         },
         "main": {
-          "max": 29076.4,
-          "mean": 17522.52,
+          "max": 29110.4,
+          "mean": 17524.68,
           "samples": 5502,
           "worst_frame": 2
         },
         "main_fork": {
-          "max": 21730.4,
-          "mean": 17300.29,
+          "max": 21740.6,
+          "mean": 17301.42,
           "samples": 3928,
           "worst_frame": 9740
         },
         "main_stage1": {
-          "max": 29076.4,
-          "mean": 17449.33,
+          "max": 29110.4,
+          "mean": 17449.84,
           "samples": 104,
           "worst_frame": 2
         },
         "main_stage10": {
-          "max": 19338.6,
-          "mean": 18177.72,
+          "max": 19192.2,
+          "mean": 18185.47,
           "samples": 105,
-          "worst_frame": 7112
+          "worst_frame": 7068
         },
         "main_stage11": {
-          "max": 19342.8,
-          "mean": 17925.73,
+          "max": 19353.8,
+          "mean": 17932.7,
           "samples": 105,
           "worst_frame": 7842
         },
         "main_stage12": {
-          "max": 21387.4,
-          "mean": 19337.05,
+          "max": 21399.4,
+          "mean": 19345.22,
           "samples": 105,
           "worst_frame": 8612
         },
         "main_stage13": {
-          "max": 19552.2,
-          "mean": 18153.91,
+          "max": 19563.8,
+          "mean": 18161.59,
           "samples": 105,
           "worst_frame": 9448
         },
         "main_stage14": {
-          "max": 21235.2,
-          "mean": 19647.85,
+          "max": 21245.8,
+          "mean": 19656.2,
           "samples": 105,
           "worst_frame": 10164
         },
         "main_stage15": {
           "max": 17434.4,
-          "mean": 17246.57,
+          "mean": 17246.43,
           "samples": 105,
           "worst_frame": 11002
         },
         "main_stage2": {
-          "max": 19464.2,
-          "mean": 17866.76,
+          "max": 19475.8,
+          "mean": 17873.56,
           "samples": 105,
           "worst_frame": 974
         },
         "main_stage3": {
-          "max": 17340.8,
-          "mean": 17232.87,
+          "max": 17342.6,
+          "mean": 17232.77,
           "samples": 105,
-          "worst_frame": 1658
+          "worst_frame": 1734
         },
         "main_stage4": {
-          "max": 18677.4,
-          "mean": 17808.84,
+          "max": 18688.2,
+          "mean": 17815.97,
           "samples": 105,
           "worst_frame": 2476
         },
         "main_stage5": {
-          "max": 20072.0,
-          "mean": 18640.25,
+          "max": 20083.4,
+          "mean": 18648.43,
           "samples": 105,
           "worst_frame": 3202
         },
         "main_stage6": {
-          "max": 17553.4,
-          "mean": 17410.66,
+          "max": 17555.4,
+          "mean": 17410.91,
           "samples": 105,
           "worst_frame": 4062
         },
         "main_stage7": {
-          "max": 18517.2,
-          "mean": 17520.11,
+          "max": 18529.4,
+          "mean": 17521.32,
           "samples": 105,
           "worst_frame": 4820
         },
         "main_stage8": {
-          "max": 17593.0,
-          "mean": 17467.72,
+          "max": 17595.0,
+          "mean": 17467.62,
           "samples": 105,
           "worst_frame": 5578
         },
         "main_stage9": {
-          "max": 20761.6,
-          "mean": 19265.11,
+          "max": 20773.0,
+          "mean": 19273.62,
           "samples": 105,
           "worst_frame": 6262
         },
         "publish_to_swap": {
           "max": 15874.2,
-          "mean": 15010.52,
+          "mean": 15008.35,
           "samples": 5503,
           "worst_frame": 748
         },
         "sub": {
           "max": 30721.8,
-          "mean": 26118.61,
+          "mean": 26118.6,
           "samples": 5503,
           "worst_frame": 7915
         },
@@ -1453,8 +1453,8 @@
           "worst_frame": 6469
         },
         "sub_fork": {
-          "max": 30640.0,
-          "mean": 25736.27,
+          "max": 30637.6,
+          "mean": 25735.77,
           "samples": 3844,
           "worst_frame": 6511
         },
@@ -1465,10 +1465,10 @@
           "worst_frame": 207
         },
         "sub_stage10": {
-          "max": 26871.0,
-          "mean": 26501.55,
+          "max": 26874.0,
+          "mean": 26503.28,
           "samples": 105,
-          "worst_frame": 7033
+          "worst_frame": 7031
         },
         "sub_stage11": {
           "max": 30721.8,
@@ -1544,7 +1544,7 @@
         },
         "sub_stage9": {
           "max": 29483.6,
-          "mean": 26585.41,
+          "mean": 26601.31,
           "samples": 105,
           "worst_frame": 6357
         }

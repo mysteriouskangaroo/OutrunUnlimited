@@ -24,7 +24,8 @@ emu.register_frame_done(function()
  f=f+1
  if f==120 then
   mem:write_u32(0x6046e,0x91234567)
-  mem:write_u32(0x60620,0x97654321)
+  mem:write_u32(0x60620,0x00000001)
+  mem:write_u8(0x60627,0x23)
   mem:write_u32(0x6062a,10)
   records[0]=tabledata(0x6046e)
   records[1]=tabledata(0x60620)
@@ -77,8 +78,11 @@ emu.register_frame_done(function()
     assert((string.unpack("<I4",data,4*(69*320+x)+1)&0xffffff)==0xf70000)
    end
   else assert(r(0x11035c)==0x8252) end
-  local digits=mode==0 and "91234567" or "97654321"
-  for i=1,8 do assert(r(0x10e43c+i*2)==0x8100+digits:byte(i)) end
+  local digits=mode==0 and "91234567" or "300000001"
+  for i=1,#digits do
+   assert(r(0x10e43c+i*2)==0x8100+digits:byte(i))
+   assert(r(0x11043c+i*2)&255==digits:byte(i))
+  end
   m.video:snapshot()
   if early or page==4 then coin:set_value(1) credited=f end
  end

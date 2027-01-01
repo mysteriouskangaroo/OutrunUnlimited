@@ -13,7 +13,8 @@ local function tabledata(a)
  return table.concat(result)
 end
 local classic,unlimited
-local function insert(score)
+local function insert(score,high)
+ mem:write_u8(0x607c8,high or 0)
  mem:write_u32(0x60884,score)
  w(0x6080c,19)
 end
@@ -60,6 +61,18 @@ emu.register_frame_done(function()
  end
  if f==880 then
   assert(unlimited==tabledata(0x6046e) and classic==tabledata(0x60620))
+  insert(0,1)
+ end
+ if f==926 then
+  assert(mem:read_u32(0x6046e)==0 and mem:read_u8(0x60475)==0x21)
+  assert(tabledata(0x6046e):sub(15)==unlimited:sub(1,266),"row shift")
+  w(0x6080c,6)
+ end
+ if f==950 then insert(0x11110000,1) end
+ if f==1000 then
+  assert(mem:read_u8(0x60475)==0x21 and mem:read_u32(0x6046e)==0x11110000)
+  assert(mem:read_u8(0x60483)==0x21 and mem:read_u32(0x6047c)==0)
+  assert(mem:read_u32(0x6048a)==0x97654321 and classic==tabledata(0x60620))
   print("PASS scores") m:exit()
  end
 end)

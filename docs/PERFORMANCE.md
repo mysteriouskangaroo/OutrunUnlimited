@@ -17,18 +17,25 @@ Only local emulation measures a candidate.
 WolfMAME 0.256W ran with isolated settings and the verified source-built
 packages. The probe clock is emulated time. Host video and sound output
 were disabled. All six cases met the two-frame **33.303 ms** update budget.
-The tightest measured margin was **1.595 ms** on the Unlimited main CPU.
+The tightest measured margin was **1.581 ms** on the Unlimited main CPU.
 Neither CPU recorded a late update. Every measured road and sprite exchange
 kept its normal two-frame cadence.
 
 | Run | Video frames | Main peak ms | Sub peak ms | Skipped sound slots | Longest FIFO wait ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Original drive | 1,303 | 31.280 | 30.723 | 0 | 76.0 |
-| Classic drive | 1,317 | 31.579 | 30.733 | 0 | 75.8 |
-| Unlimited drive | 1,313 | 31.709 | 30.741 | 0 | 75.7 |
+| Classic drive | 1,317 | 31.593 | 30.733 | 0 | 75.8 |
+| Unlimited drive | 1,313 | 31.722 | 30.741 | 0 | 75.7 |
 | Original tour | 3,652 | 28.924 | 30.681 | 9 | 189.0 |
-| Classic tour | 3,556 | 29.236 | 30.655 | 9 | 117.6 |
-| Unlimited tour | 11,006 | 29.076 | 30.722 | 27 | 220.2 |
+| Classic tour | 3,556 | 29.269 | 30.655 | 9 | 117.6 |
+| Unlimited tour | 11,006 | 29.110 | 30.722 | 27 | 220.2 |
+
+Two additional drive runs seeded 100 million points at GO by setting
+the leading byte at 607C8 to 1. Both exercised the nine-digit display
+during traffic, a crash and recovery. The main CPU peaked at 31.572 ms
+in Classic and 31.702 ms in Unlimited. Both passed the same input and
+timing limits with zero missed sound slots. These isolated runs are
+separate from the six standard measurements above.
 
 ### Input and load
 
@@ -105,7 +112,7 @@ then compares every latch byte at FFFF07 with the Z80 port read.
 All **66,396** transmitted bytes reached the Z80 in order. The longest
 latch-to-read delay was 12.20 us. All 930 queued commands drained.
 All three drives missed zero sound service slots. The longest interval
-across drives was 8.527 ms. An early three-digit HUD build missed one
+across drives was 8.528 ms. An early three-digit HUD build missed one
 extra slot on the Classic tour. Drawing only changed seconds restored
 the previous Classic tour count without changing the thresholds.
 The Unlimited tour missed 27 opportunities, all during forks. This

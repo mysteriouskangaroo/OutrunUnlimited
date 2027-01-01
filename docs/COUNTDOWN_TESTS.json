@@ -4,7 +4,7 @@
     {
       "scenario": "countdown",
       "tree": "outrun-unlimited",
-      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
       "observations": [
         "hud\tcountdown\t760\t164",
         "hud\tcountdown\t770\t999",
@@ -18,7 +18,7 @@
     {
       "scenario": "countdown_classic",
       "tree": "outrun-unlimited",
-      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
       "observations": [
         "hud\tcountdown_classic\t760\t164",
         "hud\tcountdown_classic\t770\t999",
@@ -32,9 +32,10 @@
     {
       "scenario": "finish_wide",
       "tree": "outrun-unlimited",
-      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
       "observations": [
         "finish\tfinish_wide\ttenths\t9999\tlap\t2806\trace\t39210",
+        "finish\tfinish_wide\tpoints\t999999999",
         "finish\tfinish_wide\tpaid\t9999\tcaption frames\t1630",
         "PASS finish_wide"
       ]
@@ -42,11 +43,24 @@
     {
       "scenario": "finish_wide_classic",
       "tree": "outrun-unlimited",
-      "archive": "c9b7db2b884a2cc595db1032e44d07bf78dc1f84539935360780c35d07ab8971",
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
       "observations": [
         "finish\tfinish_wide_classic\ttenths\t1009\tlap\t3878\trace\t12720",
+        "finish\tfinish_wide_classic\tpoints\t101002630",
         "finish\tfinish_wide_classic\tpaid\t1009\tcaption frames\t1272",
         "PASS finish_wide_classic"
+      ]
+    },
+    {
+      "scenario": "audit",
+      "tree": "outrun-unlimited",
+      "archive": "d19ce112828fcb977a2dcb3f43e3876dddba0c7dc8d8a7e76ce9712b12260b58",
+      "observations": [
+        "result\t110564\t999999999\t999999999",
+        "result\t110664\t100000000\t100000000",
+        "result\t110464\t698456790\t698456790",
+        "result\t110bdc\t100000001\t100000001",
+        "PASS audit"
       ]
     }
   ]

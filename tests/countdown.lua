@@ -28,7 +28,7 @@ local function checkTime(v)
   assert(r(base+8)==0x20 and r(base+16)==0x20,"TIME spacing")
   for i=0,4 do assert(r(base+18+i*2)==0x8909+i+5*row) end
  end
- for i=0,7 do assert(r(0x11014e+2*i)==0x8539,"eight digits") end
+ for i=0,8 do assert(r(0x11014e+2*i)==0x8539,"nine digits") end
  print("hud",case,f,v)
 end
 local award
@@ -43,6 +43,7 @@ emu.register_frame_done(function()
 
  if f==750 then
   assert(r(0x6080c)==12 and r(0x60600)==(classic and 0 or 1))
+  mem:write_u8(0x607c8,9)
   mem:write_u32(0x60884,0x99999999)
   local index=((mem:read_u8(0x60070)&0x30)>>1)*5+8
   award=tonumber(string.format("%x",mem:read_u8(0xe31a+index)))

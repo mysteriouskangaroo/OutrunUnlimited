@@ -31,9 +31,10 @@ if __name__=='__main__':
                  [('countdown',18), ('finish_wide',50)] for suffix in ('', '_classic')]
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(test_case, cases))
+        results.append(test_case((mod, 'audit', 7)))
         require(len({r['archive'] for r in results}) == 1, 'archive changed during countdown tests')
         report.write_text(json.dumps({'status':'passed','cases':results},indent=2)+'\n')
-        print('Passed countdown and three-digit bonus tests in both modes')
+        print('Passed countdown, bonus, score and bookkeeping tests')
         sys.exit(0)
     if sys.argv[1:] == ['--grip']:
         report = Path('src', mod, 'build', 'grip-tests.json')

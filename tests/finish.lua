@@ -26,6 +26,9 @@ local function digits(a,n,base)
  return seen
 end
 local function bcd(v) return tonumber(string.format("%x",v)) end
+local function score(low)
+ return mem:read_u8(0x607c8)*100000000+bcd(low or mem:read_u32(0x60884))
+end
 local paid,before,issued,added,batch=0
 local f,shown,cleared,rank=0
 emu.register_frame_done(function()
@@ -46,19 +49,20 @@ emu.register_frame_done(function()
   w(0x260002,4) w(0x260038,32) w(0x260006,0x79d)
   w(0x60860,wide and (classic and 0x100 or 0x999) or zero and 0 or 0x39)
   w(0x60864,wide and 28 or zero and 1 or classic and 28 or 4)
+  if wide and not classic then mem:write_u32(0x60884,0x01000000) end
   -- Match the native award call to its completed BCD addition. Driving
   -- still adds points during the ending, so a raw score delta is ambiguous.
   issued=mem:install_write_tap(0x60880,0x60881,"bonus_issue",function(_,v)
    if cpu.state.CURPC.value==0x9a90 then
     batch=due-paid>=600 and 100 or 1
     assert(v==(batch==100 and 0x1000 or 0x10) and not before and r(0x60bda)==due-paid and due>paid)
-    before=bcd(mem:read_u32(0x60884))
+    before=score()
    end
   end)
   added=mem:install_read_tap(0x60884,0x60885,"bonus_added",function(_,v)
    if before and cpu.state.CURPC.value==0x7368 then
-    local after=bcd(v*65536+r(0x60886))
-    assert(after==math.min(99999999,before+100000*batch),"incorrect award")
+    local after=score(v*65536+r(0x60886))
+    assert(after==math.min(999999999,before+100000*batch),"incorrect award")
     paid=paid+batch before=nil
    end
   end)
@@ -103,7 +107,10 @@ emu.register_frame_done(function()
   end
   if (zero or wide) and cleared then
    if wide then
-    assert(paid==due and mem:read_u32(0x60884)==0x99999999,"bonus saturation")
+    local final=score()
+    print("finish",case,"points",final)
+    assert(paid==due and (classic and final>=100900000 and final<110000000 or
+           not classic and final==999999999),"wide bonus")
     assert(cleared-shown<=1640,"late tally")
    end
    print("finish",case,"paid",paid,"caption frames",cleared-shown)

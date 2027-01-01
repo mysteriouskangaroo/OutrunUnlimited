@@ -26,6 +26,7 @@ emu.register_frame_done(function()
   if f==t then start:set_value(1) elseif f==t+6 then start:set_value(0) end
  end
  if f==750 then
+  mem:write_u8(0x607c8,4)
   mem:write_u32(0x60884,0x91234567)
   w(0x60860,0) w(0x60864,1) w(0x260006,1200)
  end
@@ -38,7 +39,7 @@ emu.register_frame_done(function()
  if not done and state==20 and mem:read_u8(0x60417)==3 then done=f end
  if not done then return end
  local age=f-done
- assert(mem:read_u32(0x60472)==0x41414120)
+ assert(mem:read_u32(0x60472)==0x41414124)
  if age==30 then m.video:snapshot() end
  if age<170 then return end
  local data=m.screens[":screen"]:pixels()

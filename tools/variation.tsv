@@ -96,3 +96,16 @@ main 3f4e8 ShowSeconds Redraw both rows of the three digits at 1100BC only if 60
 main 3f548 FinishSeconds Build 0 to 9999 binary tenths from 60860 and 60612 and resume at 9B1E.
 main 3f576 PaySeconds Use stock awards below 60 seconds. Post a single 10 million BCD award per 100 tenths above the threshold.
 main 3f5a8 DrawBonusSeconds Format up to 999.9 seconds at 110642. Clear the high digit on the way down to 99.9.
+main 3f880 ClearScore Reset packed totals at 60884 and 60888 and their leading digits at 607C8 and 607C9 during race setup.
+main 3f894 CarryScore Carry past 99,999,999 into 607C8 after the fourth ABCD. Saturate only after the ninth digit reaches nine.
+main 3f8b2 CheckPeak Compare both parts of the score before updating the peak.
+main 3f8de HudScore Render the running score at 11014E. Nine digits leave one blank cell before RACE.
+main 3f8f6 PersonalScore Format the score below the table for a player who did not qualify.
+main 3f908 RecordScore Read the leading digit from the low nibble of byte seven in each fourteen-byte row.
+main 3f918 FormatScore Use 7146 for the original format. Print all eight low digits after a nonzero hundred-millions digit.
+main 3f94c StartRecord Initialize the initials to spaces and store the extra digit in the unused fourth space.
+main 3f960 CompareScores Compare leading digits before unsigned packed longwords. A tie still inserts above the previous row.
+main 3f990 AuditScore Compare both parts for bookkeeping and add the complete binary score to the 64-bit total at 67830.
+main 3fa02 AuditAverage Split off the ninth digit before the eight-digit binary-to-BCD conversion.
+main 3fa32 AuditTop Load the high digit at 67840 for the service screen.
+main 3fa3a AuditLow Load the high digit at 67841 for the service screen.

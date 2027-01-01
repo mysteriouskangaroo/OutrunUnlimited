@@ -73,7 +73,7 @@ have to accelerate to regain the speed you lost.
 The normal counter reads COWREDIT or COWREDITS.
 
 The SCORE label and digits sit one tile farther left in both modes.
-Two blank cells separate an eight-digit score from RACE. In Unlimited
+Nine digits leave one blank cell before RACE. In Unlimited
 the icon beside STAGE fills in the same order as the high-score display.
 Stage 6 shows five completed stops. All 15 light up at the finish.
 Classic retains its branching route.
@@ -88,8 +88,8 @@ The bonus pays 100,000 points per remaining tenth. With 39.1 seconds left,
 the bonus is 39,100,000 points. Both modes bank up to **999 seconds**
 at checkpoints. The clock rate and the time earned at each gate are
 unchanged. The finish tally counts in ten-second batches while at least
-60 seconds remain, then returns to tenths. The score still tops out at
-99,999,999.
+60 seconds remain, then returns to tenths. Both modes now score up to
+**999,999,999**. Further points leave the score at that maximum.
 
 The tables hold 20 scores each for the powered session. Reset restores
 the defaults, as on the original. Attract mode shows Classic scores first,
@@ -147,6 +147,8 @@ python tools/test_game.py --billboards
 The HUD cases check the three starting pairs in both modes. The
 `--countdown` cases exercise checkpoint carry, saturation, timer
 spacing, expiration and the three-digit finish bonus in each mode.
+They also check nine-digit arithmetic, ties, full tables and operator
+statistics using isolated calls to the assembled game routines.
 
 The separate `--billboards` test stages both WHERES BEACH signs, then
 drives past both groups of Free Play signs on Stage 1. It checks all five

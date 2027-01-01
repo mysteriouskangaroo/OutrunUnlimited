@@ -131,7 +131,7 @@ FinishSeconds:
  ; The final animation can leave state 14 after about 1052 awards.
  ; From 60 s up pay 100 tenths per update. Even 999.9 needs only
  ; 94 batches plus 599 single tenths. $9a34 takes the final tenth
- ; of each batch. $7340 saturates the eight-digit score.
+ ; of each batch. $7340 carries into ScoreHigh.
 PaySeconds:
     cmpi.w #600,$60bda
     bhs.s AwardBatch

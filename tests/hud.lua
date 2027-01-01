@@ -1,4 +1,4 @@
--- Hold the score at eight digits. In Unlimited seed all 16 counts,
+-- Carry into nine digits, then saturate. In Unlimited seed all 16 counts,
 -- sampling the rendered pixels while traffic and shadows move past.
 local case=(...) or "hud"
 local classic=case=="hud_classic"
@@ -56,7 +56,14 @@ emu.register_frame_done(function()
   m.video:snapshot()
  end
  if f==810 or f==868 then m.video:snapshot() end
- if f==750 then mem:write_u32(0x60884,0x99999999) end
+ if f==750 then
+  assert(mem:read_u8(0x607c8)==0)
+  mem:write_u32(0x60884,0x99999999)
+ end
+ if f==782 then
+  mem:write_u8(0x607c8,9)
+  mem:write_u32(0x60884,0x99999999)
+ end
  if f>=750 and f<1262 then
   local n=(f-750)//32
   if (f-750)%32==0 and not classic then mem:write_u8(0x60614,n) end
@@ -70,8 +77,16 @@ emu.register_frame_done(function()
    for i=0,4 do
     assert(r(0x1100c4+2*i)==0x8909+i and r(0x110144+2*i)==0x890e+i,"SCORE")
    end
-   for i=0,7 do assert(r(0x11014e+2*i)==0x8539,"eight digits") end
-   assert(mem:read_u32(0x11015e)==0x00200020 and mem:read_u32(0x110162)==0x84528441,"RACE gap")
+   local high,low=mem:read_u8(0x607c8),mem:read_u32(0x60884)
+   if n==0 then
+    assert(high==1 and low<0x1000000,"carry")
+   else
+    assert(high==9 and low==0x99999999,"saturation")
+   end
+   assert(mem:read_u8(0x607c9)==high and mem:read_u32(0x60888)==low,"peak")
+   local digits=string.format("%d%08x",high,low)
+   for i=1,9 do assert(r(0x11014c+2*i)==0x8500+digits:byte(i),"nine digits "..digits) end
+   assert(r(0x110160)==0x0020 and mem:read_u32(0x110162)==0x84528441,"RACE gap")
    checked=checked+1
   end
   if (f-750)%32==18 and (n==0 or n==5 or n==15) then m.video:snapshot() end
